@@ -16,9 +16,32 @@ buttons.forEach(b=>b.addEventListener("click",()=>{buttons.forEach(x=>x.classLis
 let launchMap;const markers={};let streetLayer,satelliteLayer;
 function initMap(){const el=document.getElementById("launch-sites-map");if(!el||!window.L){if(el)el.textContent="No se ha podido cargar el mapa. Comprueba tu conexión.";return;}
 launchMap=L.map(el,{scrollWheelZoom:false}).setView([28.1,-87.5],4);
-streetLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});satelliteLayer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:'Tiles &copy; Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});streetLayer.addTo(launchMap);
+streetLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});satelliteLayer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:19,attribution:'Tiles &copy; Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});streetLayer.addTo(launchMap);
 platforms.forEach(p=>{const icon=L.divIcon({className:"launch-marker-wrap",html:'<span class="launch-marker '+p.status+'"></span>',iconSize:[22,22],iconAnchor:[11,11]});const m=L.marker([p.lat,p.lng],{icon}).addTo(launchMap);m.bindPopup('<div class="launch-popup"><b>'+p.name+'</b><span class="popup-status '+p.status+'">'+p.statusLabel+'</span><p>'+p.region+'</p><small>'+p.coordNote+'</small><br><button type="button" data-platform="'+p.id+'">Ver ficha</button></div>');m.on("popupopen",e=>{const btn=e.popup.getElement().querySelector("button");btn?.addEventListener("click",()=>document.querySelector('[data-platform-card="'+p.id+'"]')?.scrollIntoView({behavior:"smooth",block:"center"}));});markers[p.id]={marker:m,platform:p};});setTimeout(()=>launchMap.invalidateSize(),150);}
-document.querySelectorAll(".map-layer-button").forEach(button=>button.addEventListener("click",()=>{const satellite=button.dataset.mapLayer==="satellite";document.querySelectorAll(".map-layer-button").forEach(b=>{const active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});if(!launchMap)return;if(satellite){launchMap.removeLayer(streetLayer);satelliteLayer.addTo(launchMap);}else{launchMap.removeLayer(satelliteLayer);streetLayer.addTo(launchMap);}setTimeout(()=>launchMap.invalidateSize(),80);}));
+function setMapLayer(mode){
+ const satellite=mode==="satellite";
+ if(!launchMap||!streetLayer||!satelliteLayer)return;
+ if(satellite){
+  if(launchMap.hasLayer(streetLayer))launchMap.removeLayer(streetLayer);
+  if(!launchMap.hasLayer(satelliteLayer))satelliteLayer.addTo(launchMap);
+ }else{
+  if(launchMap.hasLayer(satelliteLayer))launchMap.removeLayer(satelliteLayer);
+  if(!launchMap.hasLayer(streetLayer))streetLayer.addTo(launchMap);
+ }
+ document.querySelectorAll(".map-layer-button").forEach(b=>{
+  const active=b.dataset.mapLayer===mode;
+  b.classList.toggle("active",active);
+  b.setAttribute("aria-pressed",String(active));
+ });
+ const status=document.getElementById("map-layer-status");
+ if(status)status.textContent=satellite?"Vista satélite · Imágenes Esri":"Vista mapa · OpenStreetMap";
+ setTimeout(()=>launchMap.invalidateSize(),120);
+}
+function bindMapLayerButtons(){
+ document.querySelectorAll(".map-layer-button").forEach(button=>{
+  button.addEventListener("click",()=>setMapLayer(button.dataset.mapLayer));
+ });
+}
 function filterMap(status){Object.values(markers).forEach(({marker,platform})=>{if(status==="all"||platform.status===status){if(!launchMap.hasLayer(marker))marker.addTo(launchMap);}else launchMap.removeLayer(marker);});}
 document.getElementById("map-reset")?.addEventListener("click",()=>{buttons.forEach(x=>x.classList.toggle("active",x.dataset.status==="all"));render("all");filterMap("all");if(launchMap)launchMap.fitBounds(Object.values(markers).map(x=>x.marker.getLatLng()),{padding:[35,35]});});
-render();initMap();
+bindMapLayerButtons();render();initMap();
