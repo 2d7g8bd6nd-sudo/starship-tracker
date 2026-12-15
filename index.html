@@ -27,20 +27,20 @@
 </div>
 </section>
 <section class="section" id="estado">
-<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.7</span></div>
-<div class="notice"><b>Transparencia de datos</b><p>Esta primera versión prepara la estructura de seguimiento. No inventa estados, telemetría ni fechas de lanzamiento. Los datos se incorporarán cuando estén confirmados por fuentes oficiales.</p></div>
+<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.8</span></div>
+<div class="notice"><b>Transparencia de datos</b><p>El inventario distingue entre identificaciones comunicadas por seguimiento especializado y fichas confirmadas directamente por SpaceX. Los estados y asignaciones no oficiales se etiquetan expresamente; no se presentan como confirmaciones de la compañía.</p></div>
 <div class="stats">
-<article><span>Vehículos registrados</span><strong>—</strong><small>Inventario por verificar</small></article>
-<article><span>Vuelos registrados</span><strong>—</strong><small>Cronología por completar</small></article>
-<article><span>Próximo lanzamiento</span><strong class="pending">Por confirmar</strong><small>Sin fecha no verificada</small></article>
+<article><span>Vehículos en seguimiento</span><strong>3</strong><small>1 Booster · 2 Ships</small></article>
+<article><span>Vuelos registrados</span><strong>4</strong><small>Flights 12–15 completados</small></article>
+<article><span>Próximo lanzamiento</span><strong class="pending">20 dic.</strong><small>Objetivo Flight 16 · sujeto a cambios</small></article>
 </div>
 </section>
 <section class="section" id="vehiculos">
-<div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Cada unidad tendrá su propia ficha e historial. Los estados solo se mostrarán cuando exista una fuente que los respalde.</p></div><span class="pill">V 0.5</span></div>
-<div class="fleet-summary"><article><span>Boosters registrados</span><strong id="booster-count">0</strong></article><article><span>Ships registradas</span><strong id="ship-count">0</strong></article><article><span>Fichas verificadas</span><strong id="verified-count">0</strong></article></div>
+<div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Unidades identificadas en el seguimiento público. Los números de serie se etiquetan según el tipo de fuente; una identificación independiente no equivale a una confirmación oficial de SpaceX.</p></div><span class="pill">V 0.8</span></div>
+<div class="fleet-summary"><article><span>Boosters en seguimiento</span><strong id="booster-count">1</strong></article><article><span>Ships en seguimiento</span><strong id="ship-count">2</strong></article><article><span>IDs confirmados por SpaceX</span><strong id="verified-count">0</strong></article></div>
 <div class="fleet-tabs" role="group" aria-label="Filtrar inventario"><button class="fleet-tab active" data-filter="all">Todos</button><button class="fleet-tab" data-filter="booster">Boosters</button><button class="fleet-tab" data-filter="ship">Ships</button></div>
 <div id="fleet-list" class="fleet-list" aria-live="polite">
-<article class="fleet-empty"><span class="empty-mark">◎</span><h3>Inventario en preparación</h3><p>Estamos preparando las fichas individuales de cada Booster y Ship. Añadiremos identificador, fase de fabricación, pruebas realizadas, asignaciones a vuelos, historial y enlaces a las fuentes.</p><span class="state">Sin unidades publicadas todavía</span></article>
+<article class="fleet-empty"><span class="empty-mark">◎</span><h3>Cargando inventario</h3><p>Las fichas se mostrarán al cargar el registro de vehículos.</p><span class="state">Inventario en actualización</span></article>
 </div>
 <div class="fleet-key"><b>Estados que utilizaremos</b><span><i class="dot building"></i> En construcción</span><span><i class="dot testing"></i> En pruebas</span><span><i class="dot ready"></i> Preparado / asignado</span><span><i class="dot unknown"></i> Estado por confirmar</span></div>
 <div class="subheading"><p class="eyebrow">GENERACIONES CONFIRMADAS</p><h3>Plataforma V3</h3><p class="section-lead">SpaceX confirmó el debut de los vehículos Starship y Super Heavy V3 en el Flight 12. Las páginas públicas de misión no publican el número de serie de cada unidad.</p></div>
