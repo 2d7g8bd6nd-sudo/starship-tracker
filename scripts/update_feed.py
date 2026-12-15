@@ -26,7 +26,7 @@ def category(text):
     t = text.lower()
     if any(x in t for x in ("faa", "fcc", "license", "licence", "environmental", "notice", "federal register")):
         return "documents"
-    if any(x in t for x in ("launch", "flight", "mission", "starship")):
+    if any(x in t for x in ("launch", "flight", "mission")):
         return "launches"
     if any(x in t for x in ("test", "static fire", "cryogenic", "engine")):
         return "tests"
