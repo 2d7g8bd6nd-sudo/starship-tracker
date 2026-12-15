@@ -24,7 +24,7 @@
 <div class="hero-note">Versión inicial · Datos operativos pendientes de verificación</div>
 </section>
 <section class="section" id="estado">
-<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.1</span></div>
+<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.4</span></div>
 <div class="notice"><b>Transparencia de datos</b><p>Esta primera versión prepara la estructura de seguimiento. No inventa estados, telemetría ni fechas de lanzamiento. Los datos se incorporarán cuando estén confirmados por fuentes oficiales.</p></div>
 <div class="stats">
 <article><span>Vehículos registrados</span><strong>—</strong><small>Inventario por verificar</small></article>
@@ -33,7 +33,7 @@
 </div>
 </section>
 <section class="section" id="vehiculos">
-<div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Cada unidad tendrá su propia ficha e historial. Los estados solo se mostrarán cuando exista una fuente que los respalde.</p></div><span class="pill">V 0.2</span></div>
+<div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Cada unidad tendrá su propia ficha e historial. Los estados solo se mostrarán cuando exista una fuente que los respalde.</p></div><span class="pill">V 0.4</span></div>
 <div class="fleet-summary"><article><span>Boosters registrados</span><strong id="booster-count">0</strong></article><article><span>Ships registradas</span><strong id="ship-count">0</strong></article><article><span>Fichas verificadas</span><strong id="verified-count">0</strong></article></div>
 <div class="fleet-tabs" role="group" aria-label="Filtrar inventario"><button class="fleet-tab active" data-filter="all">Todos</button><button class="fleet-tab" data-filter="booster">Boosters</button><button class="fleet-tab" data-filter="ship">Ships</button></div>
 <div id="fleet-list" class="fleet-list" aria-live="polite">
@@ -42,6 +42,9 @@
 <div class="fleet-key"><b>Estados que utilizaremos</b><span><i class="dot building"></i> En construcción</span><span><i class="dot testing"></i> En pruebas</span><span><i class="dot ready"></i> Preparado / asignado</span><span><i class="dot unknown"></i> Estado por confirmar</span></div>
 <div class="subheading"><p class="eyebrow">GENERACIONES CONFIRMADAS</p><h3>Plataforma V3</h3><p class="section-lead">SpaceX confirmó el debut de los vehículos Starship y Super Heavy V3 en el Flight 12. Las páginas públicas de misión no publican el número de serie de cada unidad.</p></div>
 <div id="generation-list" class="generation-list"></div>
+<div class="subheading"><p class="eyebrow">REGISTRO OPERATIVO POR MISIÓN</p><h3>Historial de vehículos</h3><p class="section-lead">Hasta que SpaceX publique identificadores de serie, registramos por separado la etapa Booster y la etapa Ship en cada misión. No se asignan números de serie inferidos.</p></div>
+<div class="history-filters" role="group" aria-label="Filtrar historial"><button class="history-filter active" data-history="all">Todos</button><button class="history-filter" data-history="booster">Boosters</button><button class="history-filter" data-history="ship">Ships</button></div>
+<div id="vehicle-history" class="vehicle-history"></div>
 </section>
 <section class="section" id="vuelos">
 <div class="heading"><div><p class="eyebrow">CRONOLOGÍA OFICIAL</p><h2>Vuelos y pruebas</h2></div></div>
