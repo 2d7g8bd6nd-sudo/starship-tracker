@@ -140,3 +140,11 @@
 @media(max-width:700px){.map-layer-switch{display:flex;width:100%}.map-layer-button{flex:1}}
 
 .map-layer-status{font-size:10px;color:var(--muted);margin:7px 0 0;min-height:14px}
+
+
+/* LAUNCH SITES · PHOTOGRAPHY IN PLATFORM CARDS */
+.platform-photo{margin:14px 0 15px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#08121e}
+.platform-photo img{display:block;width:100%;height:220px;object-fit:cover;object-position:center}
+.platform-photo figcaption{padding:8px 10px;color:var(--muted);font-size:9px;line-height:1.5}
+.platform-photo figcaption span{color:#c6d5e5}
+@media(max-width:700px){.platform-photo img{height:190px}}
