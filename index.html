@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="STARSHIP TRACKER: seguimiento de vehículos, vuelos y documentación oficial del programa Starship.">
+<title>STARSHIP TRACKER</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a>
+<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span>
+</header>
+<main>
+<section class="hero">
+<p class="eyebrow">SPACEX · STARSHIP PROGRAM</p>
+<h1>El camino hacia<br><span>Marte empieza aquí.</span></h1>
+<p class="intro">Un centro de seguimiento de Starship y Super Heavy: vehículos, pruebas, vuelos, avisos y documentación, priorizando siempre las fuentes oficiales.</p>
+<div class="actions"><a class="btn primary" href="#vehiculos">Explorar vehículos</a><a class="btn secondary" href="#fuentes">Fuentes oficiales ↗</a></div>
+<div class="hero-note">Versión inicial · Datos operativos pendientes de verificación</div>
+</section>
+<section class="section" id="estado">
+<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.1</span></div>
+<div class="notice"><b>Transparencia de datos</b><p>Esta primera versión prepara la estructura de seguimiento. No inventa estados, telemetría ni fechas de lanzamiento. Los datos se incorporarán cuando estén confirmados por fuentes oficiales.</p></div>
+<div class="stats">
+<article><span>Vehículos registrados</span><strong>—</strong><small>Inventario por verificar</small></article>
+<article><span>Vuelos registrados</span><strong>—</strong><small>Cronología por completar</small></article>
+<article><span>Próximo lanzamiento</span><strong class="pending">Por confirmar</strong><small>Sin fecha no verificada</small></article>
+</div>
+</section>
+<section class="section" id="vehiculos">
+<div class="heading"><div><p class="eyebrow">FLOTA</p><h2>Vehículos</h2></div></div>
+<div class="cards">
+<article class="vehicle"><div class="symbol">B</div><div><p class="eyebrow">PRIMERA ETAPA · BOOSTER</p><h3>Super Heavy</h3><p>Seguimiento individual de cada booster: fabricación, pruebas, asignación a vuelos, operaciones y estado conocido.</p><span class="state">Inventario pendiente de verificación</span></div></article>
+<article class="vehicle"><div class="symbol">S</div><div><p class="eyebrow">SEGUNDA ETAPA · SHIP</p><h3>Starship</h3><p>Seguimiento individual de cada nave: fabricación, pruebas, asignación a vuelos, operaciones y estado conocido.</p><span class="state">Inventario pendiente de verificación</span></div></article>
+</div>
+</section>
+<section class="section" id="vuelos">
+<div class="heading"><div><p class="eyebrow">CRONOLOGÍA</p><h2>Vuelos y pruebas</h2></div></div>
+<div class="empty"><div class="orbit">◎</div><h3>Historial en preparación</h3><p>Aquí reuniremos vuelos integrados, pruebas estáticas y otros hitos. Cada evento tendrá fecha, resultado, vehículos implicados y fuente.</p></div>
+</section>
+<section class="section" id="avisos">
+<div class="heading"><div><p class="eyebrow">SEGURIDAD Y OPERACIONES</p><h2>Avisos y documentación</h2></div></div>
+<div class="notice"><b>NOTAM y avisos marítimos</b><p>La sección recogerá avisos aeronáuticos y marítimos relacionados con las operaciones, indicando organismo emisor, vigencia, zona afectada y enlace al documento original. Los avisos se distinguirán de las fechas estimadas.</p></div>
+</section>
+<section class="section" id="fuentes">
+<div class="heading"><div><p class="eyebrow">VERIFICACIÓN</p><h2>Fuentes oficiales</h2></div></div>
+<div class="sources">
+<a href="https://www.spacex.com/vehicles/starship/" target="_blank" rel="noopener"><span><b>SpaceX · Starship</b><small>Información oficial del vehículo</small></span><strong>↗</strong></a>
+<a href="https://www.spacex.com/launches/" target="_blank" rel="noopener"><span><b>SpaceX · Launches</b><small>Anuncios y retransmisiones oficiales</small></span><strong>↗</strong></a>
+<a href="https://www.faa.gov/space" target="_blank" rel="noopener"><span><b>FAA · Commercial Space</b><small>Licencias y regulación espacial</small></span><strong>↗</strong></a>
+<a href="https://www.fcc.gov/" target="_blank" rel="noopener"><span><b>FCC</b><small>Documentación regulatoria y comunicaciones</small></span><strong>↗</strong></a>
+<a href="https://www.nasa.gov/" target="_blank" rel="noopener"><span><b>NASA</b><small>Información oficial de la agencia</small></span><strong>↗</strong></a>
+</div>
+</section>
+</main>
+<footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
+<script src="./app.js" defer></script>
+</body>
+</html>
