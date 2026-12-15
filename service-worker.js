@@ -1,1 +1,16 @@
-const CACHE="starship-tracker-v30";const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./compare.html","./compare.js","./nav.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js"];self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)))})
+const CACHE="starship-tracker-v31";
+const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./compare.html","./compare.js","./nav.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js"];
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
+self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
+self.addEventListener("fetch",event=>{
+ if(event.request.method!=="GET")return;
+ const url=new URL(event.request.url);
+ if(url.pathname.endsWith("/data/updates.json")){
+  event.respondWith(fetch(event.request,{cache:"no-store"}).then(response=>{
+   if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
+   return response;
+  }).catch(()=>caches.match(event.request)));
+  return;
+ }
+ event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request)));
+});
