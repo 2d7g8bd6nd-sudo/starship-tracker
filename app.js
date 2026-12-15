@@ -40,6 +40,23 @@ const FLIGHTS = [
   {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}
 ];
 
+const FLEET_MILESTONES = {
+  "Booster 23":["14 ago 2026 · Primer tramo registrado","15 oct 2026 · Prueba criogénica","11 dic 2026 · Prueba estática de 33 motores","12 dic 2026 · Último registro en Mega Bay 1"],
+  "Booster 24":["27 sep 2026 · Inicio de ensamblaje registrado","23 nov 2026 · Prueba criogénica","13 dic 2026 · Registro en Gigabay, Florida"],
+  "Booster 25":["2 nov 2026 · Inicio de apilamiento","4 dic 2026 · Apilamiento completo"],
+  "Booster 26":["4 dic 2026 · Primer tramo registrado","11 dic 2026 · Último registro en Mega Bay 1"],
+  "Ship 43":["23 oct 2026 · Prueba criogénica","26 oct 2026 · Traslado hacia zona de lanzamiento registrado","5–6 dic 2026 · Pruebas estáticas comunicadas","13 dic 2026 · Registro en Mega Bay 2"],
+  "Ship 44":["27 sep 2026 · Inicio de ensamblaje principal","20 nov 2026 · Prueba criogénica / proof registrada","24 nov 2026 · Registro en Mega Bay 2"],
+  "Ship 45":["10 nov 2026 · Apilamiento completo","13 dic 2026 · Traslado a Massey's","14–15 dic 2026 · Dos pruebas criogénicas"],
+  "Ship 46":["19 nov 2026 · Inicio de apilamiento","8 dic 2026 · Apilamiento completo","13 dic 2026 · Registro en Mega Bay 2"],
+  "Ship 47":["13 dic 2026 · Primer tramo de fabricación registrado","13 dic 2026 · Secciones trasladadas hacia Mega Bay 2"],
+  "Ship 48":["11 abr 2026 · Estructura registrada en Starfactory"],
+  "Ship 49":["28 abr 2026 · Estructura registrada en Starfactory"],
+  "Ship 50":["23 oct 2026 · Estructura registrada en Starfactory"],
+  "Ship 51":["23 oct 2026 · Estructura registrada en Starfactory"],
+  "Ship 52":["23 oct 2026 · Estructura registrada en Starfactory"]
+};
+
 const fleetList = document.querySelector("#fleet-list");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
 
@@ -54,7 +71,7 @@ function renderFleet(filter = "all") {
   }
   const order = {"Asignada a Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
   units.sort((a,b)=>(order[a.phase]??9)-(order[b.phase]??9));
-  fleetList.innerHTML = units.map(unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`).join("");
+  fleetList.innerHTML = units.map(unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(FLEET_MILESTONES[unit.id] || []).map(item => `<li>${item}</li>`).join("")}</ul></details><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`).join("");
 }
 
 function renderGenerations() {
