@@ -138,3 +138,5 @@
 /* BASEMAP SWITCHER */
 .map-layer-switch{display:inline-flex;gap:4px;padding:4px;margin:12px 0 2px;background:#07111d;border:1px solid #2b4056;border-radius:9px}.map-layer-button{border:1px solid transparent;border-radius:6px;padding:9px 16px;background:transparent;color:var(--muted);font-size:11px;font-weight:800;cursor:pointer}.map-layer-button.active{background:#183747;border-color:#3b7584;color:#7ce0d0;box-shadow:0 0 15px #48b8b022}.map-layer-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:700px){.map-layer-switch{display:flex;width:100%}.map-layer-button{flex:1}}
+
+.map-layer-status{font-size:10px;color:var(--muted);margin:7px 0 0;min-height:14px}
