@@ -19,3 +19,23 @@
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .dot.building{background:#70d7c1}.dot.testing{background:#e8bd6c}.dot.ready{background:#8eb8ff}.dot.unknown{background:#8b96a7}
 @media(max-width:680px){.fleet-summary{grid-template-columns:repeat(3,1fr);gap:7px}.fleet-summary article{padding:12px 9px}.fleet-summary span{font-size:10px}.fleet-summary strong{font-size:22px}.fleet-list{grid-template-columns:1fr}}
+
+/* Generaciones y cronología oficial · v0.3 */
+.subheading{margin:34px 0 15px}
+.subheading h3{font-size:22px;margin:5px 0}
+.generation-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.generation-card{display:flex;gap:15px;padding:20px;background:linear-gradient(145deg,#142438,#0d1623);border:1px solid #36506b;border-radius:10px}
+.generation-card h3{margin:5px 0 8px;font-size:21px}
+.generation-card p:not(.eyebrow){color:var(--muted);font-size:13px;margin:0 0 13px}
+.generation-card .source-link{margin-top:12px!important}
+.generation-card a,.flight-card a{color:var(--accent);font-size:12px;font-weight:750;text-decoration:none}
+.data-note{font-size:11px;color:var(--muted);margin-top:15px}
+.flight-list{display:grid;gap:12px}
+.flight-card{display:flex;gap:17px;padding:18px;background:linear-gradient(145deg,#121f30,#0d1623);border:1px solid var(--line);border-radius:10px}
+.flight-number{flex:0 0 48px;height:48px;display:grid;place-items:center;border:1px solid #3c6870;border-radius:9px;color:var(--accent);font-weight:900;font-size:15px}
+.flight-content{min-width:0}
+.flight-meta{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.flight-status{border:1px solid #365b51;border-radius:99px;padding:3px 8px;color:var(--accent)}
+.flight-card h3{margin:7px 0;font-size:19px}
+.flight-card p{margin:0 0 12px;color:var(--muted);font-size:13px}
+@media(max-width:680px){.generation-list{grid-template-columns:1fr}.generation-card{padding:17px}.flight-card{padding:15px;gap:12px}.flight-number{flex-basis:42px;height:42px}}
