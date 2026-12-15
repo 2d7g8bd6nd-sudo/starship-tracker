@@ -22,7 +22,7 @@ const FLIGHTS = [
   {name:"Starship Flight 13",date:"24 julio 2026",summary:"Segundo vuelo de los vehículos Starship y Super Heavy V3. Primer vuelo en desplegar satélites Starlink V3 de nueva generación.",url:"https://www.spacex.com/launches/starship-flight-13/",source:"SpaceX",status:"Vuelo realizado"},
   {name:"Starship Flight 14",date:"28 septiembre 2026",summary:"Primer vuelo orbital de Starship y primer despliegue de carga útil significativa en órbita: 26 satélites Starlink V3. El booster terminó en amerizaje en el Golfo.",url:"https://www.spacex.com/launches/starship-flight-14/",source:"SpaceX",status:"Vuelo realizado"},
   {name:"Starship Flight 15",date:"13–14 noviembre 2026",summary:"SpaceX planificó el primer intento de retorno y captura de un Super Heavy V3 y de Starship. El listado oficial de misiones registra Mechazilla como lugar de aterrizaje.",url:"https://www.spacex.com/launches/starship-flight-15/",source:"SpaceX",status:"Vuelo realizado"}
-];
+,  {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}];
 
 const fleetList = document.querySelector("#fleet-list");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
@@ -84,6 +84,28 @@ function renderVehicleHistory(filter = "all") {
 
 document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
 
+const TEST_EVENTS = [
+  {date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de un motor",detail:"Ensayo de encendido de un motor comunicado en la campaña de preparación de Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
+  {date:"6 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de seis motores",detail:"Prueba estática de duración completa comunicada para Ship 43.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
+  {date:"11 diciembre 2026",vehicle:"Booster 23",kind:"booster",test:"Prueba estática de 33 motores",detail:"Ensayo estático de duración completa en Starbase, dentro de la preparación para Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
+  {date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación #1",detail:"Prueba criogénica registrada en Cryostation, Massey Outpost (Texas). No se presenta como hardware asignado a Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
+  {date:"15 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación #2",detail:"Segundo ensayo criogénico registrado en Cryostation, Massey Outpost (Texas).",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"}
+];
+
+function renderTests() {
+  const target = document.querySelector("#test-timeline");
+  if (!target) return;
+  target.innerHTML = TEST_EVENTS.map(event => `
+    <article class="test-event">
+      <div class="test-date">${event.date}</div>
+      <div class="test-marker ${event.kind}">${event.kind === "booster" ? "B" : "S"}</div>
+      <div class="test-detail"><div class="test-top"><b>${event.vehicle}</b><span>${event.level}</span></div>
+        <h4>${event.test}</h4><p>${event.detail}</p>
+        <a href="${event.source}" target="_blank" rel="noopener">Consultar registro externo ↗</a>
+      </div>
+    </article>`).join("");
+}
+
 function renderFlights() {
   const target = document.querySelector("#flight-list");
   target.innerHTML = FLIGHTS.map((flight,index) => `
@@ -104,6 +126,7 @@ renderFleet();
 renderGenerations();
 renderFlights();
 renderVehicleHistory();
+renderTests();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
