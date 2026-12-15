@@ -148,3 +148,13 @@
 .platform-photo figcaption{padding:8px 10px;color:var(--muted);font-size:9px;line-height:1.5}
 .platform-photo figcaption span{color:#c6d5e5}
 @media(max-width:700px){.platform-photo img{height:190px}}
+
+/* Centro documental, evidencia y hoja de ruta · v0.4 */
+.evidence-grid,.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.evidence-grid article,.goal-grid article{padding:20px;background:linear-gradient(145deg,#121f30,#0d1623);border:1px solid var(--line);border-radius:10px}
+.evidence-grid h3,.goal-grid h3{margin:10px 0 7px;font-size:17px}
+.evidence-grid p,.goal-grid p{margin:0;color:var(--muted);font-size:13px}
+.evidence-tag{display:inline-block;padding:5px 9px;border-radius:99px;font-size:9px;font-weight:850;letter-spacing:.1em;border:1px solid #40536b;color:var(--muted)}
+.evidence-tag.official{border-color:#367c6c;color:#70d7c1}.evidence-tag.document{border-color:#426b9a;color:#8eb8ff}.evidence-tag.independent{border-color:#927b45;color:#e8bd6c}.evidence-tag.estimate{border-color:#655d83;color:#c3b4ff}
+.goal-grid article>span{color:var(--accent);font-size:12px;font-weight:850;letter-spacing:.15em}
+@media(max-width:680px){.evidence-grid,.goal-grid{grid-template-columns:1fr}}
