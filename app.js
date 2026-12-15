@@ -54,6 +54,36 @@ function renderGenerations() {
     </article>`).join("");
 }
 
+const VEHICLE_HISTORY = [
+  {flight:"Flight 12",date:"22 mayo 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 12",result:"Ascenso y separación completados. El intento de boostback terminó antes de tiempo y el booster sufrió un amerizaje brusco en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-12/"},
+  {flight:"Flight 12",date:"22 mayo 2026",type:"ship",name:"Starship V3 · vehículo de Flight 12",result:"Desplegó los satélites de demostración y completó reentrada y amerizaje en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-12/"},
+  {flight:"Flight 13",date:"24 julio 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 13",result:"Completó el ascenso y el boostback de alta potencia; el intento de encendido para aterrizaje terminó en amerizaje brusco en el Golfo.",source:"https://www.spacex.com/launches/starship-flight-13/"},
+  {flight:"Flight 13",date:"24 julio 2026",type:"ship",name:"Starship V3 · vehículo de Flight 13",result:"Desplegó 20 satélites Starlink V3 y completó un amerizaje suave e intacto en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-13/"},
+  {flight:"Flight 14",date:"28 septiembre 2026",type:"booster",name:"Super Heavy · vehículo de Flight 14",result:"Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-14"},
+  {flight:"Flight 14",date:"28 septiembre 2026",type:"ship",name:"Starship · vehículo de Flight 14",result:"Alcanzó órbita, desplegó 26 satélites Starlink V3 y realizó el primer encendido de desorbitado; amerizó en el Pacífico norte.",source:"https://www.spacex.com/launches/starship-flight-14"},
+  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el apagado del aterrizaje y la captura del booster en la torre.",source:"https://www.spacex.com/launches/starship-flight-15"},
+  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"ship",name:"Starship · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el encendido de aterrizaje y la captura de la nave.",source:"https://www.spacex.com/launches/starship-flight-15"}
+];
+
+function renderVehicleHistory(filter = "all") {
+  const target = document.querySelector("#vehicle-history");
+  const buttons = [...document.querySelectorAll("[data-history]")];
+  buttons.forEach(button => button.classList.toggle("active", button.dataset.history === filter));
+  const records = VEHICLE_HISTORY.filter(item => filter === "all" || item.type === filter);
+  target.innerHTML = records.map(item => `
+    <article class="vehicle-history-card">
+      <div class="history-symbol">${item.type === "booster" ? "B" : "S"}</div>
+      <div class="history-body">
+        <div class="history-meta"><span>${item.flight}</span><span>${item.date}</span></div>
+        <h4>${item.name}</h4><p>${item.result}</p>
+        <a href="${item.source}" target="_blank" rel="noopener">Ver informe oficial de SpaceX ↗</a>
+        <span class="history-caveat">Número de serie no publicado en la fuente</span>
+      </div>
+    </article>`).join("");
+}
+
+document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
+
 function renderFlights() {
   const target = document.querySelector("#flight-list");
   target.innerHTML = FLIGHTS.map((flight,index) => `
@@ -73,6 +103,7 @@ filterButtons.forEach(button => button.addEventListener("click", () => {
 renderFleet();
 renderGenerations();
 renderFlights();
+renderVehicleHistory();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {
