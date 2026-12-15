@@ -72,3 +72,9 @@
 .test-detail p{margin:0 0 9px;color:var(--muted);font-size:12px}
 .test-detail a{color:var(--accent);font-size:11px;text-decoration:none;font-weight:750}
 @media(max-width:680px){.assignment-grid{grid-template-columns:1fr}.test-event{grid-template-columns:88px 24px minmax(0,1fr);gap:8px}.test-event:not(:last-child) .test-marker:after{left:100px}.test-detail{padding:11px}.test-top span{font-size:10px}}
+
+/* Fotografía oficial de SpaceX */
+.hero-photo{margin-top:30px;max-width:760px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#101b2a}
+.hero-photo img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;object-position:center 55%}
+.photo-caption{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.photo-caption a{color:var(--accent);font-size:11px;letter-spacing:0;text-decoration:none;font-weight:750}
