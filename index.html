@@ -13,7 +13,7 @@
 <body>
 <header class="topbar">
 <a class="brand" href="#"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a>
-<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span>
+<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span><nav class="site-nav" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./index.html#vuelos">Vuelos</a><a href="./index.html#pruebas">Pruebas</a></nav>
 </header>
 <main>
 <section class="hero">
@@ -22,12 +22,12 @@
 <p class="intro">Un centro de seguimiento de Starship y Super Heavy: vehículos, pruebas, vuelos, avisos y documentación, priorizando siempre las fuentes oficiales.</p>
 <div class="actions"><a class="btn primary" href="#vehiculos">Explorar vehículos</a><a class="btn secondary" href="#fuentes">Fuentes oficiales ↗</a></div>
 <div class="hero-note">Seguimiento independiente · Actualizado 15 diciembre 2026</div><div class="hero-photo">
-  <img src="https://sxcontent9668.azureedge.us/cms-assets/assets/Flight_5_Website_Desktop_2_4cf00f2071.jpg" alt="Super Heavy realizando un descenso controlado hacia la torre durante Starship Flight 5" loading="eager">
-  <div class="photo-caption"><span>SUPER HEAVY · FLIGHT 5</span><a href="https://www.spacex.com/launches/starship-flight-5" target="_blank" rel="noopener">Fotografía oficial de SpaceX ↗</a></div>
+  <img src="https://live.staticflickr.com/65535/54071936975_0e44842d08_o.jpg" alt="Super Heavy realizando un descenso controlado hacia la torre durante Starship Flight 5" loading="eager">
+  <div class="photo-caption"><span>STARSHIP · FLIGHT TEST 5 · 13 OCT 2024</span><a href="https://commons.wikimedia.org/wiki/File:SpaceX_Starship_during_IFT-5.jpg" target="_blank" rel="noopener">Foto: Steve Jurvetson · CC BY 2.0 ↗</a></div>
 </div>
 </section>
 <section class="section" id="estado">
-<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.6</span></div>
+<div class="heading"><div><p class="eyebrow">PANEL PRINCIPAL</p><h2>Estado del programa</h2></div><span class="pill">V 0.7</span></div>
 <div class="notice"><b>Transparencia de datos</b><p>Esta primera versión prepara la estructura de seguimiento. No inventa estados, telemetría ni fechas de lanzamiento. Los datos se incorporarán cuando estén confirmados por fuentes oficiales.</p></div>
 <div class="stats">
 <article><span>Vehículos registrados</span><strong>—</strong><small>Inventario por verificar</small></article>
@@ -45,9 +45,7 @@
 <div class="fleet-key"><b>Estados que utilizaremos</b><span><i class="dot building"></i> En construcción</span><span><i class="dot testing"></i> En pruebas</span><span><i class="dot ready"></i> Preparado / asignado</span><span><i class="dot unknown"></i> Estado por confirmar</span></div>
 <div class="subheading"><p class="eyebrow">GENERACIONES CONFIRMADAS</p><h3>Plataforma V3</h3><p class="section-lead">SpaceX confirmó el debut de los vehículos Starship y Super Heavy V3 en el Flight 12. Las páginas públicas de misión no publican el número de serie de cada unidad.</p></div>
 <div id="generation-list" class="generation-list"></div>
-<div class="subheading"><p class="eyebrow">REGISTRO OPERATIVO POR MISIÓN</p><h3>Historial de vehículos</h3><p class="section-lead">Hasta que SpaceX publique identificadores de serie, registramos por separado la etapa Booster y la etapa Ship en cada misión. No se asignan números de serie inferidos.</p></div>
-<div class="history-filters" role="group" aria-label="Filtrar historial"><button class="history-filter active" data-history="all">Todos</button><button class="history-filter" data-history="booster">Boosters</button><button class="history-filter" data-history="ship">Ships</button></div>
-<div id="vehicle-history" class="vehicle-history"></div>
+<div class="history-entry-link"><p class="eyebrow">ARCHIVO OPERATIVO</p><h3>Historial individual de las etapas</h3><p>Consulta en una página independiente el recorrido de cada Booster y cada Ship por misión.</p><a class="btn primary" href="./historial.html">Abrir historial de etapas ↗</a></div>
 </section>
 <section class="section" id="vuelos">
 <div class="heading"><div><p class="eyebrow">CRONOLOGÍA OFICIAL</p><h2>Vuelos y pruebas</h2></div></div>
