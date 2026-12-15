@@ -33,11 +33,13 @@
 </div>
 </section>
 <section class="section" id="vehiculos">
-<div class="heading"><div><p class="eyebrow">FLOTA</p><h2>Vehículos</h2></div></div>
-<div class="cards">
-<article class="vehicle"><div class="symbol">B</div><div><p class="eyebrow">PRIMERA ETAPA · BOOSTER</p><h3>Super Heavy</h3><p>Seguimiento individual de cada booster: fabricación, pruebas, asignación a vuelos, operaciones y estado conocido.</p><span class="state">Inventario pendiente de verificación</span></div></article>
-<article class="vehicle"><div class="symbol">S</div><div><p class="eyebrow">SEGUNDA ETAPA · SHIP</p><h3>Starship</h3><p>Seguimiento individual de cada nave: fabricación, pruebas, asignación a vuelos, operaciones y estado conocido.</p><span class="state">Inventario pendiente de verificación</span></div></article>
+<div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Cada unidad tendrá su propia ficha e historial. Los estados solo se mostrarán cuando exista una fuente que los respalde.</p></div><span class="pill">V 0.2</span></div>
+<div class="fleet-summary"><article><span>Boosters registrados</span><strong id="booster-count">0</strong></article><article><span>Ships registradas</span><strong id="ship-count">0</strong></article><article><span>Fichas verificadas</span><strong id="verified-count">0</strong></article></div>
+<div class="fleet-tabs" role="group" aria-label="Filtrar inventario"><button class="fleet-tab active" data-filter="all">Todos</button><button class="fleet-tab" data-filter="booster">Boosters</button><button class="fleet-tab" data-filter="ship">Ships</button></div>
+<div id="fleet-list" class="fleet-list" aria-live="polite">
+<article class="fleet-empty"><span class="empty-mark">◎</span><h3>Inventario en preparación</h3><p>Estamos preparando las fichas individuales de cada Booster y Ship. Añadiremos identificador, fase de fabricación, pruebas realizadas, asignaciones a vuelos, historial y enlaces a las fuentes.</p><span class="state">Sin unidades publicadas todavía</span></article>
 </div>
+<div class="fleet-key"><b>Estados que utilizaremos</b><span><i class="dot building"></i> En construcción</span><span><i class="dot testing"></i> En pruebas</span><span><i class="dot ready"></i> Preparado / asignado</span><span><i class="dot unknown"></i> Estado por confirmar</span></div>
 </section>
 <section class="section" id="vuelos">
 <div class="heading"><div><p class="eyebrow">CRONOLOGÍA</p><h2>Vuelos y pruebas</h2></div></div>
