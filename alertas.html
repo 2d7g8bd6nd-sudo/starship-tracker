@@ -39,16 +39,16 @@
 <p class="alerts-feedback" id="alerts-feedback" role="status" aria-live="polite">Los cambios pendientes se guardarán al pulsar el botón.</p>
 </article>
 <article class="alerts-panel alerts-monitor">
-<div class="alerts-panel-head"><div><p class="eyebrow">SEGUIMIENTO AUTOMÁTICO</p><h2>Monitorización</h2></div><span class="evidence-tag official">ACTIVA EN CHATGPT</span></div>
-<div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Revisión diaria de novedades</b><small>Próxima revisión: 16 diciembre · 08:00 (hora peninsular)</small></div></div>
-<p>La monitorización prioriza SpaceX, FAA, FCC y NASA. Solo debe avisar de cambios relevantes y diferenciar confirmaciones oficiales de seguimiento independiente.</p>
-<p class="alerts-caveat">Importante: esta web no consulta organismos en segundo plano ni envía notificaciones push. La revisión automática y los avisos se gestionan desde ChatGPT; esta página guarda únicamente tus preferencias locales.</p>
+<div class="alerts-panel-head"><div><p class="eyebrow">SEGUIMIENTO AUTOMÁTICO</p><h2>Monitorización</h2></div><span class="evidence-tag official">GITHUB ACTIONS</span></div>
+<div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Comprobación programada cada 3 horas</b><small id="feed-updated">Esperando la primera actualización automática…</small></div></div>
+<p>El sistema consulta el listado oficial de misiones de SpaceX, el RSS de NASA y la API pública del Federal Register. Los resultados conservan su fuente original.</p>
+<p class="alerts-caveat">Cobertura inicial: publicaciones y documentos que estas fuentes exponen públicamente. No monitoriza todavía en directo NOTAM, FCC ECFS, cierres marítimos, telemetría ni el estado individual de cada vehículo. Tampoco envía notificaciones push.</p>
 <a class="text-link" href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Abrir lanzamientos oficiales de SpaceX ↗</a>
 </article>
 </section>
 <section class="alerts-panel alerts-feed">
-<div class="alerts-panel-head"><div><p class="eyebrow">REGISTRO DE ACTIVIDAD</p><h2>Últimas alertas</h2></div><span class="pill">FUENTES POR VERIFICAR</span></div>
-<div class="empty-alerts"><span>◎</span><h3>Sin alertas publicadas en esta web</h3><p>Este registro se rellenará cuando se incorporen avisos verificados al contenido de STARSHIP TRACKER. No se mostrarán eventos inventados ni fechas estimadas como confirmaciones.</p></div>
+<div class="alerts-panel-head"><div><p class="eyebrow">REGISTRO DE ACTIVIDAD</p><h2>Últimas alertas</h2></div><span class="pill" id="feed-count">CARGANDO</span></div>
+<div id="alerts-feed-list" class="alerts-feed-list"><div class="empty-alerts"><span>◎</span><h3>Cargando novedades</h3><p>Consultando el último registro automático.</p></div></div>
 </section>
 <section class="alerts-source-note">
 <b>Regla de verificación</b>
