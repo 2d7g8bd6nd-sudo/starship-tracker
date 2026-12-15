@@ -53,3 +53,22 @@
 .history-body p{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.6}
 .history-body a{font-size:12px;color:var(--accent);font-weight:750;text-decoration:none}
 .history-caveat{display:block;color:var(--muted);font-size:10px;margin-top:8px}
+
+/* Preparación de misión y ensayos · v0.5 */
+.assignment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.assignment-card{display:flex;gap:14px;padding:17px;background:linear-gradient(145deg,#132236,#0d1623);border:1px solid var(--line);border-radius:10px}
+.assignment-card h3{margin:2px 0 7px;font-size:18px}
+.assignment-card p{margin:0 0 11px;color:var(--muted);font-size:13px}
+.test-timeline{display:grid;gap:0}
+.test-event{display:grid;grid-template-columns:125px 24px minmax(0,1fr);gap:12px;position:relative;padding:0 0 20px}
+.test-date{font-size:11px;color:var(--muted);padding-top:3px}
+.test-marker{width:24px;height:24px;border:1px solid #3b7372;border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:11px;font-weight:900;background:#101b2a;z-index:1}
+.test-event:not(:last-child) .test-marker:after{content:"";position:absolute;top:24px;bottom:0;left:147px;width:1px;background:var(--line)}
+.test-marker.booster{border-color:#d6a957;color:#e8bd6c}
+.test-detail{border:1px solid var(--line);border-radius:9px;padding:14px;background:#101b2a}
+.test-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px}
+.test-top span{color:var(--muted)}
+.test-detail h4{margin:7px 0;font-size:15px}
+.test-detail p{margin:0 0 9px;color:var(--muted);font-size:12px}
+.test-detail a{color:var(--accent);font-size:11px;text-decoration:none;font-weight:750}
+@media(max-width:680px){.assignment-grid{grid-template-columns:1fr}.test-event{grid-template-columns:88px 24px minmax(0,1fr);gap:8px}.test-event:not(:last-child) .test-marker:after{left:100px}.test-detail{padding:11px}.test-top span{font-size:10px}}
