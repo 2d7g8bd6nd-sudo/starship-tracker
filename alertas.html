@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<meta name="description" content="Centro de alertas de STARSHIP TRACKER: preferencias de seguimiento de vuelos, vehículos, pruebas y documentación.">
+<title>Centro de alertas · STARSHIP TRACKER</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a>
+<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span>
+<button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
+<nav class="site-nav" id="site-menu" aria-label="Navegación principal">
+<a href="./index.html">Inicio</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./alertas.html">Centro de alertas</a>
+</nav>
+</header>
+<main class="alerts-page">
+<section class="alerts-hero">
+<p class="eyebrow">STARSHIP TRACKER · ALERT CENTER</p>
+<h1>Centro de <span>alertas.</span></h1>
+<p>Configura qué novedades quieres priorizar en el seguimiento de Starship y Super Heavy.</p>
+<div class="alerts-status"><i></i><span>Preferencias guardadas en este dispositivo</span></div>
+</section>
+<section class="alerts-grid">
+<article class="alerts-panel">
+<div class="alerts-panel-head"><div><p class="eyebrow">PERSONALIZACIÓN</p><h2>Qué quieres seguir</h2></div><span class="pill">LOCAL</span></div>
+<p class="alerts-intro">Selecciona los temas que te interesan. Tus preferencias se guardan en este navegador.</p>
+<label class="alert-option"><span><b>Vuelos y ventanas de lanzamiento</b><small>Cambios de fecha, hora, ventana y objetivos de misión.</small></span><input type="checkbox" data-alert-pref="launches" checked><i></i></label>
+<label class="alert-option"><span><b>Boosters y Ships</b><small>Construcción, asignaciones, traslados y cambios de estado.</small></span><input type="checkbox" data-alert-pref="vehicles" checked><i></i></label>
+<label class="alert-option"><span><b>Pruebas y ensayos</b><small>Pruebas criogénicas, estáticas, motores y campañas de ensayo.</small></span><input type="checkbox" data-alert-pref="tests" checked><i></i></label>
+<label class="alert-option"><span><b>FAA, FCC y documentación</b><small>Licencias, expedientes, NOTAM y avisos operativos.</small></span><input type="checkbox" data-alert-pref="documents" checked><i></i></label>
+<label class="alert-option"><span><b>Plataformas e infraestructura</b><small>Starbase, Florida y proyectos de nuevas instalaciones.</small></span><input type="checkbox" data-alert-pref="sites" checked><i></i></label>
+<div class="alerts-actions"><button class="btn primary" id="save-alert-prefs" type="button">Guardar preferencias</button><button class="btn secondary" id="reset-alert-prefs" type="button">Restablecer</button></div>
+<p class="alerts-feedback" id="alerts-feedback" role="status" aria-live="polite">Los cambios pendientes se guardarán al pulsar el botón.</p>
+</article>
+<article class="alerts-panel alerts-monitor">
+<div class="alerts-panel-head"><div><p class="eyebrow">SEGUIMIENTO AUTOMÁTICO</p><h2>Monitorización</h2></div><span class="evidence-tag official">ACTIVA EN CHATGPT</span></div>
+<div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Revisión diaria de novedades</b><small>Próxima revisión: 16 diciembre · 08:00 (hora peninsular)</small></div></div>
+<p>La monitorización prioriza SpaceX, FAA, FCC y NASA. Solo debe avisar de cambios relevantes y diferenciar confirmaciones oficiales de seguimiento independiente.</p>
+<p class="alerts-caveat">Importante: esta web no consulta organismos en segundo plano ni envía notificaciones push. La revisión automática y los avisos se gestionan desde ChatGPT; esta página guarda únicamente tus preferencias locales.</p>
+<a class="text-link" href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Abrir lanzamientos oficiales de SpaceX ↗</a>
+</article>
+</section>
+<section class="alerts-panel alerts-feed">
+<div class="alerts-panel-head"><div><p class="eyebrow">REGISTRO DE ACTIVIDAD</p><h2>Últimas alertas</h2></div><span class="pill">FUENTES POR VERIFICAR</span></div>
+<div class="empty-alerts"><span>◎</span><h3>Sin alertas publicadas en esta web</h3><p>Este registro se rellenará cuando se incorporen avisos verificados al contenido de STARSHIP TRACKER. No se mostrarán eventos inventados ni fechas estimadas como confirmaciones.</p></div>
+</section>
+<section class="alerts-source-note">
+<b>Regla de verificación</b>
+<p>Las novedades se clasificarán como oficiales, documentadas, seguimiento independiente o estimaciones. Un NOTAM, un cierre marítimo o una fecha objetivo no equivalen por sí solos a una autorización definitiva de lanzamiento.</p>
+<a href="./index.html#evidencia">Consultar niveles de fiabilidad ↗</a>
+</section>
+</main>
+<footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
+<script src="./nav.js" defer></script><script src="./alertas.js" defer></script>
+</body></html>
