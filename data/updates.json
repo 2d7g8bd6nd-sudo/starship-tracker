@@ -1,0 +1,8 @@
+{
+  "generated_at": null,
+  "interval_hours": 3,
+  "status": "pending",
+  "sources": [],
+  "items": [],
+  "limitations": "El primer ciclo de GitHub Actions generará el registro de novedades."
+}
