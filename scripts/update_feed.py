@@ -20,7 +20,7 @@ def get(url):
         return response.read()
 
 def clean(value):
-    return re.sub(r"\\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", value or "")).strip()
 
 def category(text):
     t = text.lower()
@@ -134,7 +134,7 @@ def main():
         "items": items
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Feed generado: {len(items)} entradas")
 
 if __name__ == "__main__":
