@@ -1,6 +1,25 @@
 // STARSHIP TRACKER · inventario y cronología oficial
-// Identificadores de serie: solo se publican si SpaceX los identifica en una fuente oficial.
-const FLEET = [];
+// Identificadores de serie: se distingue la información independiente de la confirmación oficial de SpaceX.
+const FLEET = [
+  {
+    type:"booster", id:"Booster 23", verified:false,
+    status:"Asignación reportada a Flight 16 · seguimiento independiente",
+    summary:"Identificado por seguimiento especializado como el booster asociado a Flight 16. Se han comunicado pruebas estáticas de 33 motores el 11 de diciembre de 2026. SpaceX no ha publicado este número de serie en su página de misión.",
+    source:"https://nextspaceflight.com/starship/"
+  },
+  {
+    type:"ship", id:"Ship 43", verified:false,
+    status:"Asignación reportada a Flight 16 · seguimiento independiente",
+    summary:"Identificada por seguimiento especializado como la nave asociada a Flight 16. Se comunicaron una prueba estática de un motor el 5 de diciembre y otra de seis motores el 6 de diciembre de 2026. Identificador no confirmado por SpaceX.",
+    source:"https://nextspaceflight.com/starship/"
+  },
+  {
+    type:"ship", id:"Ship 45", verified:false,
+    status:"Pruebas criogénicas reportadas · seguimiento independiente",
+    summary:"Figura en registros especializados por dos pruebas criogénicas de verificación en Cryostation, Massey Outpost, los días 14 y 15 de diciembre de 2026. No se le atribuye una asignación de vuelo.",
+    source:"https://nextspaceflight.com/starship/"
+  }
+];
 
 const GENERATIONS = [
   {
@@ -20,9 +39,10 @@ const GENERATIONS = [
 const FLIGHTS = [
   {name:"Starship Flight 12",date:"22 mayo 2026",summary:"Debut de Starship V3 y Super Heavy V3. Primer vuelo desde Pad 2 y despliegue de satélites Starlink modificados.",url:"https://www.spacex.com/launches/starship-flight-12/",source:"SpaceX",status:"Vuelo realizado"},
   {name:"Starship Flight 13",date:"24 julio 2026",summary:"Segundo vuelo de los vehículos Starship y Super Heavy V3. Primer vuelo en desplegar satélites Starlink V3 de nueva generación.",url:"https://www.spacex.com/launches/starship-flight-13/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 14",date:"28 septiembre 2026",summary:"Primer vuelo orbital de Starship y primer despliegue de carga útil significativa en órbita: 26 satélites Starlink V3. El booster terminó en amerizaje en el Golfo.",url:"https://www.spacex.com/launches/starship-flight-14/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 15",date:"13–14 noviembre 2026",summary:"SpaceX planificó el primer intento de retorno y captura de un Super Heavy V3 y de Starship. El listado oficial de misiones registra Mechazilla como lugar de aterrizaje.",url:"https://www.spacex.com/launches/starship-flight-15/",source:"SpaceX",status:"Vuelo realizado"}
-,  {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}];
+  {name:"Starship Flight 14",date:"28 septiembre 2026",summary:"Primer vuelo orbital de Starship y primer despliegue de carga útil significativa en órbita: 26 satélites Starlink V3. El booster terminó en amerizaje en el Golfo.",url:"https://www.spacex.com/launches/starship-flight-14",source:"SpaceX",status:"Vuelo realizado"},
+  {name:"Starship Flight 15",date:"13–14 noviembre 2026",summary:"SpaceX planificó el primer intento de retorno y captura de un Super Heavy V3 y de Starship. El listado oficial de misiones registra Mechazilla como lugar de aterrizaje.",url:"https://www.spacex.com/launches/starship-flight-15",source:"SpaceX",status:"Vuelo realizado"},
+  {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}
+];
 
 const fleetList = document.querySelector("#fleet-list");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
@@ -36,11 +56,11 @@ function renderFleet(filter = "all") {
   document.querySelector("#verified-count").textContent = FLEET.filter(unit => unit.verified).length;
 
   if (!units.length) {
-    const label = filter === "booster" ? "Boosters" : filter === "ship" ? "Ships" : "Boosters y Ships";
-    fleetList.innerHTML = `<article class="fleet-empty"><span class="empty-mark">◎</span><h3>${filter === "all" ? "Números de serie pendientes" : "Sin números de serie oficiales de " + label}</h3><p>SpaceX todavía no publica en sus páginas de misión un inventario completo con los números de serie individuales. Por eso no añadimos identificadores de terceros como si fueran oficiales.</p><span class="state">Identificación individual pendiente de fuente oficial</span></article>`;
+    const label = filter === "booster" ? "Boosters" : filter === "ship" ? "Ships" : "vehículos";
+    fleetList.innerHTML = `<article class="fleet-empty"><span class="empty-mark">◎</span><h3>Sin unidades en esta categoría</h3><p>Cuando aparezcan nuevos registros respaldados por fuentes identificables, se incorporarán aquí.</p><span class="state">Sin registros disponibles de ${label}</span></article>`;
     return;
   }
-  fleetList.innerHTML = units.map(unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p>${unit.summary}</p><span class="state">${unit.status}</span>${unit.source ? `<p><a href="${unit.source}" target="_blank" rel="noopener">Consultar fuente ↗</a></p>` : ""}</div></article>`).join("");
+  fleetList.innerHTML = units.map(unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p>${unit.summary}</p><span class="state">${unit.status}</span><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar seguimiento independiente ↗</a></p></div></article>`).join("");
 }
 
 function renderGenerations() {
