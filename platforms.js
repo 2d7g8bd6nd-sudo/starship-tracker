@@ -12,9 +12,9 @@ const list=document.querySelector("#platform-list");
 const buttons=[...document.querySelectorAll(".platform-filter")];
 const commonsFile=name=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+encodeURIComponent(name);
 const platformPhotos={
-pad2:{url:commonsFile("SpaceX Starbase Launch Site Early 2026.jpg"),alt:"Vista aérea de Starbase en 2026, con la torre y la plataforma Pad 2 visibles",caption:"Starbase Pad 2 · vista aérea de 2026",source:"Wikimedia Commons"},
+pad2:{url:"https://starshipdesk.com/media/photos/flight15-catch-1600.jpg",alt:"Starship Ship 42 sostenida por los brazos de captura de la torre Mechazilla en Pad 2 tras su recuperación",caption:"Starship capturada por Mechazilla · Flight 15, noviembre de 2026",source:"SpaceX · fotografía oficial archivada por Starship Desk"},
 pad1:{url:commonsFile("SpaceX Boca Chica Launch Pad - SN9.jpg"),alt:"Plataforma orbital original de Starbase durante la campaña de SN9",caption:"Starbase Pad 1 · configuración histórica",source:"Wikimedia Commons"},
-lc39a:{url:commonsFile("Launch Pad 39A Florida.jpg"),alt:"Vista aérea de la plataforma LC-39A en Kennedy Space Center",caption:"LC-39A · fotografía de la instalación",source:"Wikimedia Commons / NASA"},
+lc39a:{url:"https://starshipdesk.com/media/photos/lc39a-artemis3-crew-tower-1600.jpg",alt:"Vista lateral de la torre Starship en LC-39A de Kennedy Space Center, con personal de NASA delante de la estructura",caption:"Torre Starship de LC-39A · vista lateral, septiembre de 2026",source:"NASA / John Kraus · archivada por Starship Desk"},
 slc37:{url:commonsFile("Aerial view of CCAFS LC-37 in 2000 (KSC-00PP-0432).jpg"),alt:"Vista aérea de SLC-37 antes de su desmantelamiento y reconversión",caption:"SLC-37 · vista aérea histórica",source:"NASA / Wikimedia Commons"},
 louisiana:{url:commonsFile("Pecan Island, Louisiana, Shaded Reiief Map With 2005 NAIP Base.jpg"),alt:"Imagen aérea y cartográfica del entorno de Pecan Island, Luisiana",caption:"Pecan Island · imagen de referencia del entorno, no de una plataforma construida",source:"USDA NAIP / Wikimedia Commons"}
 };
