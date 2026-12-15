@@ -39,3 +39,17 @@
 .flight-card h3{margin:7px 0;font-size:19px}
 .flight-card p{margin:0 0 12px;color:var(--muted);font-size:13px}
 @media(max-width:680px){.generation-list{grid-template-columns:1fr}.generation-card{padding:17px}.flight-card{padding:15px;gap:12px}.flight-number{flex-basis:42px;height:42px}}
+
+/* Registro operativo de vehículos · v0.4 */
+.history-filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.history-filter{border:1px solid var(--line);background:#101b2a;color:var(--muted);border-radius:99px;padding:9px 16px;font:inherit;font-size:12px;cursor:pointer}
+.history-filter.active{background:var(--accent);border-color:var(--accent);color:#07131a;font-weight:800}
+.vehicle-history{display:grid;gap:11px}
+.vehicle-history-card{display:flex;gap:14px;padding:17px;background:linear-gradient(145deg,#132236,#0d1623);border:1px solid var(--line);border-radius:10px}
+.history-symbol{flex:0 0 42px;height:42px;display:grid;place-items:center;border:1px solid #3b7372;border-radius:9px;color:var(--accent);font-weight:900;font-size:19px}
+.history-body{min-width:0}
+.history-meta{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.history-body h4{font-size:16px;margin:7px 0}
+.history-body p{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.history-body a{font-size:12px;color:var(--accent);font-weight:750;text-decoration:none}
+.history-caveat{display:block;color:var(--muted);font-size:10px;margin-top:8px}
