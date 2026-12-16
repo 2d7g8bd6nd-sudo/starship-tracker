@@ -330,8 +330,8 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 
 - [x] Flight 12: cronología T+ completada con los tiempos aproximados publicados por SpaceX.
 - [x] Flight 13: resultado del Booster corregido a amerizaje brusco, de acuerdo con SpaceX; no queda como «no confirmado».
-- [x] Flight 15: captura del Booster y de Starship reflejada como resultado oficial de la misión.
+- [x] Flight 15: recuperación de la Ship distinguida de la del Booster; solo la Ship figura como capturada.
 - [x] Flight 16: objetivo del 20 de diciembre etiquetado como reportado y sujeto a confirmación; no se presenta como ventana confirmada por SpaceX.
 - [x] El catálogo distingue vuelos completados con ficha oficial de objetivos de planificación.
-- [x] Caché PWA actualizada a v52.
+- [x] Caché PWA actualizada a v53.
 - [ ] Pendiente: ejecutar validación y pruebas de interfaz en Safari iOS y escritorio.
