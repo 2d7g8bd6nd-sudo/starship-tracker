@@ -68,7 +68,7 @@ function renderFleet(filter = "all") {
 
   const order = {"Asignada a Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
   units.sort((a,b)=>(order[a.phase]??9)-(order[b.phase]??9));
-  const card = unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(FLEET_MILESTONES[unit.id] || []).map(item => `<li>${item}</li>`).join("")}</ul></details><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
+  const card = unit => `<article class="vehicle fleet-card" data-search-type="Vehículo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${unit.id}" aria-label="Guardar ${unit.id}" aria-pressed="false">☆</button><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(FLEET_MILESTONES[unit.id] || []).map(item => `<li>${item}</li>`).join("")}</ul></details><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
   const built = units.filter(unit => unit.built);
   const building = units.filter(unit => !unit.built);
   const section = (title, description, list) => list.length ? `<div class="fleet-group"><div class="subheading"><p class="eyebrow">INVENTARIO DE VEHÍCULOS</p><h3>${title} <span class="fleet-group-count">${list.length}</span></h3><p class="section-lead">${description}</p></div><div class="fleet-group-list">${list.map(card).join("")}</div></div>` : "";
@@ -183,7 +183,7 @@ function renderTests() {
       ? `<a href="${event.extraXUrl}" target="_blank" rel="noopener noreferrer">Otra fuente en X ↗</a>`
       : "";
     return `
-    <article class="test-event">
+    <article class="test-event" data-search-type="Prueba"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${event.vehicle} · ${event.test}" aria-label="Guardar prueba ${event.test}" aria-pressed="false">☆</button>
       <div class="test-date">${event.date}</div>
       <div class="test-marker ${event.kind}">${event.kind === "booster" ? "B" : "S"}</div>
       <div class="test-detail"><div class="test-top"><b>${event.vehicle}</b><span>${event.level}</span></div>
@@ -215,7 +215,7 @@ function renderTests() {
 function renderFlights() {
   const target = document.querySelector("#flight-list");
   target.innerHTML = FLIGHTS.map((flight,index) => `
-    <article class="flight-card">
+    <article class="flight-card" data-search-type="Vuelo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${flight.name}" aria-label="Guardar ${flight.name}" aria-pressed="false">☆</button>
       <div class="flight-number">F${String(index+12).padStart(2,"0")}</div>
       <div class="flight-content"><div class="flight-meta"><span>${flight.date}</span><span class="flight-status">${flight.status}</span></div>
       <h3>${flight.name}</h3><p>${flight.summary}</p>
@@ -239,3 +239,50 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   });
 }
+
+
+/* Buscador global y favoritos locales: no requiere cuenta ni transmite datos. */
+(()=>{
+ const input=document.querySelector("#global-search-input");
+ const results=document.querySelector("#global-search-results");
+ const status=document.querySelector("#global-search-status");
+ const favorites=document.querySelector("#favorite-items");
+ if(!input||!results||!favorites)return;
+ const key="starship-tracker-favorites-v1";
+ const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+ const write=items=>{try{localStorage.setItem(key,JSON.stringify(items))}catch{}};
+ const searchable=()=>[...document.querySelectorAll("[data-search-type]")];
+ const renderFavorites=()=>{
+  const saved=read();
+  favorites.innerHTML=saved.length?saved.map(item=>'<article class="favorite-item"><div><small>'+item.type+'</small><b>'+item.label+'</b></div><button type="button" data-remove-favorite="'+encodeURIComponent(item.id)+'" aria-label="Quitar de favoritos">Quitar</button></article>').join(""):'<p class="data-note">Todavía no has guardado ningún elemento. Usa ☆ en las fichas para añadir favoritos.</p>';
+  document.querySelectorAll("[data-favorite]").forEach(button=>{
+   const active=saved.some(item=>item.id===button.dataset.favoriteId);
+   button.textContent=active?"★":"☆";button.setAttribute("aria-pressed",String(active));
+  });
+ };
+ const renderSearch=()=>{
+  const query=input.value.trim().toLocaleLowerCase("es");
+  if(!query){results.innerHTML="";status.textContent="Busca por identificador, nombre o contenido.";return}
+  const matches=searchable().filter(card=>card.innerText.toLocaleLowerCase("es").includes(query));
+  status.textContent=matches.length+" resultado(s) encontrado(s).";
+  results.innerHTML=matches.slice(0,30).map(card=>{
+   const title=card.querySelector("h3,h4,b")?.textContent?.trim()||"Registro";
+   return '<button class="search-result" type="button"><small>'+card.dataset.searchType+'</small><b>'+title+'</b><span>'+card.innerText.replace(/\s+/g," ").slice(0,190)+'</span></button>';
+  }).join("")||'<p class="data-note">No hay coincidencias en los registros cargados.</p>';
+  [...results.querySelectorAll(".search-result")].forEach((button,index)=>button.addEventListener("click",()=>matches[index]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})));
+ };
+ input.addEventListener("input",renderSearch);
+ document.addEventListener("click",event=>{
+  const add=event.target.closest("[data-favorite]");
+  if(add){
+   const id=add.dataset.favoriteId,card=add.closest("[data-search-type]");
+   const saved=read();
+   const exists=saved.some(item=>item.id===id);
+   write(exists?saved.filter(item=>item.id!==id):[...saved,{id,label:id,type:card?.dataset.searchType||"Elemento"}]);
+   renderFavorites();
+  }
+  const remove=event.target.closest("[data-remove-favorite]");
+  if(remove){const id=decodeURIComponent(remove.dataset.removeFavorite);write(read().filter(item=>item.id!==id));renderFavorites()}
+ });
+ renderFavorites();
+})();
