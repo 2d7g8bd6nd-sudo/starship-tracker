@@ -197,6 +197,85 @@ def collect_spacex():
     return items
 
 
+
+def collect_fcc_edocs():
+    """Read FCC's public EDOCS RSS feed; no API key is required."""
+    feed_url = "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss"
+    root = ET.fromstring(fetch(feed_url, "application/rss+xml, application/xml, text/xml"))
+    entries = root.findall(".//item")
+    if not entries:
+        entries = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1] == "entry"]
+    items = []
+    for entry in entries:
+        fields = {}
+        for child in list(entry):
+            name = child.tag.rsplit("}", 1)[-1]
+            fields[name] = child.text or child.attrib.get("href", "")
+        title = fields.get("title", "")
+        summary = fields.get("description") or fields.get("summary") or fields.get("content") or ""
+        if not RELEVANCE_RE.search(title + " " + summary):
+            continue
+        link = fields.get("link", "")
+        if not link:
+            for child in list(entry):
+                if child.tag.rsplit("}", 1)[-1] == "link" and child.attrib.get("href"):
+                    link = child.attrib["href"]
+                    break
+        if link.startswith("/"):
+            link = "https://www.fcc.gov" + link
+        if not link.startswith("https://"):
+            continue
+        published = fields.get("pubDate") or fields.get("published") or fields.get("updated")
+        guid = fields.get("guid") or link
+        item = make_item(guid, title, summary, link, published, "FCC — EDOCS", "documents")
+        if item:
+            items.append(item)
+    return items
+
+
+def collect_fcc_ecfs(api_key, dockets):
+    """Read-only ECFS filings for explicitly configured docket numbers."""
+    items = []
+    for docket in dockets:
+        params = {
+            "api_key": api_key,
+            "proceedings.name": docket,
+            "limit": "100",
+            "offset": "0",
+            "sort": "date_disseminated,DESC",
+        }
+        url = "https://publicapi.fcc.gov/ecfs/filings?" + urllib.parse.urlencode(params)
+        payload = json.loads(fetch(url, "application/json"))
+        filings = payload.get("filing") or payload.get("filings") or payload.get("results") or []
+        if not isinstance(filings, list):
+            raise RuntimeError("Respuesta ECFS inesperada para el expediente " + docket)
+        for filing in filings:
+            if not isinstance(filing, dict):
+                continue
+            filers = filing.get("filers") or []
+            filer_text = " ".join(
+                str(filer.get("name", "")) for filer in filers if isinstance(filer, dict)
+            )
+            title = filing.get("description") or filing.get("title") or filing.get("subject") or ""
+            summary = " ".join(str(filing.get(key, "") or "") for key in
+                                ("description", "proceeding_name", "proceedings_name"))
+            if not RELEVANCE_RE.search(title + " " + summary + " " + filer_text):
+                continue
+            link = (filing.get("url") or filing.get("link") or
+                    filing.get("document_url") or "https://www.fcc.gov/ecfs/")
+            if link.startswith("/"):
+                link = "https://www.fcc.gov" + link
+            filing_id = filing.get("id") or filing.get("filing_id") or filing.get("file_number") or link
+            published = (filing.get("date_disseminated") or filing.get("date_received") or
+                         filing.get("date_filed") or filing.get("date"))
+            item = make_item("ecfs-" + str(filing_id), "FCC ECFS — " + str(title),
+                             summary or ("Presentación en el expediente FCC " + docket + "."),
+                             link, published, "FCC — ECFS", "documents")
+            if item:
+                items.append(item)
+    return items
+
+
 class AnchorParser(HTMLParser):
     def __init__(self):
         super().__init__()
