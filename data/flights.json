@@ -521,7 +521,7 @@
       "id": 15,
       "name": "Flight 15",
       "date": "13–14 noviembre 2026",
-      "summary": "Primer vuelo de Starship V3 y Super Heavy V3 con captura de ambas etapas en la torre de Starbase.",
+      "summary": "Misión de demostración de retorno y recuperación de Starship V3. Starship fue capturada en la torre; el Booster no fue recuperado.",
       "url": "https://www.spacex.com/launches/starship-flight-15",
       "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
@@ -529,10 +529,10 @@
         {
           "type": "booster",
           "name": "Super Heavy V3 · Booster de Flight 15",
-          "result": "Completó el boostback y el encendido de aterrizaje. SpaceX registra el apagado del encendido de aterrizaje y la captura del Booster en la torre.",
-          "recovery": "Capturado por la torre",
-          "grade": "Sin clasificación concluyente",
-          "detail": "La página oficial consultada describe el intento de retorno y publica hitos de la secuencia, pero la información recuperada no permite documentar de forma concluyente el desenlace del Booster. Se evita asignarle un resultado no verificado."
+          "result": "Completó el boostback y el encendido de aterrizaje, pero no fue recuperado. La ficha de SpaceX no registra una captura del Booster.",
+          "recovery": "No recuperado",
+          "grade": "No recuperado",
+          "detail": "La secuencia oficial muestra el fin del encendido de aterrizaje, pero no registra una captura del Booster. No se debe confundir el apagado del encendido con una recuperación exitosa."
         },
         {
           "type": "ship",
@@ -547,14 +547,14 @@
         "name": "Flight 15",
         "date": "13–14 noviembre 2026",
         "url": "https://www.spacex.com/launches/starship-flight-15",
-        "version": "Primer intento de retorno de Starship V3 y Super Heavy V3 a Starbase",
+        "version": "Demostración de retorno de Starship V3 y recuperación de la Ship",
         "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
         "payload": "26 Starlink V3",
         "booster": {
-          "result": "Captura del Super Heavy en la torre",
-          "grade": "Hito de recuperación completado",
-          "detail": "La cronología oficial de SpaceX registra el apagado del encendido de aterrizaje y la captura del Booster en la torre durante Flight 15.",
-          "recovery": "Capturado por la torre"
+          "result": "Booster no recuperado",
+          "grade": "No recuperado",
+          "detail": "La cronología oficial muestra el fin del encendido de aterrizaje, pero no registra captura del Booster. La recuperación no se considera completada.",
+          "recovery": "No recuperado"
         },
         "ship": {
           "result": "Captura en la torre de Starbase",
@@ -585,7 +585,7 @@
           ],
           [
             "Recuperación Booster",
-            "No"
+            "No recuperado"
           ]
         ],
         "timeline": [
