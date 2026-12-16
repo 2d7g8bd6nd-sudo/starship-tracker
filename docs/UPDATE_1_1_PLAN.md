@@ -253,3 +253,14 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Caché PWA actualizada a v47 e incluye página, módulo y catálogo.
 - [ ] Pendiente: validación sintáctica JS, JSON y enlaces internos.
 - [ ] Pendiente: prueba visual/funcional en Safari iOS y Windows/Chrome/Edge.
+
+
+## Estado de implementación — pruebas vinculadas a vehículos
+
+- [x] Los registros de pruebas existentes se han incorporado al catálogo común de vehículos.
+- [x] Ship 43 muestra sus pruebas estáticas comunicadas el 5 de diciembre, con enlace a la publicación original y confirmación de SpaceX cuando está disponible.
+- [x] Booster 23 muestra su prueba estática de 33 motores, vídeo independiente y confirmación de SpaceX.
+- [x] Ship 45 muestra los registros criogénicos del 14 y 15 de diciembre, publicaciones originales y enlace a Starbase Live; no se inventa un clip individual.
+- [x] Las fichas integran vídeo YouTube y publicaciones X mediante widget oficial, manteniendo enlaces directos de respaldo.
+- [x] Se distingue evidencia independiente de confirmación oficial y se indica cuando no existe archivo audiovisual individual.
+- [ ] Pendiente: validar sintaxis, JSON y enlaces; comprobar widgets X/YouTube en Safari iOS y escritorio.
