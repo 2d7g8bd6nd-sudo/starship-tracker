@@ -241,6 +241,12 @@ def collect_faa_documents():
                 continue
             if not re.search(r"starship|tiered|environment|assessment|peis|seis|fonsi|license|licen[cs]", label_l + " " + path):
                 continue
+            # Public meeting scripts and slide decks are supporting material, not regulatory updates.
+            if re.search(r"script|presentation|\\bppt\\b|powerpoint", label_l + " " + path):
+                continue
+            # Keep one canonical language version; the English FAA document is the primary listing.
+            if re.search(r"spanish|spanish", label_l + " " + path):
+                continue
             if full_url in seen:
                 continue
             seen.add(full_url)
@@ -392,9 +398,19 @@ def main():
     for name, url, status, note in optional_sources:
         source_results.append({"name": name, "url": url, "status": status, "note": note})
 
-    items = sorted(by_id.values(),
-                   key=lambda item: str(item.get("date") or item.get("retrieved_at") or ""),
-                   reverse=True)[:MAX_ITEMS]
+    # Avoid showing parallel language copies as separate alerts (especially FAA PDFs).
+    deduped = {}
+    for item in by_id.values():
+        title_key = re.sub(r"\\s+", " ", str(item.get("title", "")).lower()).strip()
+        key = (item.get("source"), title_key) if item.get("source") == "FAA" else (item.get("source"), item.get("id"))
+        deduped.setdefault(key, item)
+
+    # Real publication dates always outrank undated source-page links.
+    dated = sorted((item for item in deduped.values() if item.get("date")),
+                   key=lambda item: str(item.get("date")), reverse=True)
+    undated = sorted((item for item in deduped.values() if not item.get("date")),
+                     key=lambda item: str(item.get("title", "")))
+    items = (dated + undated)[:MAX_ITEMS]
     successful = sum(source.get("status") == "ok" for source in source_results)
     output = {
         "generated_at": now_iso(),
