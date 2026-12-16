@@ -304,3 +304,13 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] La portada muestra la fecha real del último feed recibido, en vez de una fecha de actualización escrita a mano.
 - [x] Si falla el feed, el panel conserva un aviso de comprobación no disponible y no inventa una fecha nueva.
 - [ ] Pendiente: probar las preferencias de alertas, el feed online/offline y la visualización responsive en dispositivos reales.
+
+
+## Validación automatizada y estado de publicación
+
+- [x] Se ha incorporado un workflow de GitHub Actions para comprobar sintaxis de todos los archivos JavaScript, validez de los catálogos JSON y consistencia de identificadores/enlaces internos.
+- [x] La primera ejecución completa del workflow detectó un error de sintaxis en el enlace profundo del historial; se corrigió en `history.js`.
+- [ ] Pendiente: confirmar una ejecución verde del workflow sobre el último commit después de esa corrección y las últimas mejoras.
+- [ ] Pendiente: pruebas de interacción visual en Safari de iPhone y Windows/Chrome/Edge (no sustituibles por validaciones estáticas).
+- [ ] Pendiente: revisar los datos de resultados de vuelo contra las páginas primarias de SpaceX y actualizar el feed de fuentes si aparecen documentos nuevos.
+- [ ] No fusionar ni desplegar mientras queden pendientes los puntos anteriores.
