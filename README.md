@@ -16,6 +16,7 @@ Aplicación web progresiva (PWA) en español para seguir el programa Starship y 
 - Vuelos, pruebas y comparador de misiones.
 - Infraestructura y plataformas.
 - Centro de alertas y documentación regulatoria.
+- Centro de inteligencia de misión: cobertura de fuentes, cronología documental y filtros.
 
 ## Política de evidencia
 Prioridad a SpaceX, FAA, FCC, NASA, Federal Register y autoridades oficiales de avisos. Fuentes especializadas se identifican como seguimiento independiente. Cada registro debe conservar su URL, fuente, fecha de publicación y fecha de consulta.
