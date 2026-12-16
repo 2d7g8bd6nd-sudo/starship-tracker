@@ -335,3 +335,12 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] El catálogo distingue vuelos completados con ficha oficial de objetivos de planificación.
 - [x] Caché PWA actualizada a v53.
 - [ ] Pendiente: ejecutar validación y pruebas de interfaz en Safari iOS y escritorio.
+
+
+## Revisión de navegación — fichas de vehículos
+
+- [x] Corregido el patrón de extracción del número de vuelo en los expedientes individuales, para que los enlaces al comparador se generen correctamente.
+- [x] Eliminado un registro duplicado del evento de filtrado del historial en portada.
+- [x] Añadidas comprobaciones automáticas para evitar regresiones en ambos puntos.
+- [x] Caché PWA actualizada a v54.
+- [ ] Pendiente: validación automatizada y pruebas reales de navegador/dispositivo.
