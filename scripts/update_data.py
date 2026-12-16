@@ -79,9 +79,11 @@ def make_item(item_id, title, summary, url, published, source, category):
 
 
 def is_starship_relevant(item):
-    # A generic SpaceX mention is not sufficient: keep only records explicitly about Starship.
-    return bool(STARSHIP_RE.search(
-        str(item.get("title", "")) + " " + str(item.get("summary", ""))
+    # Keep explicit Starship references, or SpaceX mentions tied to Starbase/Boca Chica.
+    text = str(item.get("title", "")) + " " + str(item.get("summary", ""))
+    return bool(STARSHIP_RE.search(text) or (
+        re.search(r"\bspacex\b", text, re.I) and
+        re.search(r"\bstarbase\b|boca chica", text, re.I)
     ))
 
 
@@ -218,7 +220,7 @@ def collect_fcc_edocs():
             fields[name] = child.text or child.attrib.get("href", "")
         title = fields.get("title", "")
         summary = fields.get("description") or fields.get("summary") or fields.get("content") or ""
-        if not RELEVANCE_RE.search(title + " " + summary):
+        if not is_starship_relevant({"title": title, "summary": summary}):
             continue
         link = fields.get("link", "")
         if not link:
@@ -250,7 +252,11 @@ def collect_fcc_ecfs(api_key, dockets):
             "sort": "date_disseminated,DESC",
         }
         url = "https://publicapi.fcc.gov/ecfs/filings?" + urllib.parse.urlencode(params)
-        payload = json.loads(fetch(url, "application/json"))
+        try:
+            payload = json.loads(fetch(url, "application/json"))
+        except Exception as exc:
+            # Never persist/log a URL containing the API key.
+            raise RuntimeError("Consulta ECFS fallida para " + docket + " (" + type(exc).__name__ + ")") from None
         filings = payload.get("filing") or payload.get("filings") or payload.get("results") or []
         if not isinstance(filings, list):
             raise RuntimeError("Respuesta ECFS inesperada para el expediente " + docket)
@@ -264,7 +270,7 @@ def collect_fcc_ecfs(api_key, dockets):
             title = filing.get("description") or filing.get("title") or filing.get("subject") or ""
             summary = " ".join(str(filing.get(key, "") or "") for key in
                                 ("description", "proceeding_name", "proceedings_name"))
-            if not RELEVANCE_RE.search(title + " " + summary + " " + filer_text):
+            if not is_starship_relevant({"title": title, "summary": summary + " " + filer_text}):
                 continue
             link = (filing.get("url") or filing.get("link") or
                     filing.get("document_url") or "https://www.fcc.gov/ecfs/")
@@ -438,7 +444,7 @@ def collect_uscg():
             title = entry.findtext("title", default="")
             description = entry.findtext("description", default="")
             combined = title + " " + description
-            if not RELEVANCE_RE.search(combined):
+            if not is_starship_relevant({"title": title, "summary": description}):
                 continue
             link = entry.findtext("link", default="")
             guid = entry.findtext("guid", default=link)
