@@ -1,0 +1,37 @@
+name: Validate STARSHIP TRACKER
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [release/1.1-preparation]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in *.js; do
+            node --check "$file"
+          done
+      - name: Validate JSON catalogues
+        run: |
+          for file in data/*.json; do
+            node -e "JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'))" "$file"
+          done
+      - name: Check catalogue consistency and deep links
+        run: node tests/catalog-check.js
+      - name: Install Chromium smoke-test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        run: node tests/browser-smoke.js

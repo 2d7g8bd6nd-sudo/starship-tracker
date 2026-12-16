@@ -1,21 +1,6 @@
 // STARSHIP TRACKER · inventario y cronología oficial
 // Identificadores de serie: se distingue la información independiente de la confirmación oficial de SpaceX.
-const FLEET = [
-  {type:"booster",id:"Booster 23",built:true,phase:"Asignado a Flight 16",status:"Preparación de vuelo · prueba estática completada",location:"Mega Bay 1 · Starbase",summary:"Asignado a Flight 16 según seguimiento especializado. Prueba estática de 33 motores registrada el 11 de diciembre de 2026. La asignación y el número de serie no aparecen confirmados en la página de misión de SpaceX.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"booster",id:"Booster 24",built:true,phase:"Traslado a Florida",status:"Pruebas criogénicas registradas · sin vuelo asignado",location:"Gigabay · Florida",summary:"Vehículo V3. Prueba criogénica registrada el 23 de noviembre y traslado a Florida; registrado en Gigabay el 13 de diciembre de 2026. Sin asignación de vuelo publicada.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"booster",id:"Booster 25",built:true,phase:"Ensamblaje",status:"Apilamiento completado · siguiente fase por confirmar",location:"Mega Bay 1 · Starbase",summary:"El registro de producción sitúa su apilamiento completo el 4 de diciembre de 2026. No consta una asignación de vuelo.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"booster",id:"Booster 26",built:false,phase:"Fabricación inicial",status:"Primer tramo registrado",location:"Mega Bay 1 · Starbase",summary:"Primer tramo de fabricación registrado el 4 de diciembre de 2026. Todavía no consta ensamblaje completo ni asignación de vuelo.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 43",built:true,phase:"Asignada a Flight 16",status:"Preparación de vuelo · pruebas estáticas comunicadas",location:"Mega Bay 2 · Starbase",summary:"Asignada a Flight 16 por seguimiento especializado. Se comunicaron pruebas estáticas de uno y seis motores los días 5 y 6 de diciembre. Número de serie no confirmado por SpaceX.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"ship",id:"Ship 44",built:true,phase:"Pruebas",status:"Prueba criogénica / proof registrada",location:"Mega Bay 2 · Starbase",summary:"El registro de producción sitúa una prueba criogénica o de verificación el 20 de noviembre de 2026. Sin asignación de vuelo registrada.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 45",built:true,phase:"Pruebas criogénicas",status:"Dos pruebas criogénicas registradas",location:"Cryostation · Massey Outpost",summary:"Traslado desde Mega Bay 2 y dos pruebas criogénicas registradas los días 14 y 15 de diciembre de 2026. Sin asignación de vuelo registrada.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"ship",id:"Ship 46",built:true,phase:"Ensamblaje",status:"Apilamiento completado",location:"Mega Bay 2 · Starbase",summary:"El registro de producción indica apilamiento completo el 8 de diciembre de 2026. Sin pruebas o asignación de vuelo posteriores confirmadas en el registro consultado.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 47",built:false,phase:"Fabricación inicial",status:"Primer tramo registrado",location:"Starfactory · Starbase",summary:"Primer tramo de fabricación registrado el 13 de diciembre de 2026 y traslado de secciones a Mega Bay 2 comunicado. Etapa inicial de producción.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 48",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory desde el 11 de abril de 2026. El registro consultado no detalla una fase de ensamblaje posterior.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 49",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory desde el 28 de abril de 2026. El registro consultado no detalla una fase de ensamblaje posterior.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 50",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 51",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 52",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false}
-];
+let FLEET = [];
 
 const GENERATIONS = [
   {
@@ -32,30 +17,8 @@ const GENERATIONS = [
   }
 ];
 
-const FLIGHTS = [
-  {name:"Starship Flight 12",date:"22 mayo 2026",summary:"Debut de Starship V3 y Super Heavy V3. Primer vuelo desde Pad 2 y despliegue de satélites Starlink modificados.",url:"https://www.spacex.com/launches/starship-flight-12/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 13",date:"24 julio 2026",summary:"Segundo vuelo de los vehículos Starship y Super Heavy V3. Primer vuelo en desplegar satélites Starlink V3 de nueva generación.",url:"https://www.spacex.com/launches/starship-flight-13/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 14",date:"28 septiembre 2026",summary:"Primer vuelo orbital de Starship y primer despliegue de carga útil significativa en órbita: 26 satélites Starlink V3. El booster terminó en amerizaje en el Golfo.",url:"https://www.spacex.com/launches/starship-flight-14",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 15",date:"13–14 noviembre 2026",summary:"SpaceX planificó el primer intento de retorno y captura de un Super Heavy V3 y de Starship. El listado oficial de misiones registra Mechazilla como lugar de aterrizaje.",url:"https://www.spacex.com/launches/starship-flight-15",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}
-];
 
-const FLEET_MILESTONES = {
-  "Booster 23":["14 ago 2026 · Primer tramo registrado","15 oct 2026 · Prueba criogénica","11 dic 2026 · Prueba estática de 33 motores","12 dic 2026 · Último registro en Mega Bay 1"],
-  "Booster 24":["27 sep 2026 · Inicio de ensamblaje registrado","23 nov 2026 · Prueba criogénica","13 dic 2026 · Registro en Gigabay, Florida"],
-  "Booster 25":["2 nov 2026 · Inicio de apilamiento","4 dic 2026 · Apilamiento completo"],
-  "Booster 26":["4 dic 2026 · Primer tramo registrado","11 dic 2026 · Último registro en Mega Bay 1"],
-  "Ship 43":["23 oct 2026 · Prueba criogénica","26 oct 2026 · Traslado hacia zona de lanzamiento registrado","5–6 dic 2026 · Pruebas estáticas comunicadas","13 dic 2026 · Registro en Mega Bay 2"],
-  "Ship 44":["27 sep 2026 · Inicio de ensamblaje principal","20 nov 2026 · Prueba criogénica / proof registrada","24 nov 2026 · Registro en Mega Bay 2"],
-  "Ship 45":["10 nov 2026 · Apilamiento completo","13 dic 2026 · Traslado a Massey's","14–15 dic 2026 · Dos pruebas criogénicas"],
-  "Ship 46":["19 nov 2026 · Inicio de apilamiento","8 dic 2026 · Apilamiento completo","13 dic 2026 · Registro en Mega Bay 2"],
-  "Ship 47":["13 dic 2026 · Primer tramo de fabricación registrado","13 dic 2026 · Secciones trasladadas hacia Mega Bay 2"],
-  "Ship 48":["11 abr 2026 · Estructura registrada en Starfactory"],
-  "Ship 49":["28 abr 2026 · Estructura registrada en Starfactory"],
-  "Ship 50":["23 oct 2026 · Estructura registrada en Starfactory"],
-  "Ship 51":["23 oct 2026 · Estructura registrada en Starfactory"],
-  "Ship 52":["23 oct 2026 · Estructura registrada en Starfactory"]
-};
+
 
 const fleetList = document.querySelector("#fleet-list");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
@@ -68,7 +31,7 @@ function renderFleet(filter = "all") {
 
   const order = {"Asignada a Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
   units.sort((a,b)=>(order[a.phase]??9)-(order[b.phase]??9));
-  const card = unit => `<article class="vehicle fleet-card"><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(FLEET_MILESTONES[unit.id] || []).map(item => `<li>${item}</li>`).join("")}</ul></details><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
+  const card = unit => `<article class="vehicle fleet-card" data-search-type="Vehículo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${unit.id}" aria-label="Guardar ${unit.id}" aria-pressed="false">☆</button><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(unit.milestones || []).map(item => `<li>${item.date} · ${item.event}</li>`).join("")}</ul></details><p><a class="btn secondary" href="./vehiculo.html?id=${encodeURIComponent(unit.id)}">Abrir expediente individual ↗</a></p><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
   const built = units.filter(unit => unit.built);
   const building = units.filter(unit => !unit.built);
   const section = (title, description, list) => list.length ? `<div class="fleet-group"><div class="subheading"><p class="eyebrow">INVENTARIO DE VEHÍCULOS</p><h3>${title} <span class="fleet-group-count">${list.length}</span></h3><p class="section-lead">${description}</p></div><div class="fleet-group-list">${list.map(card).join("")}</div></div>` : "";
@@ -87,75 +50,78 @@ function renderGenerations() {
     </article>`).join("");
 }
 
-const VEHICLE_HISTORY = [
-  {flight:"Flight 12",date:"22 mayo 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 12",result:"Ascenso y separación completados. El intento de boostback terminó antes de tiempo y el booster sufrió un amerizaje brusco en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-  {flight:"Flight 12",date:"22 mayo 2026",type:"ship",name:"Starship V3 · vehículo de Flight 12",result:"Desplegó los satélites de demostración y completó reentrada y amerizaje en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-  {flight:"Flight 13",date:"24 julio 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 13",result:"Completó el ascenso y el boostback de alta potencia; el intento de encendido para aterrizaje terminó en amerizaje brusco en el Golfo.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-  {flight:"Flight 13",date:"24 julio 2026",type:"ship",name:"Starship V3 · vehículo de Flight 13",result:"Desplegó 20 satélites Starlink V3 y completó un amerizaje suave e intacto en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-  {flight:"Flight 14",date:"28 septiembre 2026",type:"booster",name:"Super Heavy · vehículo de Flight 14",result:"Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-14"},
-  {flight:"Flight 14",date:"28 septiembre 2026",type:"ship",name:"Starship · vehículo de Flight 14",result:"Alcanzó órbita, desplegó 26 satélites Starlink V3 y realizó el primer encendido de desorbitado; amerizó en el Pacífico norte.",source:"https://www.spacex.com/launches/starship-flight-14"},
-  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el apagado del aterrizaje y la captura del booster en la torre.",source:"https://www.spacex.com/launches/starship-flight-15"},
-  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"ship",name:"Starship · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el encendido de aterrizaje y la captura de la nave.",source:"https://www.spacex.com/launches/starship-flight-15"}
-];
 
-function renderVehicleHistory(filter = "all") {
+
+
+
+async function renderTests() {
+ const target=document.querySelector("#test-timeline"); if(!target)return;
+ try {
+  const response=await fetch("./data/vehicles.json",{cache:"no-cache"}); if(!response.ok)throw new Error();
+  const catalogue=await response.json();
+  const events=(catalogue.vehicles||[]).flatMap(v=>(v.tests||[]).map(t=>({...t,vehicle:v.id,kind:t.kind||v.type})));
+  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  target.innerHTML=events.map(e=>{
+   const deepLink="./vehiculo.html?id="+encodeURIComponent(e.vehicle)+"#test-"+encodeURIComponent(e.id);
+   const video=e.videoType==="youtube"&&e.videoId?'<div class="test-video"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(e.videoId)+'" title="'+esc(e.title)+' · '+esc(e.vehicle)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'<div class="test-video-unavailable"><span>Vídeo individual no disponible</span><small>Consulta la publicación original o la retransmisión enlazada; no se atribuye un clip sin verificar.</small></div>';
+   const post=e.xUrl?'<div class="test-x-embed"><blockquote class="twitter-tweet" data-dnt="true" data-theme="dark"><a href="'+esc(e.xUrl)+'">Ver publicación original en X</a></blockquote></div>':"";
+   const extra=e.extraXUrl?'<a href="'+esc(e.extraXUrl)+'" target="_blank" rel="noopener noreferrer">Otra fuente en X ↗</a>':"";
+   const official=e.officialUrl?'<a href="'+esc(e.officialUrl)+'" target="_blank" rel="noopener noreferrer">Confirmación de SpaceX ↗</a>':"";
+   return '<article id="timeline-test-'+esc(e.id)+'" class="test-event" data-search-type="Prueba"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="'+esc(e.vehicle+' · '+e.title)+'" aria-label="Guardar prueba '+esc(e.title)+'" aria-pressed="false">☆</button><div class="test-date">'+esc(e.date)+'</div><div class="test-marker '+esc(e.kind)+'">'+(e.kind==="booster"?"B":"S")+'</div><div class="test-detail"><div class="test-top"><b>'+esc(e.vehicle)+'</b><span>'+esc(e.evidence)+'</span></div><h4>'+esc(e.title)+'</h4><p>'+esc(e.detail)+'</p>'+video+post+'<div class="test-video-links">'+(e.videoUrl?'<a href="'+esc(e.videoUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(e.videoLabel||"Abrir material original")+' ↗</a>':"")+(e.xUrl?'<a href="'+esc(e.xUrl)+'" target="_blank" rel="noopener noreferrer">Abrir publicación original en X ↗</a>':"")+extra+official+(e.source?'<a href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer">Registro y fuentes del ensayo ↗</a>':"")+'<a class="btn secondary" href="'+esc(deepLink)+'">Abrir expediente de '+esc(e.vehicle)+' ↗</a></div></div></article>';
+  }).join("")||'<p class="data-note">No hay pruebas registradas en el catálogo actual.</p>';
+  if(events.some(e=>e.xUrl)&&!document.querySelector('script[data-x-widgets="true"]')){const script=document.createElement("script");script.src="https://platform.twitter.com/widgets.js";script.async=true;script.charset="utf-8";script.dataset.xWidgets="true";script.onload=()=>window.twttr?.widgets?.load(target);document.body.appendChild(script);}else if(window.twttr?.widgets)window.twttr.widgets.load(target);
+ }catch{target.innerHTML='<p class="data-note">No se pudo cargar la cronología de pruebas.</p>';}
+}
+
+async function renderFlights() {
+  const target = document.querySelector("#flight-list");
+  if (!target) return;
+  try {
+    const response = await fetch("./data/flights.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Catálogo de vuelos no disponible");
+    const catalogue = await response.json();
+    const flights = catalogue.flights || [];
+    const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    target.innerHTML = flights.map(flight => '<article class="flight-card" data-search-type="Vuelo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="'+esc(flight.name)+'" aria-label="Guardar '+esc(flight.name)+'" aria-pressed="false">☆</button><div class="flight-number">F'+String(flight.id).padStart(2,"0")+'</div><div class="flight-content"><div class="flight-meta"><span>'+esc(flight.date)+'</span><span class="flight-status">'+esc(flight.status)+'</span></div><h3>'+esc(flight.name)+'</h3><p>'+esc(flight.summary)+'</p><a href="'+esc(flight.url)+'" target="_blank" rel="noopener noreferrer">Informe oficial de SpaceX ↗</a>'+(flight.id<15?' <a href="./compare.html?a='+flight.id+'&b='+(flight.id+1)+'">Comparar con el siguiente vuelo ↗</a>':"")+"</div></article>").join("");
+  } catch {
+    target.innerHTML = '<p class="data-note">No se pudo cargar el catálogo de vuelos.</p>';
+  }
+}
+async function renderVehicleHistory(filter = "all") {
   const target = document.querySelector("#vehicle-history");
+  if (!target) return;
   const buttons = [...document.querySelectorAll("[data-history]")];
   buttons.forEach(button => button.classList.toggle("active", button.dataset.history === filter));
-  const records = VEHICLE_HISTORY.filter(item => filter === "all" || item.type === filter);
-  target.innerHTML = records.map(item => `
-    <article class="vehicle-history-card">
-      <div class="history-symbol">${item.type === "booster" ? "B" : "S"}</div>
-      <div class="history-body">
-        <div class="history-meta"><span>${item.flight}</span><span>${item.date}</span></div>
-        <h4>${item.name}</h4><p>${item.result}</p>
-        <a href="${item.source}" target="_blank" rel="noopener">Ver informe oficial de SpaceX ↗</a>
-        <span class="history-caveat">Número de serie no publicado en la fuente</span>
-      </div>
-    </article>`).join("");
+  try {
+    const response = await fetch("./data/flights.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error();
+    const catalogue = await response.json();
+    const records = (catalogue.flights || []).flatMap(flight => (flight.stages || []).map(stage => ({...stage,flight:flight.name,date:flight.date,url:flight.url,id:flight.id}))).filter(item => filter === "all" || item.type === filter);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    target.innerHTML = records.map(item => '<article class="vehicle-history-card"><div class="history-symbol">'+(item.type==="booster"?"B":"S")+'</div><div class="history-body"><div class="history-meta"><span>'+esc(item.flight)+'</span><span>'+esc(item.date)+'</span></div><h4>'+esc(item.name)+'</h4><p>'+esc(item.result)+'</p><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Ver informe oficial de SpaceX ↗</a><span class="history-caveat">Serie individual no identificada en la fuente</span></div></article>').join("") || '<p class="data-note">No hay registros para este filtro.</p>';
+  } catch {
+    target.innerHTML = '<p class="data-note">No se pudo cargar el historial de etapas.</p>';
+  }
 }
-
 document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
-
-const TEST_EVENTS = [
-  {date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de un motor",detail:"Ensayo de encendido de un motor comunicado en la campaña de preparación de Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
-  {date:"6 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de seis motores",detail:"Prueba estática de duración completa comunicada para Ship 43.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
-  {date:"11 diciembre 2026",vehicle:"Booster 23",kind:"booster",test:"Prueba estática de 33 motores",detail:"Ensayo estático de duración completa en Starbase, dentro de la preparación para Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
-  {date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación #1",detail:"Prueba criogénica registrada en Cryostation, Massey Outpost (Texas). No se presenta como hardware asignado a Flight 16.",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"},
-  {date:"15 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación #2",detail:"Segundo ensayo criogénico registrado en Cryostation, Massey Outpost (Texas).",source:"https://nextspaceflight.com/starship/",sourceLabel:"Next Spaceflight",level:"Seguimiento independiente"}
-];
-
-function renderTests() {
-  const target = document.querySelector("#test-timeline");
-  if (!target) return;
-  target.innerHTML = TEST_EVENTS.map(event => `
-    <article class="test-event">
-      <div class="test-date">${event.date}</div>
-      <div class="test-marker ${event.kind}">${event.kind === "booster" ? "B" : "S"}</div>
-      <div class="test-detail"><div class="test-top"><b>${event.vehicle}</b><span>${event.level}</span></div>
-        <h4>${event.test}</h4><p>${event.detail}</p>
-        <a href="${event.source}" target="_blank" rel="noopener">Consultar registro externo ↗</a>
-      </div>
-    </article>`).join("");
-}
-
-function renderFlights() {
-  const target = document.querySelector("#flight-list");
-  target.innerHTML = FLIGHTS.map((flight,index) => `
-    <article class="flight-card">
-      <div class="flight-number">F${String(index+12).padStart(2,"0")}</div>
-      <div class="flight-content"><div class="flight-meta"><span>${flight.date}</span><span class="flight-status">${flight.status}</span></div>
-      <h3>${flight.name}</h3><p>${flight.summary}</p>
-      <a href="${flight.url}" target="_blank" rel="noopener">Informe oficial de SpaceX ↗</a></div>
-    </article>`).join("");
-}
 
 filterButtons.forEach(button => button.addEventListener("click", () => {
   filterButtons.forEach(item => item.classList.toggle("active", item === button));
   renderFleet(button.dataset.filter);
 }));
 
-renderFleet();
+async function loadFleet() {
+  try {
+    const response = await fetch("./data/vehicles.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Catálogo no disponible");
+    const catalogue = await response.json();
+    FLEET = (catalogue.vehicles || []).map(unit => ({...unit, verified:unit.evidence === "Confirmado por SpaceX"}));
+    renderFleet(document.querySelector(".fleet-tab.active")?.dataset.filter || "all");
+  } catch {
+    if (fleetList) fleetList.innerHTML = '<article class="fleet-empty"><h3>Inventario temporalmente no disponible</h3><p>No se ha podido cargar el catálogo de vehículos. Inténtalo de nuevo cuando haya conexión.</p></article>';
+  }
+}
+loadFleet();
 renderGenerations();
 renderFlights();
 renderVehicleHistory();
@@ -166,3 +132,40 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   });
 }
+
+
+/* Buscador global y favoritos locales: no requiere cuenta ni transmite datos. */
+(()=>{
+ const input=document.querySelector("#global-search-input"),results=document.querySelector("#global-search-results"),status=document.querySelector("#global-search-status"),favorites=document.querySelector("#favorite-items");
+ if(!input||!results||!favorites)return;
+ const key="starship-tracker-favorites-v1";
+ const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const read=()=>{try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&typeof x.label==="string"&&typeof x.type==="string"):[]}catch{return []}};
+ const write=items=>{try{localStorage.setItem(key,JSON.stringify(items))}catch{}};
+ let platformRecords=[];
+ fetch("./data/platforms-index.json").then(r=>r.ok?r.json():Promise.reject()).then(data=>{platformRecords=Array.isArray(data.records)?data.records:[];if(input.value.trim())renderSearch()}).catch(()=>{});
+ const renderFavorites=()=>{
+  const saved=read();
+  favorites.innerHTML=saved.length?saved.map(item=>'<article class="favorite-item"><div><small>'+esc(item.type)+'</small><b>'+esc(item.label)+'</b></div><button type="button" data-remove-favorite="'+encodeURIComponent(item.id)+'" aria-label="Quitar de favoritos">Quitar</button></article>').join(""):'<p class="data-note">Todavía no has guardado ningún elemento. Usa ☆ en las fichas para añadir favoritos.</p>';
+  document.querySelectorAll("[data-favorite]").forEach(button=>{const active=saved.some(item=>item.id===button.dataset.favoriteId);button.textContent=active?"★":"☆";button.setAttribute("aria-pressed",String(active))});
+ };
+ const renderSearch=()=>{
+  const query=input.value.trim().toLocaleLowerCase("es");
+  if(!query){results.innerHTML="";status.textContent="Busca por identificador, nombre o contenido.";return}
+  const local=[...document.querySelectorAll("[data-search-type]")].filter(card=>card.innerText.toLocaleLowerCase("es").includes(query));
+  const remote=platformRecords.filter(item=>[item.name,item.region,item.status,item.summary].join(" ").toLocaleLowerCase("es").includes(query));
+  status.textContent=(local.length+remote.length)+" resultado(s) encontrado(s).";
+  const localHtml=local.slice(0,30).map((card,index)=>{const title=card.querySelector("h3,h4,b")?.textContent?.trim()||"Registro";return '<button class="search-result" type="button" data-local-result="'+index+'"><small>'+esc(card.dataset.searchType)+'</small><b>'+esc(title)+'</b><span>'+esc(card.innerText.replace(/\s+/g," ").slice(0,190))+'</span></button>'}).join("");
+  const remoteHtml=remote.map(item=>'<a class="search-result" href="./platforms.html#platform-'+encodeURIComponent(item.id)+'"><small>Instalación · '+esc(item.status)+'</small><b>'+esc(item.name)+'</b><span>'+esc(item.region+" · "+item.summary)+'</span></a>').join("");
+  results.innerHTML=localHtml+remoteHtml||'<p class="data-note">No hay coincidencias en los registros cargados.</p>';
+  results.querySelectorAll("[data-local-result]").forEach(button=>button.addEventListener("click",()=>local[Number(button.dataset.localResult)]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})));
+ };
+ input.addEventListener("input",renderSearch);
+ document.addEventListener("click",event=>{
+  const add=event.target.closest("[data-favorite]");
+  if(add){const id=add.dataset.favoriteId,card=add.closest("[data-search-type]"),saved=read(),exists=saved.some(item=>item.id===id);write(exists?saved.filter(item=>item.id!==id):[...saved,{id,label:id,type:card?.dataset.searchType||"Elemento"}]);renderFavorites()}
+  const remove=event.target.closest("[data-remove-favorite]");
+  if(remove){const id=decodeURIComponent(remove.dataset.removeFavorite);write(read().filter(item=>item.id!==id));renderFavorites()}
+ });
+ renderFavorites();
+})();

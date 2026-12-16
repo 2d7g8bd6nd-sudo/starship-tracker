@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16",
+  "records": [
+    {
+      "id": "pad2",
+      "name": "Starbase · Pad 2",
+      "status": "Operativa",
+      "region": "Boca Chica, Texas",
+      "summary": "Segunda plataforma orbital y punto de salida de los vuelos recientes. Dispone de torre de integración y captura."
+    },
+    {
+      "id": "pad1",
+      "name": "Starbase · Pad 1",
+      "status": "Reconstrucción",
+      "region": "Boca Chica, Texas",
+      "summary": "Primera plataforma orbital; reconstrucción y modernización de infraestructura."
+    },
+    {
+      "id": "lc39a",
+      "name": "Kennedy Space Center · LC-39A",
+      "status": "En construcción",
+      "region": "Florida",
+      "summary": "Adaptación de la instalación para operaciones Starship; evaluación ambiental no equivale a licencia de lanzamiento."
+    },
+    {
+      "id": "slc37",
+      "name": "Cape Canaveral · SLC-37",
+      "status": "En construcción",
+      "region": "Florida",
+      "summary": "Antiguo complejo Delta IV en transformación para infraestructura Starship."
+    },
+    {
+      "id": "louisiana",
+      "name": "Starbase · Louisiana",
+      "status": "Proyecto anunciado",
+      "region": "Pecan Island, Luisiana",
+      "summary": "Proyecto de nuevo espacioport anunciado; no clasificar como instalación operativa."
+    }
+  ]
+}

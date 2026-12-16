@@ -17,6 +17,7 @@ function formatDate(value){
 }
 function preferenceForCategory(category){
  if(["regulatory","notams","maritime_notices","documents"].includes(category))return "documents";
+ if(["infrastructure","sites"].includes(category))return "sites";
  return category;
 }
 function statusLabel(status){

@@ -1,13 +1,13 @@
-const records=[
-{flight:"Flight 12",date:"22 mayo 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 12",result:"Ascenso y separación completados. El intento de boostback terminó antes de tiempo y el booster sufrió un amerizaje brusco en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-{flight:"Flight 13",date:"24 julio 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 13",result:"Completó el ascenso y el boostback de alta potencia; el intento de encendido para aterrizaje terminó en amerizaje brusco en el Golfo.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-{flight:"Flight 14",date:"28 septiembre 2026",type:"booster",name:"Super Heavy · vehículo de Flight 14",result:"Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-14/"},
-{flight:"Flight 15",date:"13–14 noviembre 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el apagado del aterrizaje y la captura del booster en la torre.",source:"https://www.spacex.com/launches/starship-flight-15/"},
-{flight:"Flight 12",date:"22 mayo 2026",type:"ship",name:"Starship V3 · vehículo de Flight 12",result:"Desplegó los satélites de demostración y completó reentrada y amerizaje en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-{flight:"Flight 13",date:"24 julio 2026",type:"ship",name:"Starship V3 · vehículo de Flight 13",result:"Desplegó 20 satélites Starlink V3 y completó un amerizaje suave e intacto en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-{flight:"Flight 14",date:"28 septiembre 2026",type:"ship",name:"Starship · vehículo de Flight 14",result:"Alcanzó órbita, desplegó 26 satélites Starlink V3 y realizó el primer encendido de desorbitado; amerizó en el Pacífico norte.",source:"https://www.spacex.com/launches/starship-flight-14/"},
-{flight:"Flight 15",date:"13–14 noviembre 2026",type:"ship",name:"Starship · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el encendido de aterrizaje y la captura de la nave.",source:"https://www.spacex.com/launches/starship-flight-15/"}
-];
-function card(r){return '<article class="vehicle-history-card"><div class="history-symbol">'+(r.type==="booster"?"B":"S")+'</div><div class="history-body"><div class="history-meta"><span>'+r.flight+'</span><span>'+r.date+'</span></div><h4>'+r.name+'</h4><p>'+r.result+'</p><a href="'+r.source+'" target="_blank" rel="noopener">Ver informe oficial de SpaceX ↗</a><span class="history-caveat">Número de serie no publicado en la fuente</span></div></article>'}
-document.querySelector("#booster-history").innerHTML=records.filter(r=>r.type==="booster").map(card).join("");
-document.querySelector("#ship-history").innerHTML=records.filter(r=>r.type==="ship").map(card).join("");
+// Historial de etapas alimentado por el catálogo compartido de vuelos.
+(async()=>{
+ const booster=document.querySelector("#booster-history"),ship=document.querySelector("#ship-history");
+ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ try{
+  const response=await fetch("./data/flights.json",{cache:"no-cache"});if(!response.ok)throw new Error();
+  const catalogue=await response.json();
+  const records=(catalogue.flights||[]).flatMap(flight=>(flight.stages||[]).map(stage=>({...stage,flight:flight.name,date:flight.date,url:flight.url,id:flight.id})));
+  const card=r=>'<article class="vehicle-history-card"><div class="history-symbol">'+(r.type==="booster"?"B":"S")+'</div><div class="history-body"><div class="history-meta"><span>'+esc(r.flight)+'</span><span>'+esc(r.date)+'</span></div><h4>'+esc(r.name)+'</h4><p>'+esc(r.result)+'</p><p><b>Recuperación:</b> '+esc(r.recovery)+'</p><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">Ver informe oficial de SpaceX ↗</a><a href="./compare.html?a='+encodeURIComponent(String(r.id))+'&b='+(r.id===15?14:15)+'">Comparar con el otro vuelo ↗</a><span class="history-caveat">Serie individual no identificada en la fuente</span></div></article>';
+  if(booster)booster.innerHTML=records.filter(r=>r.type==="booster").map(card).join("")||'<p class="data-note">No hay etapas registradas.</p>';
+  if(ship)ship.innerHTML=records.filter(r=>r.type==="ship").map(card).join("")||'<p class="data-note">No hay etapas registradas.</p>';
+ }catch{if(booster)booster.textContent="No se pudo cargar el historial.";if(ship)ship.textContent="No se pudo cargar el historial.";}
+})();

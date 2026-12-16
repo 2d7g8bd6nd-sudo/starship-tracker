@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-16",
+  "disclaimer": "Los identificadores individuales y registros de producción de esta primera versión proceden de seguimiento independiente salvo que se indique expresamente lo contrario. No son un inventario oficial completo de SpaceX.",
+  "vehicles": [
+    {
+      "id": "Booster 23",
+      "type": "booster",
+      "phase": "Asignado a Flight 16",
+      "status": "Preparación de vuelo · prueba estática completada",
+      "location": "Mega Bay 1 · Starbase",
+      "summary": "Asignación reportada por seguimiento especializado. Prueba estática de 33 motores registrada el 11 de diciembre de 2026; número de serie no publicado por SpaceX.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://nextspaceflight.com/starship/",
+      "milestones": [
+        {
+          "date": "14 ago 2026",
+          "event": "Primer tramo registrado",
+          "level": "Independiente"
+        },
+        {
+          "date": "15 oct 2026",
+          "event": "Prueba criogénica",
+          "level": "Independiente"
+        },
+        {
+          "date": "11 dic 2026",
+          "event": "Prueba estática de 33 motores",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [
+        {
+          "name": "Flight 16",
+          "role": "Asignación reportada; no confirmada por SpaceX",
+          "url": "https://www.spacex.com/launches/starship-flight-16"
+        }
+      ],
+      "tests": [
+        {
+          "date": "11 diciembre 2026",
+          "title": "Prueba estática de 33 motores",
+          "detail": "Ensayo estático de los 33 motores en Pad 2. NASASpaceflight mostró la prueba y SpaceX publicó una confirmación al día siguiente.",
+          "evidence": "Prueba confirmada por SpaceX · vídeo independiente",
+          "source": "https://starshipdesk.com/tests/static-fires/",
+          "videoUrl": "https://www.youtube.com/watch?v=eTd0sdXRFqQ",
+          "videoType": "youtube",
+          "videoLabel": "Ver vídeo original de NASASpaceflight",
+          "xUrl": "https://x.com/NASASpaceflight/status/2131500974233534973",
+          "xPostId": "2131500974233534973",
+          "officialUrl": "https://x.com/SpaceX/status/2131794819584491979",
+          "videoId": "eTd0sdXRFqQ",
+          "id": "booster-23-static-fire-33-engines-2026-12-11",
+          "kind": "booster"
+        }
+      ]
+    },
+    {
+      "id": "Booster 24",
+      "type": "booster",
+      "phase": "Traslado a Florida",
+      "status": "Pruebas criogénicas registradas · sin vuelo asignado",
+      "location": "Gigabay · Florida",
+      "summary": "Vehículo V3. Prueba criogénica registrada el 23 de noviembre y traslado a Florida; registrado en Gigabay el 13 de diciembre de 2026.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "27 sep 2026",
+          "event": "Inicio de ensamblaje registrado",
+          "level": "Independiente"
+        },
+        {
+          "date": "23 nov 2026",
+          "event": "Prueba criogénica",
+          "level": "Independiente"
+        },
+        {
+          "date": "13 dic 2026",
+          "event": "Registro en Gigabay, Florida",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Booster 25",
+      "type": "booster",
+      "phase": "Ensamblaje",
+      "status": "Apilamiento completado · siguiente fase por confirmar",
+      "location": "Mega Bay 1 · Starbase",
+      "summary": "El registro de producción sitúa su apilamiento completo el 4 de diciembre de 2026. No consta una asignación de vuelo.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/pipeline/",
+      "milestones": [
+        {
+          "date": "2 nov 2026",
+          "event": "Inicio de apilamiento",
+          "level": "Independiente"
+        },
+        {
+          "date": "4 dic 2026",
+          "event": "Apilamiento completo",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Booster 26",
+      "type": "booster",
+      "phase": "Fabricación inicial",
+      "status": "Primer tramo registrado",
+      "location": "Mega Bay 1 · Starbase",
+      "summary": "Primer tramo de fabricación registrado el 4 de diciembre de 2026. No consta ensamblaje completo ni asignación de vuelo.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/pipeline/",
+      "milestones": [
+        {
+          "date": "4 dic 2026",
+          "event": "Primer tramo registrado",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 43",
+      "type": "ship",
+      "phase": "Asignada a Flight 16",
+      "status": "Preparación de vuelo · pruebas estáticas comunicadas",
+      "location": "Mega Bay 2 · Starbase",
+      "summary": "Asignación a Flight 16 comunicada por seguimiento especializado. Pruebas estáticas de uno y seis motores comunicadas los días 5 y 6 de diciembre; número de serie no confirmado por SpaceX.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://nextspaceflight.com/starship/",
+      "milestones": [
+        {
+          "date": "23 oct 2026",
+          "event": "Prueba criogénica",
+          "level": "Independiente"
+        },
+        {
+          "date": "26 oct 2026",
+          "event": "Traslado hacia zona de lanzamiento",
+          "level": "Independiente"
+        },
+        {
+          "date": "5–6 dic 2026",
+          "event": "Pruebas estáticas comunicadas",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [
+        {
+          "name": "Flight 16",
+          "role": "Asignación reportada; no confirmada por SpaceX",
+          "url": "https://www.spacex.com/launches/starship-flight-16"
+        }
+      ],
+      "tests": [
+        {
+          "date": "5 diciembre 2026",
+          "title": "Prueba estática de un motor",
+          "detail": "Ensayo de encendido de un motor en Massey's, comunicado por seguimiento especializado.",
+          "evidence": "Seguimiento independiente · SpaceX confirmó la prueba posteriormente",
+          "source": "https://starshipdesk.com/s/masseys/",
+          "videoUrl": "https://nextspaceflight.com/starship/hardware/84/?testId=418",
+          "videoType": "registro",
+          "videoLabel": "Consultar registro de la prueba",
+          "xUrl": "https://x.com/NASASpaceflight/status/2129005592698384886",
+          "xPostId": "2129005592698384886",
+          "id": "ship-43-static-fire-one-engine-2026-12-05",
+          "kind": "ship"
+        },
+        {
+          "date": "5 diciembre 2026",
+          "title": "Prueba estática de seis motores",
+          "detail": "Ensayo de seis motores en Massey's. NASASpaceflight cubrió la prueba y SpaceX publicó posteriormente una confirmación.",
+          "evidence": "Prueba confirmada por SpaceX · vídeo independiente",
+          "source": "https://starshipdesk.com/tests/static-fires/",
+          "videoUrl": "https://www.youtube.com/watch?v=Ph2BmT81trw",
+          "videoType": "youtube",
+          "videoLabel": "Ver vídeo original en YouTube",
+          "xUrl": "https://x.com/NASASpaceflight/status/2129278621407981867",
+          "xPostId": "2129278621407981867",
+          "officialUrl": "https://x.com/SpaceX/status/2129625872361525345",
+          "videoId": "Ph2BmT81trw",
+          "id": "ship-43-static-fire-six-engines-2026-12-05",
+          "kind": "ship"
+        }
+      ]
+    },
+    {
+      "id": "Ship 44",
+      "type": "ship",
+      "phase": "Pruebas",
+      "status": "Prueba criogénica / proof registrada",
+      "location": "Mega Bay 2 · Starbase",
+      "summary": "El registro de producción sitúa una prueba criogénica o de verificación el 20 de noviembre de 2026. Sin asignación de vuelo registrada.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/pipeline/",
+      "milestones": [
+        {
+          "date": "27 sep 2026",
+          "event": "Inicio de ensamblaje principal",
+          "level": "Independiente"
+        },
+        {
+          "date": "20 nov 2026",
+          "event": "Prueba criogénica / proof registrada",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 45",
+      "type": "ship",
+      "phase": "Pruebas criogénicas",
+      "status": "Dos pruebas criogénicas registradas",
+      "location": "Cryostation · Massey Outpost",
+      "summary": "Traslado desde Mega Bay 2 y dos pruebas criogénicas registradas los días 14 y 15 de diciembre de 2026. Sin asignación de vuelo registrada.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://nextspaceflight.com/starship/",
+      "milestones": [
+        {
+          "date": "10 nov 2026",
+          "event": "Apilamiento completo",
+          "level": "Independiente"
+        },
+        {
+          "date": "13 dic 2026",
+          "event": "Traslado a Massey's",
+          "level": "Independiente"
+        },
+        {
+          "date": "14–15 dic 2026",
+          "event": "Dos pruebas criogénicas",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": [
+        {
+          "date": "14 diciembre 2026",
+          "title": "Prueba criogénica de verificación",
+          "detail": "Ship 45 comenzó sus pruebas criogénicas en Massey's. La evidencia audiovisual se difundió mediante observadores y la retransmisión de NASASpaceflight; no consta un vídeo oficial de SpaceX.",
+          "evidence": "Seguimiento independiente · varias fuentes",
+          "source": "https://starshipdesk.com/tests/cryo/",
+          "videoUrl": "https://nsf.live/starbase",
+          "videoType": "live",
+          "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
+          "xUrl": "https://x.com/colleenadastra/status/2132601338508853262",
+          "xPostId": "2132601338508853262",
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513",
+          "id": "ship-45-cryo-verification-2026-12-14",
+          "kind": "ship",
+          "extraXUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+        },
+        {
+          "date": "15 diciembre 2026",
+          "title": "Continuación de pruebas criogénicas",
+          "detail": "La actividad criogénica continuó el 15 de diciembre. Los informes sugieren una posible segunda operación de llenado, pero no se presenta como un segundo ensayo confirmado.",
+          "evidence": "Seguimiento independiente · detalle parcial",
+          "source": "https://starshipdesk.com/tests/cryo/",
+          "videoUrl": "https://nsf.live/starbase",
+          "videoType": "live",
+          "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
+          "xUrl": "https://x.com/Star_Tracked/status/2132688678229037135",
+          "xPostId": "2132688678229037135",
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513",
+          "id": "ship-45-cryo-continuation-2026-12-15",
+          "kind": "ship",
+          "extraXUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+        }
+      ]
+    },
+    {
+      "id": "Ship 46",
+      "type": "ship",
+      "phase": "Ensamblaje",
+      "status": "Apilamiento completado",
+      "location": "Mega Bay 2 · Starbase",
+      "summary": "El registro de producción indica apilamiento completo el 8 de diciembre de 2026. Sin pruebas o asignación de vuelo posteriores confirmadas.",
+      "built": true,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/pipeline/",
+      "milestones": [
+        {
+          "date": "19 nov 2026",
+          "event": "Inicio de apilamiento",
+          "level": "Independiente"
+        },
+        {
+          "date": "8 dic 2026",
+          "event": "Apilamiento completo",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 47",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Primer tramo registrado",
+      "location": "Starfactory · Starbase",
+      "summary": "Primer tramo de fabricación registrado el 13 de diciembre de 2026 y traslado de secciones a Mega Bay 2 comunicado.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/pipeline/",
+      "milestones": [
+        {
+          "date": "13 dic 2026",
+          "event": "Primer tramo registrado",
+          "level": "Independiente"
+        },
+        {
+          "date": "13 dic 2026",
+          "event": "Secciones trasladadas hacia Mega Bay 2",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 48",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Estructura registrada en Starfactory",
+      "location": "Starfactory · Starbase",
+      "summary": "Registrada en Starfactory desde el 11 de abril de 2026. No se detalla una fase de ensamblaje posterior.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "11 abr 2026",
+          "event": "Estructura registrada en Starfactory",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 49",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Estructura registrada en Starfactory",
+      "location": "Starfactory · Starbase",
+      "summary": "Registrada en Starfactory desde el 28 de abril de 2026. No se detalla una fase de ensamblaje posterior.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "28 abr 2026",
+          "event": "Estructura registrada en Starfactory",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 50",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Estructura registrada en Starfactory",
+      "location": "Starfactory · Starbase",
+      "summary": "Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "23 oct 2026",
+          "event": "Estructura registrada en Starfactory",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 51",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Estructura registrada en Starfactory",
+      "location": "Starfactory · Starbase",
+      "summary": "Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "23 oct 2026",
+          "event": "Estructura registrada en Starfactory",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    },
+    {
+      "id": "Ship 52",
+      "type": "ship",
+      "phase": "Fabricación inicial",
+      "status": "Estructura registrada en Starfactory",
+      "location": "Starfactory · Starbase",
+      "summary": "Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada.",
+      "built": false,
+      "evidence": "Seguimiento independiente",
+      "source": "https://starshipdesk.com/vehicles/",
+      "milestones": [
+        {
+          "date": "23 oct 2026",
+          "event": "Estructura registrada en Starfactory",
+          "level": "Independiente"
+        }
+      ],
+      "flights": [],
+      "tests": []
+    }
+  ]
+}
