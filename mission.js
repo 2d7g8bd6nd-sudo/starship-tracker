@@ -18,7 +18,7 @@ updateClock();setInterval(updateClock,1000);
   if (!stageButtons.length || !booster || !ship || !playButton) return;
 
   const stages = [
-    {label:"FASE 01 · ASCENSO",title:"Ascenso inicial",description:"Ambas etapas ascienden desde Starbase. Las posiciones se muestran de forma conceptual para explicar la secuencia.",b:[115,315],s:[115,315],bp:"STARBASE",sp:"ASCENSO"},
+    {label:"FASE 01 · ASCENSO",title:"Ascenso inicial",description:"Ambas etapas ascienden desde Starbase. Los marcadores se separan visualmente para distinguir cada vehículo; las posiciones son conceptuales.",b:[101,326],s:[128,302],bp:"STARBASE",sp:"ASCENSO"},
     {label:"FASE 02 · SEPARACIÓN",title:"Separación de etapas",description:"Tras la separación, el Booster inicia su perfil de regreso y Starship continúa su trayectoria hacia el espacio.",b:[390,300],s:[315,125],bp:"SEPARACIÓN",sp:"ASCENSO ORBITAL"},
     {label:"FASE 03 · RETORNO BOOSTER",title:"Regreso del Super Heavy",description:"El Booster ejecuta la maniobra de retorno hacia la zona de recuperación prevista. El dibujo no representa una trayectoria de navegación real.",b:[230,330],s:[455,82],bp:"REGRESO",sp:"CONTINÚA EL VUELO"},
     {label:"FASE 04 · VUELO SHIP",title:"Trayectoria de Starship",description:"La segunda etapa continúa su vuelo espacial y los objetivos de misión. El perfil exacto depende de la misión autorizada.",b:[145,330],s:[720,95],bp:"RECUPERACIÓN / FINAL",sp:"VUELO ESPACIAL"},
