@@ -42,6 +42,8 @@ assert.ok(history.includes('fetch("./data/flights.json"'), "stage history must u
 assert.ok(history.includes("id:flight.id") && history.includes("r.id===15?14:15"), "history comparison links must carry valid flight ids");
 assert.ok(detail.includes('id="test-'), "vehicle test cards must expose deep-link anchors");
 assert.ok(compare.includes("new URLSearchParams(location.search)"), "comparison must support deep-link query parameters");
+assert.ok(compare.includes('fetch("./data/flights.json"') && !compare.includes("const flights = {"), "comparison must consume the shared flight catalogue");
+for (const flight of flights.flights.filter(item => item.id >= 12 && item.id <= 15)) assert.ok(flight.comparison && flight.comparison.timeline && flight.comparison.stats, "comparison details must live in shared flight catalogue");
 assert.ok(sw.includes('"./data/vehicles.json"') && sw.includes('"./data/flights.json"'), "PWA cache must include both shared catalogues");
 assert.ok(alerts.includes('["infrastructure","sites"]'), "infrastructure alerts must respect the sites preference");
 assert.ok(quality.includes("#hero-feed-updated"), "home freshness label must use the latest feed timestamp");
