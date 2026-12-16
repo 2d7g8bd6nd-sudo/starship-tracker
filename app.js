@@ -117,99 +117,24 @@ function renderVehicleHistory(filter = "all") {
 
 document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
 
-const TEST_EVENTS = [
-  {
-    date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de un motor",
-    detail:"Ensayo de encendido de un motor en Massey's, comunicado por seguimiento especializado.",
-    level:"Seguimiento independiente · SpaceX confirmó la prueba posteriormente",
-    evidenceUrl:"https://starshipdesk.com/s/masseys/",
-    videoUrl:"https://nextspaceflight.com/starship/hardware/84/?testId=418",
-    videoId:null,videoLabel:"Consultar registro de la prueba",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2129005592698384886"
-  },
-  {
-    date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de seis motores",
-    detail:"Ensayo de seis motores en Massey's. NASASpaceflight cubrió la prueba y SpaceX publicó posteriormente una confirmación.",
-    level:"Prueba confirmada · vídeo independiente",
-    evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
-    videoUrl:"https://www.youtube.com/watch?v=Ph2BmT81trw",
-    videoId:"Ph2BmT81trw",videoLabel:"Ver vídeo original en YouTube",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867",
-    extraXUrl:"https://x.com/SpaceX/status/2129625872361525345"
-  },
-  {
-    date:"11 diciembre 2026",vehicle:"Booster 23",kind:"booster",test:"Prueba estática de 33 motores",
-    detail:"Ensayo estático de los 33 motores en Pad 2. NASASpaceflight mostró la prueba y SpaceX publicó una confirmación al día siguiente.",
-    level:"Prueba confirmada · vídeo independiente",
-    evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
-    videoUrl:"https://www.youtube.com/watch?v=eTd0sdXRFqQ",
-    videoId:"eTd0sdXRFqQ",videoLabel:"Ver vídeo original de NASASpaceflight",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2131500974233534973",
-    extraXUrl:"https://x.com/SpaceX/status/2131794819584491979"
-  },
-  {
-    date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación",
-    detail:"Ship 45 comenzó sus pruebas criogénicas en Massey's. La evidencia audiovisual se difundió mediante observadores y la retransmisión de NASASpaceflight; no consta un vídeo oficial de SpaceX.",
-    level:"Seguimiento independiente · varias fuentes",
-    evidenceUrl:"https://starshipdesk.com/tests/cryo/",
-    videoUrl:"https://nsf.live/starbase",
-    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight",
-    xPostUrl:"https://x.com/colleenadastra/status/2132601338508853262",
-    extraXUrl:"https://x.com/VickiCocks15/status/2132650056482443513"
-  },
-  {
-    date:"15 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Continuación de pruebas criogénicas",
-    detail:"La actividad criogénica continuó el 15 de diciembre. Los informes sugieren una posible segunda operación de llenado, pero no se presenta como un segundo ensayo confirmado.",
-    level:"Seguimiento independiente · detalle parcial",
-    evidenceUrl:"https://starshipdesk.com/tests/cryo/",
-    videoUrl:"https://nsf.live/starbase",
-    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight",
-    xPostUrl:"https://x.com/Star_Tracked/status/2132688678229037135",
-    extraXUrl:"https://x.com/VickiCocks15/status/2132650056482443513"
-  }
-];
 
-function renderTests() {
-  const target = document.querySelector("#test-timeline");
-  if (!target) return;
-  target.innerHTML = TEST_EVENTS.map(event => {
-    const video = event.videoId
-      ? `<div class="test-video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(event.videoId)}" title="${event.test} · ${event.vehicle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
-      : `<div class="test-video-unavailable"><span>Vídeo integrado no disponible</span><small>La grabación completa no está archivada en un reproductor verificable. Consulta la publicación original o la retransmisión.</small></div>`;
-    const xEmbed = event.xPostUrl
-      ? `<div class="test-x-embed"><blockquote class="twitter-tweet" data-dnt="true" data-theme="dark"><a href="${event.xPostUrl}">Ver publicación original en X</a></blockquote></div>`
-      : "";
-    const extraX = event.extraXUrl
-      ? `<a href="${event.extraXUrl}" target="_blank" rel="noopener noreferrer">Otra fuente en X ↗</a>`
-      : "";
-    return `
-    <article class="test-event" data-search-type="Prueba"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${event.vehicle} · ${event.test}" aria-label="Guardar prueba ${event.test}" aria-pressed="false">☆</button>
-      <div class="test-date">${event.date}</div>
-      <div class="test-marker ${event.kind}">${event.kind === "booster" ? "B" : "S"}</div>
-      <div class="test-detail"><div class="test-top"><b>${event.vehicle}</b><span>${event.level}</span></div>
-        <h4>${event.test}</h4><p>${event.detail}</p>
-        ${video}
-        ${xEmbed}
-        <div class="test-video-links">
-          <a href="${event.videoUrl}" target="_blank" rel="noopener noreferrer">${event.videoLabel} ↗</a>
-          <a href="${event.xPostUrl}" target="_blank" rel="noopener noreferrer">Abrir publicación original en X ↗</a>
-          ${extraX}
-          <a href="${event.evidenceUrl}" target="_blank" rel="noopener noreferrer">Registro y fuentes del ensayo ↗</a>
-        </div>
-      </div>
-    </article>`;
-  }).join("");
-  if (TEST_EVENTS.some(event => event.xPostUrl) && !document.querySelector('script[data-x-widgets="true"]')) {
-    const script = document.createElement("script");
-    script.src = "https://platform.twitter.com/widgets.js";
-    script.async = true;
-    script.charset = "utf-8";
-    script.dataset.xWidgets = "true";
-    script.onload = () => window.twttr?.widgets?.load(target);
-    document.body.appendChild(script);
-  } else if (window.twttr?.widgets) {
-    window.twttr.widgets.load(target);
-  }
+async function renderTests() {
+ const target=document.querySelector("#test-timeline"); if(!target)return;
+ try {
+  const response=await fetch("./data/vehicles.json",{cache:"no-cache"}); if(!response.ok)throw new Error();
+  const catalogue=await response.json();
+  const events=(catalogue.vehicles||[]).flatMap(v=>(v.tests||[]).map(t=>({...t,vehicle:v.id,kind:t.kind||v.type})));
+  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  target.innerHTML=events.map(e=>{
+   const deepLink="./vehiculo.html?id="+encodeURIComponent(e.vehicle)+"#test-"+encodeURIComponent(e.id);
+   const video=e.videoType==="youtube"&&e.videoId?'<div class="test-video"><iframe src="https://www.youtube-nocookie.com/embed/'+esc(e.videoId)+'" title="'+esc(e.title)+' · '+esc(e.vehicle)+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>':'<div class="test-video-unavailable"><span>Vídeo individual no disponible</span><small>Consulta la publicación original o la retransmisión enlazada; no se atribuye un clip sin verificar.</small></div>';
+   const post=e.xUrl?'<div class="test-x-embed"><blockquote class="twitter-tweet" data-dnt="true" data-theme="dark"><a href="'+esc(e.xUrl)+'">Ver publicación original en X</a></blockquote></div>':"";
+   const extra=e.extraXUrl?'<a href="'+esc(e.extraXUrl)+'" target="_blank" rel="noopener noreferrer">Otra fuente en X ↗</a>':"";
+   const official=e.officialUrl?'<a href="'+esc(e.officialUrl)+'" target="_blank" rel="noopener noreferrer">Confirmación de SpaceX ↗</a>':"";
+   return '<article id="timeline-test-'+esc(e.id)+'" class="test-event" data-search-type="Prueba"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="'+esc(e.vehicle+' · '+e.title)+'" aria-label="Guardar prueba '+esc(e.title)+'" aria-pressed="false">☆</button><div class="test-date">'+esc(e.date)+'</div><div class="test-marker '+esc(e.kind)+'">'+(e.kind==="booster"?"B":"S")+'</div><div class="test-detail"><div class="test-top"><b>'+esc(e.vehicle)+'</b><span>'+esc(e.evidence)+'</span></div><h4>'+esc(e.title)+'</h4><p>'+esc(e.detail)+'</p>'+video+post+'<div class="test-video-links">'+(e.videoUrl?'<a href="'+esc(e.videoUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(e.videoLabel||"Abrir material original")+' ↗</a>':"")+(e.xUrl?'<a href="'+esc(e.xUrl)+'" target="_blank" rel="noopener noreferrer">Abrir publicación original en X ↗</a>':"")+extra+official+(e.source?'<a href="'+esc(e.source)+'" target="_blank" rel="noopener noreferrer">Registro y fuentes del ensayo ↗</a>':"")+'<a class="btn secondary" href="'+esc(deepLink)+'">Abrir expediente de '+esc(e.vehicle)+' ↗</a></div></div></article>';
+  }).join("")||'<p class="data-note">No hay pruebas registradas en el catálogo actual.</p>';
+  if(events.some(e=>e.xUrl)&&!document.querySelector('script[data-x-widgets="true"]')){const script=document.createElement("script");script.src="https://platform.twitter.com/widgets.js";script.async=true;script.charset="utf-8";script.dataset.xWidgets="true";script.onload=()=>window.twttr?.widgets?.load(target);document.body.appendChild(script);}else if(window.twttr?.widgets)window.twttr.widgets.load(target);
+ }catch{target.innerHTML='<p class="data-note">No se pudo cargar la cronología de pruebas.</p>';}
 }
 
 function renderFlights() {
