@@ -56,16 +56,6 @@ function renderGenerations() {
     </article>`).join("");
 }
 
-const VEHICLE_HISTORY = [
-  {flight:"Flight 12",date:"22 mayo 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 12",result:"Ascenso y separación completados. El intento de boostback terminó antes de tiempo y el booster sufrió un amerizaje brusco en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-  {flight:"Flight 12",date:"22 mayo 2026",type:"ship",name:"Starship V3 · vehículo de Flight 12",result:"Desplegó los satélites de demostración y completó reentrada y amerizaje en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-12/"},
-  {flight:"Flight 13",date:"24 julio 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 13",result:"Completó el ascenso y el boostback de alta potencia; el intento de encendido para aterrizaje terminó en amerizaje brusco en el Golfo.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-  {flight:"Flight 13",date:"24 julio 2026",type:"ship",name:"Starship V3 · vehículo de Flight 13",result:"Desplegó 20 satélites Starlink V3 y completó un amerizaje suave e intacto en el océano Índico.",source:"https://www.spacex.com/launches/starship-flight-13/"},
-  {flight:"Flight 14",date:"28 septiembre 2026",type:"booster",name:"Super Heavy · vehículo de Flight 14",result:"Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",source:"https://www.spacex.com/launches/starship-flight-14"},
-  {flight:"Flight 14",date:"28 septiembre 2026",type:"ship",name:"Starship · vehículo de Flight 14",result:"Alcanzó órbita, desplegó 26 satélites Starlink V3 y realizó el primer encendido de desorbitado; amerizó en el Pacífico norte.",source:"https://www.spacex.com/launches/starship-flight-14"},
-  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"booster",name:"Super Heavy V3 · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el apagado del aterrizaje y la captura del booster en la torre.",source:"https://www.spacex.com/launches/starship-flight-15"},
-  {flight:"Flight 15",date:"13–14 noviembre 2026",type:"ship",name:"Starship · vehículo de Flight 15",result:"La cronología oficial de SpaceX registra el encendido de aterrizaje y la captura de la nave.",source:"https://www.spacex.com/launches/starship-flight-15"}
-];
 
 function renderVehicleHistory(filter = "all") {
   const target = document.querySelector("#vehicle-history");
@@ -106,16 +96,37 @@ async function renderTests() {
  }catch{target.innerHTML='<p class="data-note">No se pudo cargar la cronología de pruebas.</p>';}
 }
 
-function renderFlights() {
+async function renderFlights() {
   const target = document.querySelector("#flight-list");
-  target.innerHTML = FLIGHTS.map((flight,index) => `
-    <article class="flight-card" data-search-type="Vuelo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${flight.name}" aria-label="Guardar ${flight.name}" aria-pressed="false">☆</button>
-      <div class="flight-number">F${String(index+12).padStart(2,"0")}</div>
-      <div class="flight-content"><div class="flight-meta"><span>${flight.date}</span><span class="flight-status">${flight.status}</span></div>
-      <h3>${flight.name}</h3><p>${flight.summary}</p>
-      <a href="${flight.url}" target="_blank" rel="noopener">Informe oficial de SpaceX ↗</a></div>
-    </article>`).join("");
+  if (!target) return;
+  try {
+    const response = await fetch("./data/flights.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Catálogo de vuelos no disponible");
+    const catalogue = await response.json();
+    const flights = catalogue.flights || [];
+    const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    target.innerHTML = flights.map(flight => '<article class="flight-card" data-search-type="Vuelo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="'+esc(flight.name)+'" aria-label="Guardar '+esc(flight.name)+'" aria-pressed="false">☆</button><div class="flight-number">F'+String(flight.id).padStart(2,"0")+'</div><div class="flight-content"><div class="flight-meta"><span>'+esc(flight.date)+'</span><span class="flight-status">'+esc(flight.status)+'</span></div><h3>'+esc(flight.name)+'</h3><p>'+esc(flight.summary)+'</p><a href="'+esc(flight.url)+'" target="_blank" rel="noopener noreferrer">Informe oficial de SpaceX ↗</a></div></article>').join("");
+  } catch {
+    target.innerHTML = '<p class="data-note">No se pudo cargar el catálogo de vuelos.</p>';
+  }
 }
+async function renderVehicleHistory(filter = "all") {
+  const target = document.querySelector("#vehicle-history");
+  if (!target) return;
+  const buttons = [...document.querySelectorAll("[data-history]")];
+  buttons.forEach(button => button.classList.toggle("active", button.dataset.history === filter));
+  try {
+    const response = await fetch("./data/flights.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error();
+    const catalogue = await response.json();
+    const records = (catalogue.flights || []).flatMap(flight => (flight.stages || []).map(stage => ({...stage,flight:flight.name,date:flight.date,url:flight.url,id:flight.id}))).filter(item => filter === "all" || item.type === filter);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    target.innerHTML = records.map(item => '<article class="vehicle-history-card"><div class="history-symbol">'+(item.type==="booster"?"B":"S")+'</div><div class="history-body"><div class="history-meta"><span>'+esc(item.flight)+'</span><span>'+esc(item.date)+'</span></div><h4>'+esc(item.name)+'</h4><p>'+esc(item.result)+'</p><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">Ver informe oficial de SpaceX ↗</a><span class="history-caveat">Serie individual no identificada en la fuente</span></div></article>').join("") || '<p class="data-note">No hay registros para este filtro.</p>';
+  } catch {
+    target.innerHTML = '<p class="data-note">No se pudo cargar el historial de etapas.</p>';
+  }
+}
+document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
 
 filterButtons.forEach(button => button.addEventListener("click", () => {
   filterButtons.forEach(item => item.classList.toggle("active", item === button));
