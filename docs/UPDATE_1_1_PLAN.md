@@ -241,3 +241,15 @@ Nota: esta primera implementación es funcional en la vista principal; todavía 
 - [ ] Pendiente: comprobar favoritos compartidos entre portada y página de instalaciones en Safari iOS y escritorio.
 
 La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones. Los resultados de instalaciones enlazan a su ficha correspondiente. Aún no se considera búsqueda universal de todos los documentos y páginas.
+
+
+## Estado de implementación — expedientes individuales de vehículos
+
+- [x] Catálogo JSON separado para las unidades identificadas en el inventario (4 Boosters y 10 Ships).
+- [x] Página de expediente individual accesible mediante `vehiculo.html?id=...`.
+- [x] Cada ficha presenta tipo, fase, estado, ubicación registrada, resumen, hitos de fabricación/pruebas, asignaciones de vuelo y fuentes.
+- [x] Las tarjetas del inventario incluyen acceso directo al expediente individual.
+- [x] Se advierte que los identificadores y eventos proceden de seguimiento independiente cuando no existe confirmación primaria; la ausencia de eventos no se presenta como prueba de inactividad.
+- [x] Caché PWA actualizada a v47 e incluye página, módulo y catálogo.
+- [ ] Pendiente: validación sintáctica JS, JSON y enlaces internos.
+- [ ] Pendiente: prueba visual/funcional en Safari iOS y Windows/Chrome/Edge.
