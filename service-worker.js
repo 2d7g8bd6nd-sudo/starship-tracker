@@ -1,4 +1,4 @@
-const CACHE="starship-tracker-v42";
+const CACHE="starship-tracker-v43";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
