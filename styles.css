@@ -398,3 +398,18 @@
 .intel-level{font-weight:800}.level-official{color:#8de0c9!important}.level-documented{color:#9fc4ff!important}.level-independent{color:#e9c27a!important}.level-estimate{color:#f2a76e!important}.level-simulation{color:#c6a4ff!important}.intel-disclaimer{margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:14px;background:#0e1725}.intel-disclaimer p{color:var(--muted);font-size:.82rem}
 @media(max-width:850px){.intel-grid{grid-template-columns:1fr}.intel-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.intel-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.intel-page{width:min(100% - 28px,1180px)}.intel-hero{padding-top:48px}.intel-stats{gap:9px}.intel-stat{padding:14px}.intel-stat strong{font-size:1.65rem}.intel-panel{padding:16px}.intel-filters{grid-template-columns:1fr 1fr}.intel-event{grid-template-columns:1fr;gap:7px}.intel-event-date{font-size:.75rem}.intel-source-row{grid-template-columns:minmax(0,1fr) auto 20px}.intel-source-row small{font-size:.7rem}}
+
+
+/* Mission readiness matrix */
+.intel-readiness-panel{margin:24px 0}
+.intel-readiness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.intel-readiness-card{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.intel-readiness-card h3{font-size:1rem;margin:0 0 8px;color:var(--text)}
+.intel-readiness-card p{font-size:.88rem;line-height:1.55;color:var(--muted);margin:8px 0}
+.intel-readiness-card small{display:block;color:var(--muted);font-size:.75rem;line-height:1.45}
+.intel-readiness-status{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:.68rem;letter-spacing:.06em;font-weight:800;margin:2px 0 5px}
+.intel-readiness-status.verified{color:#8ce0c3;border-color:rgba(91,204,165,.35);background:rgba(91,204,165,.08)}
+.intel-readiness-status.pending{color:#f0c77c;border-color:rgba(240,199,124,.35);background:rgba(240,199,124,.08)}
+.intel-readiness-status.unknown{color:#b6c4d6}
+.intel-readiness-card a{display:inline-block;margin-top:8px;color:var(--accent);font-size:.82rem;text-decoration:none}
+@media(max-width:700px){.intel-readiness-grid{grid-template-columns:1fr}}
