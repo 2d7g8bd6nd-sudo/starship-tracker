@@ -1,12 +1,68 @@
 {
-  "name":"STARSHIP TRACKER",
-  "short_name":"Starship",
-  "description":"Seguimiento del programa Starship con fuentes oficiales.",
-  "lang":"es",
-  "start_url":"./",
-  "scope":"./",
-  "display":"standalone",
-  "background_color":"#080d16",
-  "theme_color":"#080d16",
-  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "name": "STARSHIP TRACKER",
+  "short_name": "STARSHIP",
+  "id": "./",
+  "description": "Centro independiente de seguimiento de Starship y Super Heavy, con fuentes oficiales y niveles de evidencia.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
+  "categories": [
+    "education",
+    "news",
+    "science"
+  ],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mission Control",
+      "short_name": "Mission Control",
+      "url": "./mission.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Centro de alertas",
+      "short_name": "Alertas",
+      "url": "./alertas.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Inteligencia de misión",
+      "short_name": "Inteligencia",
+      "url": "./intelligence.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
 }
