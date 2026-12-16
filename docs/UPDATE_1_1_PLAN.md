@@ -344,3 +344,12 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Añadidas comprobaciones automáticas para evitar regresiones en ambos puntos.
 - [x] Caché PWA actualizada a v54.
 - [ ] Pendiente: validación automatizada y pruebas reales de navegador/dispositivo.
+
+
+## Rectificación documental de Flight 15
+
+- [x] Verificada la cronología de Flight 15 directamente en la página oficial de SpaceX: la fuente registra la captura tanto del Booster como de Starship.
+- [x] Corregido el resultado de recuperación del Booster en el catálogo compartido, el comparador y el historial.
+- [x] Ajustada la comprobación automática para exigir la captura de ambas etapas.
+- [x] Caché PWA actualizada a v55.
+- [ ] Pendiente: ejecutar validación y pruebas de navegador/dispositivo.
