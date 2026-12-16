@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build the public STARSHIP TRACKER feed from official public sources.
-
-Only official primary sources are ingested here. A failed source is recorded as
-a warning; previously collected items are retained to avoid deleting history.
-"""
+"""Official-source Starship feed builder. Missing credentials never imply coverage."""
 from __future__ import annotations
 
 import json
@@ -19,38 +15,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "updates.json"
-USER_AGENT = "STARSHIP-TRACKER/1.0 (+https://github.com/2d7g8bd6nd-sudo/starship-tracker)"
+USER_AGENT = "STARSHIP-TRACKER/1.1 (+https://github.com/2d7g8bd6nd-sudo/starship-tracker)"
 TIMEOUT = 25
-MAX_ITEMS = 100
+MAX_ITEMS = 150
 STARSHIP_RE = re.compile(r"\bstarship\b", re.I)
-SPACEX_RE = re.compile(r"space\s*x|spacex", re.I)
+RELEVANCE_RE = re.compile(r"\bstarship\b|space\s*x|spacex|boca chica|starbase", re.I)
 
 
-def now_iso() -> str:
+def now_iso():
     return datetime.now(timezone.utc).isoformat()
 
 
-def fetch(url: str, accept: str = "*/*") -> bytes:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": USER_AGENT, "Accept": accept},
-    )
+def fetch(url, accept="*/*", headers=None):
+    request_headers = {"User-Agent": USER_AGENT, "Accept": accept}
+    request_headers.update(headers or {})
+    request = urllib.request.Request(url, headers=request_headers)
     with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
         if response.status < 200 or response.status >= 300:
             raise RuntimeError(f"HTTP {response.status}")
         return response.read()
 
 
-def clean_html(value: str, limit: int = 900) -> str:
+def clean_html(value, limit=900):
     value = re.sub(r"<[^>]+>", " ", value or "")
-    value = re.sub(r"&(?:nbsp|#160);", " ", value, flags=re.I)
-    value = re.sub(r"&amp;", "&", value, flags=re.I)
-    value = re.sub(r"&#8217;|&rsquo;", "’", value, flags=re.I)
+    value = (value.replace("&nbsp;", " ").replace("&#160;", " ")
+                  .replace("&amp;", "&").replace("&#8217;", "’")
+                  .replace("&rsquo;", "’").replace("&quot;", '"'))
     value = re.sub(r"\s+", " ", value).strip()
     return value[:limit]
 
 
-def load_previous() -> dict:
+def load_previous():
     try:
         data = json.loads(OUT.read_text(encoding="utf-8"))
         if isinstance(data, dict) and isinstance(data.get("items"), list):
@@ -67,13 +62,12 @@ def make_item(item_id, title, summary, url, published, source, category):
     summary = clean_html(str(summary), 900)
     if not title:
         return None
-    published = str(published or "").strip() or None
     return {
         "id": str(item_id or url),
         "title": title,
         "summary": summary,
         "url": str(url),
-        "date": published,
+        "date": str(published or "").strip() or None,
         "source": source,
         "source_type": "official_primary",
         "level": "OFICIAL",
@@ -81,6 +75,27 @@ def make_item(item_id, title, summary, url, published, source, category):
         "category": category,
         "retrieved_at": now_iso(),
     }
+
+
+def is_starship_relevant(item):
+    return bool(RELEVANCE_RE.search(
+        str(item.get("title", "")) + " " + str(item.get("summary", ""))
+    ))
+
+
+def validate_item(item):
+    required = ("id", "category", "title", "summary", "source", "source_type",
+                "level", "evidence_level", "url", "date", "retrieved_at")
+    missing = [field for field in required if field not in item]
+    if missing:
+        raise ValueError("Missing required fields: " + ", ".join(missing))
+    if not str(item["url"]).startswith("https://"):
+        raise ValueError("Source URL must use HTTPS")
+    if item["source_type"] != "official_primary" or item["evidence_level"] != "official":
+        raise ValueError("Official collector only accepts official primary-source records")
+    if not is_starship_relevant(item):
+        raise ValueError("Record is not demonstrably relevant to Starship")
+    return item
 
 
 def collect_nasa():
@@ -93,46 +108,33 @@ def collect_nasa():
     for entry in channel.findall("item"):
         title = entry.findtext("title", default="")
         description = entry.findtext("description", default="")
+        # NASA stories must explicitly mention Starship; generic SpaceX mentions are too broad.
+        if not (STARSHIP_RE.search(title) or STARSHIP_RE.search(description)):
+            continue
         link = entry.findtext("link", default="")
         guid = entry.findtext("guid", default=link)
-        if not (STARSHIP_RE.search(title) or STARSHIP_RE.search(description)
-                or SPACEX_RE.search(title) or SPACEX_RE.search(description)):
-            continue
-        items.append(make_item(
-            guid, title, description, link,
-            entry.findtext("pubDate"), "NASA", "launches"
-        ))
-    return [item for item in items if item]
+        item = make_item(guid, title, description, link, entry.findtext("pubDate"),
+                         "NASA", "launches")
+        if item:
+            items.append(item)
+    return items
 
 
 def collect_federal_register():
-    params = {
-        "conditions[term]": '"SpaceX Starship"',
-        "per_page": "50",
-        "order": "newest",
-    }
+    params = {"conditions[term]": '"SpaceX Starship"', "per_page": "50", "order": "newest"}
     url = "https://www.federalregister.gov/api/v1/documents.json?" + urllib.parse.urlencode(params)
     payload = json.loads(fetch(url, "application/json"))
     items = []
     for doc in payload.get("results", []):
-        title = doc.get("title", "")
-        abstract = doc.get("abstract") or ""
-        combined = title + " " + abstract
-        if not STARSHIP_RE.search(combined) or not SPACEX_RE.search(combined):
+        title, abstract = doc.get("title", ""), doc.get("abstract") or ""
+        if not STARSHIP_RE.search(title + " " + abstract):
             continue
         html_url = doc.get("html_url")
-        if not html_url:
-            continue
-        items.append(make_item(
-            doc.get("document_number") or html_url,
-            title,
-            abstract,
-            html_url,
-            doc.get("publication_date"),
-            "Federal Register / FAA",
-            "documents",
-        ))
-    return [item for item in items if item]
+        item = make_item(doc.get("document_number") or html_url, title, abstract, html_url,
+                         doc.get("publication_date"), "Federal Register", "documents")
+        if item:
+            items.append(item)
+    return items
 
 
 class JsonLdParser(HTMLParser):
@@ -144,8 +146,7 @@ class JsonLdParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "script" and dict(attrs).get("type", "").lower() == "application/ld+json":
-            self.in_jsonld = True
-            self.parts = []
+            self.in_jsonld, self.parts = True, []
 
     def handle_data(self, data):
         if self.in_jsonld:
@@ -153,14 +154,11 @@ class JsonLdParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag.lower() == "script" and self.in_jsonld:
-            raw = "".join(self.parts).strip()
-            if raw:
-                try:
-                    self.documents.append(json.loads(raw))
-                except json.JSONDecodeError:
-                    pass
-            self.in_jsonld = False
-            self.parts = []
+            try:
+                self.documents.append(json.loads("".join(self.parts).strip()))
+            except json.JSONDecodeError:
+                pass
+            self.in_jsonld, self.parts = False, []
 
 
 def walk_json(value):
@@ -174,99 +172,231 @@ def walk_json(value):
 
 
 def collect_spacex():
-    url = "https://www.spacex.com/launches/"
-    parser = JsonLdParser()
-    parser.feed(fetch(url, "text/html").decode("utf-8", errors="replace"))
     items = []
-    for document in parser.documents:
-        for obj in walk_json(document):
-            title = obj.get("name") or obj.get("headline")
-            description = obj.get("description") or ""
-            if not title or not (STARSHIP_RE.search(str(title) + " " + str(description))):
+    for page_url in ("https://www.spacex.com/launches/", "https://www.spacex.com/updates/"):
+        parser = JsonLdParser()
+        parser.feed(fetch(page_url, "text/html").decode("utf-8", errors="replace"))
+        for document in parser.documents:
+            for obj in walk_json(document):
+                title = obj.get("name") or obj.get("headline")
+                description = obj.get("description") or ""
+                if not title or not STARSHIP_RE.search(str(title) + " " + str(description)):
+                    continue
+                link = obj.get("url") or obj.get("@id") or page_url
+                if isinstance(link, dict):
+                    link = link.get("@id") or link.get("url") or page_url
+                if str(link).startswith("/"):
+                    link = "https://www.spacex.com" + str(link)
+                item = make_item(obj.get("@id") or link, title, description, link,
+                                 obj.get("startDate") or obj.get("datePublished"),
+                                 "SpaceX", "launches")
+                if item:
+                    items.append(item)
+    return items
+
+
+class AnchorParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.href = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            self.href = dict(attrs).get("href")
+            self.parts = []
+
+    def handle_data(self, data):
+        if self.href:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self.href:
+            self.links.append((self.href, clean_html(" ".join(self.parts), 250)))
+            self.href, self.parts = None, []
+
+
+def collect_faa_documents():
+    pages = [
+        "https://www.faa.gov/space/stakeholder_engagement/spacex_starship",
+        "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/activity_archive",
+        "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ccsfs",
+    ]
+    items, seen = [], set()
+    for page_url in pages:
+        parser = AnchorParser()
+        parser.feed(fetch(page_url, "text/html").decode("utf-8", errors="replace"))
+        for href, label in parser.links:
+            if not href:
                 continue
-            link = obj.get("url") or obj.get("@id") or url
-            if isinstance(link, dict):
-                link = link.get("@id") or link.get("url") or url
-            if str(link).startswith("/"):
-                link = "https://www.spacex.com" + str(link)
-            date = obj.get("startDate") or obj.get("datePublished")
-            items.append(make_item(
-                obj.get("@id") or link, title, description, link, date,
-                "SpaceX", "launches"
-            ))
-    # A dynamic page without usable structured mission data is not treated as an empty official update.
-    return [item for item in items if item]
+            full_url = urllib.parse.urljoin(page_url, href)
+            path = urllib.parse.urlparse(full_url).path.lower()
+            label_l = label.lower()
+            if not full_url.startswith("https://www.faa.gov/"):
+                continue
+            if not (path.endswith(".pdf") or path.endswith(".doc") or path.endswith(".docx")):
+                continue
+            if not re.search(r"starship|tiered|environment|assessment|peis|seis|fonsi|license|licen[cs]", label_l + " " + path):
+                continue
+            if full_url in seen:
+                continue
+            seen.add(full_url)
+            display = label or Path(path).name
+            item = make_item(full_url, "FAA Starship — " + display,
+                             "Documento enlazado desde la página oficial del proyecto Starship de la FAA. "
+                             "El enlace acredita la publicación del documento, no por sí solo una licencia "
+                             "operativa ni una autorización de lanzamiento.",
+                             full_url, None, "FAA", "documents")
+            if item:
+                items.append(item)
+    return items
 
 
-def validate_item(item):
-    required = ("id", "category", "title", "summary", "source", "source_type",
-                "level", "evidence_level", "url", "date", "retrieved_at")
-    missing = [field for field in required if field not in item]
-    if missing:
-        raise ValueError("Missing required fields: " + ", ".join(missing))
-    if not str(item["url"]).startswith("https://"):
-        raise ValueError("Source URL must use HTTPS")
-    if item["source_type"] != "official_primary" or item["evidence_level"] != "official":
-        raise ValueError("This collector accepts official primary-source records only")
-    return item
+class TableRowLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_row = False
+        self.in_anchor = False
+        self.row_text = []
+        self.anchor_text = []
+        self.href = None
+        self.rows = []
+        self.row_links = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() == "tr":
+            self.in_row, self.row_text, self.row_links = True, [], []
+        elif tag.lower() == "a" and self.in_row:
+            self.in_anchor = True
+            self.href = attrs.get("href")
+            self.anchor_text = []
+        elif self.in_row and tag.lower() == "img" and self.in_anchor:
+            alt = attrs.get("alt", "")
+            if alt:
+                self.anchor_text.append(alt)
+
+    def handle_data(self, data):
+        if self.in_row:
+            self.row_text.append(data)
+        if self.in_anchor:
+            self.anchor_text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self.in_anchor:
+            self.row_links.append((self.href, clean_html(" ".join(self.anchor_text), 150)))
+            self.in_anchor, self.href, self.anchor_text = False, None, []
+        elif tag.lower() == "tr" and self.in_row:
+            self.rows.append((clean_html(" ".join(self.row_text), 500), self.row_links))
+            self.in_row = False
+
+
+def collect_uscg():
+    index_url = "https://www.navcen.uscg.gov/subscribe-email-rss-feeds"
+    parser = TableRowLinkParser()
+    parser.feed(fetch(index_url, "text/html").decode("utf-8", errors="replace"))
+    targets = ("heartland district (gulf coast)", "sector houston/galveston", "sector corpus christi")
+    feed_urls = set()
+    for row_text, links in parser.rows:
+        if not any(target in row_text.lower() for target in targets):
+            continue
+        for href, label in links:
+            if not href:
+                continue
+            full_url = urllib.parse.urljoin(index_url, href)
+            if "rss" in (full_url + " " + label).lower() or "feed" in full_url.lower():
+                if full_url.startswith("https://"):
+                    feed_urls.add(full_url)
+    if not feed_urls:
+        raise RuntimeError("No se pudieron resolver los RSS oficiales del área Heartland/Gulf Coast desde NAVCEN")
+
+    items = []
+    for feed_url in sorted(feed_urls):
+        root = ET.fromstring(fetch(feed_url, "application/rss+xml, application/xml, text/xml"))
+        for entry in root.findall(".//item"):
+            title = entry.findtext("title", default="")
+            description = entry.findtext("description", default="")
+            combined = title + " " + description
+            if not RELEVANCE_RE.search(combined):
+                continue
+            link = entry.findtext("link", default="")
+            guid = entry.findtext("guid", default=link)
+            item = make_item(guid, title, description, link,
+                             entry.findtext("pubDate"), "U.S. Coast Guard / NAVCEN",
+                             "maritime_notices")
+            if item:
+                items.append(item)
+    return items
+
+
+def old_item_is_usable(item):
+    if not isinstance(item, dict) or not item.get("id") or not item.get("url"):
+        return False
+    if not str(item["url"]).startswith("https://") or not is_starship_relevant(item):
+        return False
+    # Retain only previously normalized official records; purge legacy broad/ambiguous matches.
+    return item.get("source_type") == "official_primary" and item.get("evidence_level") == "official"
 
 
 def main():
     previous = load_previous()
-    previous_items = previous.get("items", [])
     by_id = {}
-    for item in previous_items:
-        if isinstance(item, dict) and item.get("id"):
+    for item in previous.get("items", []):
+        if old_item_is_usable(item):
             by_id[str(item["id"])] = item
 
-    source_results = []
-    errors = []
+    source_results, errors = [], []
     collectors = [
         ("SpaceX", "https://www.spacex.com/launches/", collect_spacex),
         ("NASA", "https://www.nasa.gov/news-release/feed/", collect_nasa),
-        ("Federal Register", "https://www.federalregister.gov/", collect_federal_register),
+        ("Federal Register", "https://www.federalregister.gov/api/v1/documents.json", collect_federal_register),
+        ("FAA", "https://www.faa.gov/space/stakeholder_engagement/spacex_starship", collect_faa_documents),
+        ("U.S. Coast Guard / NAVCEN", "https://www.navcen.uscg.gov/subscribe-email-rss-feeds", collect_uscg),
     ]
-
     for name, source_url, collector in collectors:
         try:
             found = collector()
+            accepted = 0
             for item in found:
                 validate_item(item)
                 by_id[item["id"]] = item
-            source_results.append({
-                "name": name, "url": source_url,
-                "status": "ok", "items_found": len(found),
-            })
-            print(f"{name}: {len(found)} Starship records")
+                accepted += 1
+            source_results.append({"name": name, "url": source_url, "status": "ok",
+                                   "items_found": accepted})
+            print(f"{name}: {accepted} Starship records")
         except Exception as exc:
-            message = f"{name}: {type(exc).__name__}: {exc}"
-            errors.append(message)
-            source_results.append({
-                "name": name, "url": source_url,
-                "status": "error", "error": str(exc)[:300],
-            })
-            print(message, file=sys.stderr)
+            errors.append(f"{name}: {type(exc).__name__}: {exc}")
+            source_results.append({"name": name, "url": source_url, "status": "error",
+                                   "error": str(exc)[:300]})
+            print(errors[-1], file=sys.stderr)
 
-    items = sorted(
-        by_id.values(),
-        key=lambda item: str(item.get("date") or item.get("retrieved_at") or ""),
-        reverse=True,
-    )[:MAX_ITEMS]
+    # These official services have public human interfaces, but automated access requires API credentials.
+    optional_sources = [
+        ("FAA NOTAM API", "https://notams.aim.faa.gov/notamSearch/",
+         "not_configured", "Requiere FAA_NOTAM_API_KEY; el buscador web oficial permanece enlazado."),
+        ("FCC ECFS API", "https://www.fcc.gov/ecfs/help/public_api",
+         "not_configured", "Requiere FCC_ECFS_API_KEY (Data.gov); no se automatiza sin credencial."),
+    ]
+    for name, url, status, note in optional_sources:
+        source_results.append({"name": name, "url": url, "status": status, "note": note})
 
-    # Keep the existing UI contract while exposing explicit source/evidence metadata.
+    items = sorted(by_id.values(),
+                   key=lambda item: str(item.get("date") or item.get("retrieved_at") or ""),
+                   reverse=True)[:MAX_ITEMS]
+    successful = sum(source.get("status") == "ok" for source in source_results)
     output = {
         "generated_at": now_iso(),
         "interval_hours": 3,
-        "status": ("ok" if not errors else
-                   "partial" if any(source.get("status") == "ok" for source in source_results)
-                   else "error"),
+        "status": "error" if errors and not successful else "partial" if errors or any(
+            s.get("status") == "not_configured" for s in source_results) else "ok",
         "sources": source_results,
         "limitations": (
-            "Cobertura inicial: publicaciones estructuradas de SpaceX, RSS de NASA "
-            "y documentos del Federal Register. No monitoriza todavía en directo "
-            "FCC ECFS, NOTAM, cierres marítimos, telemetría ni el estado físico "
-            "individual de cada vehículo. La ausencia de resultados no demuestra "
-            "que no haya novedades."
+            "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. "
+            "NAVCEN se limita a RSS oficiales del área Heartland/Gulf Coast y solo detecta "
+            "avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. "
+            "Los avisos genéricos de zona marítima pueden no mencionar el programa. "
+            "No hay telemetría de vuelo ni seguimiento físico automático de vehículos."
         ),
         "warnings": errors,
         "items": items,
@@ -275,7 +405,7 @@ def main():
     temp = OUT.with_suffix(".json.tmp")
     temp.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temp.replace(OUT)
-    print(f"Published {len(items)} total records; status={output['status']}")
+    print(f"Published {len(items)} relevant official records; status={output['status']}")
 
 
 if __name__ == "__main__":
