@@ -5,9 +5,9 @@
   "flights": [
     {
       "id": 12,
-      "name": "Starship Flight 12",
+      "name": "Flight 12",
       "date": "22 mayo 2026",
-      "summary": "Debut de Starship V3 y Super Heavy V3. Primer vuelo desde Pad 2 y despliegue de satélites de demostración.",
+      "summary": "V3 · primer vuelo de Starship y Super Heavy V3 · 20 simuladores + 2 Starlink modificados",
       "url": "https://www.spacex.com/launches/starship-flight-12/",
       "source": "SpaceX",
       "status": "Vuelo realizado",
@@ -15,22 +15,74 @@
         {
           "type": "booster",
           "name": "Super Heavy V3 · vehículo de Flight 12",
-          "result": "Ascenso y separación completados. El boostback terminó antes de lo previsto y el booster sufrió un amerizaje brusco en el Golfo de América.",
-          "recovery": "No recuperado"
+          "result": "Amerizaje fuerte en el Golfo",
+          "recovery": "No recuperado",
+          "grade": "Parcial",
+          "detail": "Un motor se apagó durante el ascenso. El boostback fue parcial y terminó antes de lo previsto; el intento de reencendido para el aterrizaje acabó en un amerizaje fuerte."
         },
         {
           "type": "ship",
           "name": "Starship V3 · vehículo de Flight 12",
-          "result": "Desplegó satélites de demostración y completó reentrada y amerizaje en el océano Índico.",
-          "recovery": "No recuperada"
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada",
+          "grade": "Objetivos principales completados",
+          "detail": "Perdió un motor Raptor Vacuum durante el ascenso, pero mantuvo la trayectoria prevista, desplegó la carga de prueba y completó reentrada, maniobra de aterrizaje y amerizaje."
         }
-      ]
+      ],
+      "comparison": {
+        "name": "Flight 12",
+        "date": "22 mayo 2026",
+        "url": "https://www.spacex.com/launches/starship-flight-12/",
+        "version": "V3 · primer vuelo de Starship y Super Heavy V3",
+        "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
+        "payload": "20 simuladores + 2 Starlink modificados",
+        "booster": {
+          "result": "Amerizaje fuerte en el Golfo",
+          "grade": "Parcial",
+          "detail": "Un motor se apagó durante el ascenso. El boostback fue parcial y terminó antes de lo previsto; el intento de reencendido para el aterrizaje acabó en un amerizaje fuerte.",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "result": "Amerizaje en el Índico",
+          "grade": "Objetivos principales completados",
+          "detail": "Perdió un motor Raptor Vacuum durante el ascenso, pero mantuvo la trayectoria prevista, desplegó la carga de prueba y completó reentrada, maniobra de aterrizaje y amerizaje.",
+          "recovery": "No recuperada"
+        },
+        "stats": [
+          [
+            "Motores Booster al despegue",
+            "33"
+          ],
+          [
+            "Motores Ship al despegue",
+            "6"
+          ],
+          [
+            "Carga desplegada",
+            "20 simuladores + 2 satélites modificados"
+          ],
+          [
+            "Órbita",
+            "Trayectoria suborbital"
+          ],
+          [
+            "Recuperación Booster",
+            "No confirmado"
+          ],
+          [
+            "Recuperación Ship",
+            "No"
+          ]
+        ],
+        "timeline": [],
+        "note": "La página oficial consultada describe la secuencia y los resultados, pero no ofrece una tabla de tiempos T+ legible para todos los hitos."
+      }
     },
     {
       "id": 13,
-      "name": "Starship Flight 13",
+      "name": "Flight 13",
       "date": "24 julio 2026",
-      "summary": "Segundo vuelo de Starship y Super Heavy V3. Despliegue de 20 satélites Starlink V3.",
+      "summary": "Segundo vuelo de Starship y Super Heavy V3 · 20 Starlink V3",
       "url": "https://www.spacex.com/launches/starship-flight-13/",
       "source": "SpaceX",
       "status": "Vuelo realizado",
@@ -38,22 +90,164 @@
         {
           "type": "booster",
           "name": "Super Heavy V3 · vehículo de Flight 13",
-          "result": "Completó el boostback de alta potencia; el encendido de aterrizaje terminó en amerizaje brusco en el Golfo.",
-          "recovery": "No recuperado"
+          "result": "Resultado de recuperación pendiente de reconciliación",
+          "recovery": "No confirmado",
+          "grade": "No concluyente",
+          "detail": "Los registros anteriores del proyecto no coinciden sobre el desenlace del Booster. Se evita presentar una recuperación o pérdida como confirmada hasta contrastar el informe primario."
         },
         {
           "type": "ship",
           "name": "Starship V3 · vehículo de Flight 13",
-          "result": "Desplegó 20 satélites Starlink V3 y completó reentrada y amerizaje suave en el océano Índico.",
-          "recovery": "No recuperada"
+          "result": "Amerizaje suave e íntegra en el Índico",
+          "recovery": "No recuperada",
+          "grade": "Éxito de objetivos principales",
+          "detail": "Completó el ascenso con los seis motores, desplegó 20 satélites Starlink V3, realizó un reencendido en el espacio y regresó intacta tras la reentrada."
         }
-      ]
+      ],
+      "comparison": {
+        "name": "Flight 13",
+        "date": "24 julio 2026",
+        "url": "https://www.spacex.com/launches/starship-flight-13/",
+        "version": "Segundo vuelo de Starship y Super Heavy V3",
+        "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
+        "payload": "20 Starlink V3",
+        "booster": {
+          "result": "Resultado de recuperación pendiente de reconciliación",
+          "grade": "No concluyente",
+          "detail": "Los registros anteriores del proyecto no coinciden sobre el desenlace del Booster. Se evita presentar una recuperación o pérdida como confirmada hasta contrastar el informe primario.",
+          "recovery": "No confirmado"
+        },
+        "ship": {
+          "result": "Amerizaje suave e íntegra en el Índico",
+          "grade": "Éxito de objetivos principales",
+          "detail": "Completó el ascenso con los seis motores, desplegó 20 satélites Starlink V3, realizó un reencendido en el espacio y regresó intacta tras la reentrada.",
+          "recovery": "No recuperada"
+        },
+        "stats": [
+          [
+            "Motores Booster al despegue",
+            "33"
+          ],
+          [
+            "Motores Ship al despegue",
+            "6"
+          ],
+          [
+            "Carga desplegada",
+            "20 Starlink V3"
+          ],
+          [
+            "Reencendido en el espacio",
+            "1 Raptor"
+          ],
+          [
+            "Fin de vuelo Ship",
+            "T+01:05:21"
+          ],
+          [
+            "Recuperación de etapas",
+            "Ninguna"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "00:00:58",
+            "Max Q",
+            "ambas"
+          ],
+          [
+            "00:02:18",
+            "MECO Super Heavy",
+            "booster"
+          ],
+          [
+            "00:02:21",
+            "Hot-staging y separación",
+            "ambas"
+          ],
+          [
+            "00:02:25",
+            "Inicio boostback",
+            "booster"
+          ],
+          [
+            "00:03:03",
+            "Fin boostback",
+            "booster"
+          ],
+          [
+            "00:06:27",
+            "Inicio encendido de aterrizaje",
+            "booster"
+          ],
+          [
+            "00:06:53",
+            "Fin encendido / amerizaje Booster",
+            "booster"
+          ],
+          [
+            "00:08:05",
+            "Corte de motores Ship (SECO)",
+            "ship"
+          ],
+          [
+            "00:16:40",
+            "Inicio demostración de despliegue",
+            "ship"
+          ],
+          [
+            "00:27:39",
+            "Fin demostración de despliegue",
+            "ship"
+          ],
+          [
+            "00:38:58",
+            "Reencendido Raptor en el espacio",
+            "ship"
+          ],
+          [
+            "00:47:30",
+            "Entrada atmosférica",
+            "ship"
+          ],
+          [
+            "01:02:23",
+            "Transónico",
+            "ship"
+          ],
+          [
+            "01:03:01",
+            "Subsónico",
+            "ship"
+          ],
+          [
+            "01:05:01",
+            "Inicio encendido de aterrizaje",
+            "ship"
+          ],
+          [
+            "01:05:03",
+            "Maniobra de giro de aterrizaje",
+            "ship"
+          ],
+          [
+            "01:05:21",
+            "Fin secuencia de aterrizaje / amerizaje",
+            "ship"
+          ]
+        ]
+      }
     },
     {
       "id": 14,
-      "name": "Starship Flight 14",
+      "name": "Flight 14",
       "date": "28 septiembre 2026",
-      "summary": "Primer vuelo orbital de Starship V3, con despliegue de 26 satélites Starlink V3 y primer encendido de desorbitado.",
+      "summary": "Primer vuelo orbital de Starship · 26 Starlink V3",
       "url": "https://www.spacex.com/launches/starship-flight-14",
       "source": "SpaceX",
       "status": "Vuelo realizado",
@@ -61,22 +255,179 @@
         {
           "type": "booster",
           "name": "Super Heavy · vehículo de Flight 14",
-          "result": "Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",
-          "recovery": "No recuperado"
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado",
+          "grade": "Objetivos parciales",
+          "detail": "Un motor se apagó durante el ascenso. Reencendió 31 de 33 motores para boostback y 11 de 13 para el tramo de alto empuje del aterrizaje; amerizó en el Golfo. Se activó el sistema de terminación tras el apagado del encendido."
         },
         {
           "type": "ship",
           "name": "Starship · vehículo de Flight 14",
-          "result": "Alcanzó órbita, desplegó 26 satélites Starlink V3, realizó el encendido de desorbitado y amerizó en el Pacífico norte.",
-          "recovery": "No recuperada"
+          "result": "Primera órbita y amerizaje en el Pacífico",
+          "recovery": "No recuperada",
+          "grade": "Hito orbital histórico",
+          "detail": "Pese a perder un motor Vacuum, alcanzó órbita con un reencendido de un Raptor, desplegó 26 Starlink V3 y realizó su primer encendido de desorbitado antes de amerizar en el Pacífico."
         }
-      ]
+      ],
+      "comparison": {
+        "name": "Flight 14",
+        "date": "28 septiembre 2026",
+        "url": "https://www.spacex.com/launches/starship-flight-14",
+        "version": "Primer vuelo orbital de Starship",
+        "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
+        "payload": "26 Starlink V3",
+        "booster": {
+          "result": "Amerizaje en el Golfo",
+          "grade": "Objetivos parciales",
+          "detail": "Un motor se apagó durante el ascenso. Reencendió 31 de 33 motores para boostback y 11 de 13 para el tramo de alto empuje del aterrizaje; amerizó en el Golfo. Se activó el sistema de terminación tras el apagado del encendido.",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "result": "Primera órbita y amerizaje en el Pacífico",
+          "grade": "Hito orbital histórico",
+          "detail": "Pese a perder un motor Vacuum, alcanzó órbita con un reencendido de un Raptor, desplegó 26 Starlink V3 y realizó su primer encendido de desorbitado antes de amerizar en el Pacífico.",
+          "recovery": "No recuperada"
+        },
+        "stats": [
+          [
+            "Motores Booster al despegue",
+            "33"
+          ],
+          [
+            "Motores Ship al despegue",
+            "6"
+          ],
+          [
+            "Carga desplegada",
+            "26 Starlink V3"
+          ],
+          [
+            "Primera órbita",
+            "Sí"
+          ],
+          [
+            "Encendido de desorbitado",
+            "Primer uso"
+          ],
+          [
+            "Duración hasta amerizaje Ship",
+            "T+09:50:30"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "00:00:58",
+            "Max Q",
+            "ambas"
+          ],
+          [
+            "00:02:20",
+            "MECO Super Heavy",
+            "booster"
+          ],
+          [
+            "00:02:22",
+            "Hot-staging y separación",
+            "ambas"
+          ],
+          [
+            "00:02:27",
+            "Inicio boostback",
+            "booster"
+          ],
+          [
+            "00:03:07",
+            "Fin boostback",
+            "booster"
+          ],
+          [
+            "00:06:36",
+            "Inicio encendido de aterrizaje",
+            "booster"
+          ],
+          [
+            "00:07:01",
+            "Fin encendido / amerizaje Booster",
+            "booster"
+          ],
+          [
+            "00:08:11",
+            "Corte de motores Ship (SECO)",
+            "ship"
+          ],
+          [
+            "00:25:17",
+            "Inicio inserción orbital",
+            "ship"
+          ],
+          [
+            "00:25:36",
+            "Fin inserción orbital",
+            "ship"
+          ],
+          [
+            "00:34:07",
+            "Inicio despliegue de carga",
+            "ship"
+          ],
+          [
+            "01:04:39",
+            "Fin despliegue de carga",
+            "ship"
+          ],
+          [
+            "08:52:37",
+            "Inicio encendido de desorbitado",
+            "ship"
+          ],
+          [
+            "08:52:48",
+            "Fin encendido de desorbitado",
+            "ship"
+          ],
+          [
+            "09:28:56",
+            "Entrada atmosférica",
+            "ship"
+          ],
+          [
+            "09:47:29",
+            "Transónico",
+            "ship"
+          ],
+          [
+            "09:48:07",
+            "Subsónico",
+            "ship"
+          ],
+          [
+            "09:50:11",
+            "Inicio encendido de aterrizaje",
+            "ship"
+          ],
+          [
+            "09:50:13",
+            "Maniobra de giro de aterrizaje",
+            "ship"
+          ],
+          [
+            "09:50:30",
+            "Fin secuencia / amerizaje",
+            "ship"
+          ]
+        ]
+      }
     },
     {
       "id": 15,
-      "name": "Starship Flight 15",
+      "name": "Flight 15",
       "date": "13–14 noviembre 2026",
-      "summary": "Misión de demostración de retorno y recuperación de las etapas V3. SpaceX registra la captura de Starship.",
+      "summary": "Primer intento de retorno de Starship V3 y Super Heavy V3 a Starbase · 26 Starlink V3",
       "url": "https://www.spacex.com/launches/starship-flight-15",
       "source": "SpaceX",
       "status": "Vuelo realizado",
@@ -84,16 +435,188 @@
         {
           "type": "booster",
           "name": "Super Heavy V3 · vehículo de Flight 15",
-          "result": "La información de resultados del proyecto no está reconciliada entre todos los módulos. Se mantiene el resultado de recuperación como no confirmado en este registro.",
-          "recovery": "No confirmado"
+          "result": "Resultado no detallado en la ficha consultada",
+          "recovery": "No confirmado en esta ficha",
+          "grade": "Sin clasificación concluyente",
+          "detail": "La página oficial consultada describe el intento de retorno y publica hitos de la secuencia, pero la información recuperada no permite documentar de forma concluyente el desenlace del Booster. Se evita asignarle un resultado no verificado."
         },
         {
           "type": "ship",
           "name": "Starship · vehículo de Flight 15",
-          "result": "La cronología de SpaceX registra el encendido de aterrizaje y la captura de la nave en la torre de Starbase.",
-          "recovery": "Capturada por la torre"
+          "result": "Captura en la torre de Starbase",
+          "recovery": "Capturada por la torre",
+          "grade": "Hito de recuperación",
+          "detail": "Desplegó 26 Starlink V3, realizó una misión orbital prolongada, completó desorbitado y reentrada y fue capturada por la torre en Starbase."
         }
-      ]
+      ],
+      "comparison": {
+        "name": "Flight 15",
+        "date": "13–14 noviembre 2026",
+        "url": "https://www.spacex.com/launches/starship-flight-15",
+        "version": "Primer intento de retorno de Starship V3 y Super Heavy V3 a Starbase",
+        "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
+        "payload": "26 Starlink V3",
+        "booster": {
+          "result": "Resultado no detallado en la ficha consultada",
+          "grade": "Sin clasificación concluyente",
+          "detail": "La página oficial consultada describe el intento de retorno y publica hitos de la secuencia, pero la información recuperada no permite documentar de forma concluyente el desenlace del Booster. Se evita asignarle un resultado no verificado.",
+          "recovery": "No confirmado en esta ficha"
+        },
+        "ship": {
+          "result": "Captura en la torre de Starbase",
+          "grade": "Hito de recuperación",
+          "detail": "Desplegó 26 Starlink V3, realizó una misión orbital prolongada, completó desorbitado y reentrada y fue capturada por la torre en Starbase.",
+          "recovery": "Capturada por la torre"
+        },
+        "stats": [
+          [
+            "Motores Booster al despegue",
+            "33"
+          ],
+          [
+            "Motores Ship al despegue",
+            "6"
+          ],
+          [
+            "Carga desplegada",
+            "26 Starlink V3"
+          ],
+          [
+            "Duración hasta captura Ship",
+            "T+22:32:34"
+          ],
+          [
+            "Captura de Ship",
+            "Sí · Mechazilla"
+          ],
+          [
+            "Recuperación Booster",
+            "No"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "00:00:58",
+            "Max Q",
+            "ambas"
+          ],
+          [
+            "00:02:19",
+            "MECO Super Heavy",
+            "booster"
+          ],
+          [
+            "00:02:21",
+            "Hot-staging y separación",
+            "ambas"
+          ],
+          [
+            "00:02:26",
+            "Inicio boostback",
+            "booster"
+          ],
+          [
+            "00:03:02",
+            "Fin boostback",
+            "booster"
+          ],
+          [
+            "00:06:10",
+            "Inicio encendido de aterrizaje",
+            "booster"
+          ],
+          [
+            "00:06:35",
+            "Fin del encendido de aterrizaje Booster",
+            "booster"
+          ],
+          [
+            "00:08:09",
+            "Corte de motores Ship (SECO)",
+            "ship"
+          ],
+          [
+            "00:26:10",
+            "Inicio inserción orbital",
+            "ship"
+          ],
+          [
+            "00:26:30",
+            "Fin inserción orbital",
+            "ship"
+          ],
+          [
+            "00:35:01",
+            "Inicio despliegue de carga",
+            "ship"
+          ],
+          [
+            "01:17:40",
+            "Fin despliegue de carga",
+            "ship"
+          ],
+          [
+            "01:27:46",
+            "Control de retorno temprano · Hawái",
+            "ship"
+          ],
+          [
+            "07:15:35",
+            "Control de retorno intermedio · Chile",
+            "ship"
+          ],
+          [
+            "20:41:55",
+            "Control de retorno final · Hawái",
+            "ship"
+          ],
+          [
+            "21:35:57",
+            "Inicio encendido de desorbitado",
+            "ship"
+          ],
+          [
+            "21:36:07",
+            "Fin encendido de desorbitado",
+            "ship"
+          ],
+          [
+            "22:10:46",
+            "Entrada atmosférica",
+            "ship"
+          ],
+          [
+            "22:29:34",
+            "Transónico",
+            "ship"
+          ],
+          [
+            "22:30:13",
+            "Subsónico",
+            "ship"
+          ],
+          [
+            "22:32:16",
+            "Inicio encendido de aterrizaje",
+            "ship"
+          ],
+          [
+            "22:32:18",
+            "Maniobra de giro de aterrizaje",
+            "ship"
+          ],
+          [
+            "22:32:34",
+            "Fin secuencia / captura Ship",
+            "ship"
+          ]
+        ]
+      }
     },
     {
       "id": 16,
