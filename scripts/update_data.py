@@ -8,6 +8,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -366,6 +367,15 @@ def main():
             source_results.append({"name": name, "url": source_url, "status": "ok",
                                    "items_found": accepted})
             print(f"{name}: {accepted} Starship records")
+        except urllib.error.HTTPError as exc:
+            blocked = exc.code in (403, 429)
+            status = "blocked" if blocked else "error"
+            message = f"{name}: HTTP {exc.code}"
+            if not blocked:
+                errors.append(message)
+                print(message, file=sys.stderr)
+            source_results.append({"name": name, "url": source_url, "status": status,
+                                   "note": "El servidor oficial bloqueó la consulta automatizada; se conserva el enlace oficial." if blocked else message})
         except Exception as exc:
             errors.append(f"{name}: {type(exc).__name__}: {exc}")
             source_results.append({"name": name, "url": source_url, "status": "error",
@@ -390,11 +400,11 @@ def main():
         "generated_at": now_iso(),
         "interval_hours": 3,
         "status": "error" if errors and not successful else "partial" if errors or any(
-            s.get("status") == "not_configured" for s in source_results) else "ok",
+            s.get("status") in ("not_configured", "blocked") for s in source_results) else "ok",
         "sources": source_results,
         "limitations": (
             "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. "
-            "NAVCEN se limita a RSS oficiales del área Heartland/Gulf Coast y solo detecta "
+            "NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta "
             "avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. "
             "Los avisos genéricos de zona marítima pueden no mencionar el programa. "
             "No hay telemetría de vuelo ni seguimiento físico automático de vehículos."
