@@ -5,6 +5,7 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const vehicles = JSON.parse(read("data/vehicles.json"));
 const flights = JSON.parse(read("data/flights.json"));
 const platforms = JSON.parse(read("data/platforms-index.json"));
+const path = require("node:path");
 
 assert.ok(Array.isArray(vehicles.vehicles) && vehicles.vehicles.length > 0, "vehicle catalogue must not be empty");
 assert.ok(Array.isArray(flights.flights) && flights.flights.length > 0, "flight catalogue must not be empty");
@@ -36,7 +37,15 @@ const sw = read("service-worker.js");
 assert.ok(app.includes('fetch("./data/vehicles.json"'), "home fleet must use the shared vehicle catalogue");
 assert.ok(app.includes('fetch("./data/flights.json"'), "home flight list must use the shared flight catalogue");
 assert.ok(history.includes('fetch("./data/flights.json"'), "stage history must use the shared flight catalogue");
+assert.ok(history.includes("id:flight.id") && history.includes("r.id===15?14:15"), "history comparison links must carry valid flight ids");
 assert.ok(detail.includes('id="test-'), "vehicle test cards must expose deep-link anchors");
 assert.ok(compare.includes("new URLSearchParams(location.search)"), "comparison must support deep-link query parameters");
 assert.ok(sw.includes('"./data/vehicles.json"') && sw.includes('"./data/flights.json"'), "PWA cache must include both shared catalogues");
+for (const htmlFile of ["index.html", "vehiculo.html", "historial.html", "mission.html", "compare.html", "platforms.html", "alertas.html", "intelligence.html"]) {
+  const html = read(htmlFile);
+  for (const match of html.matchAll(/(?:href|src)="(\\.\\/[^"#?]+)(?:[?#][^"]*)?"/g)) {
+    const target = path.normalize(path.join(path.dirname(htmlFile), match[1]));
+    assert.ok(fs.existsSync(target), `${htmlFile} references missing local asset ${target}`);
+  }
+}
 console.log(`Catalog checks passed: ${vehicles.vehicles.length} vehicles, ${testIds.size} tests, ${flights.flights.length} flights, ${platforms.records.length} platforms.`);
