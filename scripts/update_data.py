@@ -281,6 +281,34 @@ def collect_fcc_ecfs(api_key, dockets):
     return items
 
 
+
+def collect_fcc_icfs_reference():
+    """Seed verified FCC Space Bureau/ICFS Starship licensing documents; not a live ICFS feed."""
+    records = [
+        (
+            "fcc-icfs-starship-application-2025",
+            "FCC SAT-01905 — SpaceX Starship application accepted for filing",
+            "Public Notice del 28 de marzo de 2025. La FCC identifica la solicitud SAT-LOA-20241218-00288 de Space Exploration Holdings para operar sistemas espaciales a bordo de Starship y sus variantes. Aceptación para trámite no equivale a concesión de autorización.",
+            "https://docs.fcc.gov/public/attachments/DOC-410451A1.pdf",
+            "2025-03-28",
+        ),
+        (
+            "fcc-icfs-starship-grant-2026",
+            "FCC DA 26-511 — Grant of Authority for SpaceX Starship spacecraft",
+            "Acción de la Space Bureau del 19 de mayo de 2026 sobre SAT-LOA-20241218-00288. La solicitud de autoridad para operar estaciones espaciales a bordo de Starship fue concedida con condiciones. Es una autorización de comunicaciones/estaciones espaciales, no una licencia de lanzamiento de la FAA.",
+            "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
+            "2026-05-19",
+        ),
+    ]
+    items = []
+    for item_id, title, summary, url, published in records:
+        item = make_item(item_id, title, summary, url, published,
+                         "FCC — Space Bureau / ICFS", "documents")
+        if item:
+            items.append(item)
+    return items
+
+
 class AnchorParser(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -449,6 +477,7 @@ def main():
         ("Federal Register", "https://www.federalregister.gov/api/v1/documents.json", collect_federal_register),
         ("FAA", "https://www.faa.gov/space/stakeholder_engagement/spacex_starship", collect_faa_documents),
         ("FCC — EDOCS", "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss", collect_fcc_edocs),
+        ("FCC — Space Bureau / ICFS (documentos base)", "https://www.fcc.gov/reports-research/guides/international-bureau-filing-system-ibfs", collect_fcc_icfs_reference),
         ("U.S. Coast Guard / NAVCEN", "https://www.navcen.uscg.gov/subscribe-email-rss-feeds", collect_uscg),
     ]
     for name, source_url, collector in collectors:
