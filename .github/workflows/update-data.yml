@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "17 */3 * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/update-data.yml"
+      - "scripts/update_data.py"
+      - "tests/test_update_data.py"
+      - "data/sources.json"
 
 permissions:
   contents: write
