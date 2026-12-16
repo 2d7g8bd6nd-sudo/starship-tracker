@@ -10,7 +10,10 @@ const flights = {
 const $=s=>document.querySelector(s), a=$("#flight-a"), b=$("#flight-b"), output=$("#compare-output");
 const ids=Object.keys(flights);
 function fill(sel,selected){sel.innerHTML=ids.map(id=>'<option value="'+id+'" '+(id===selected?'selected':'')+'>'+flights[id].name+'</option>').join("");}
-fill(a,"13");fill(b,"15");
+const requested = new URLSearchParams(location.search);
+const validFlight = value => Object.prototype.hasOwnProperty.call(flights, value) ? value : null;
+fill(a, validFlight(requested.get("a")) || "13");
+fill(b, validFlight(requested.get("b")) || "15");
 const fmt=s=>s||"No publicado";
 function stageCard(title,data,kind){return '<article class="stage-card '+kind+'"><div class="stage-card-head"><span>'+title+'</span><b>'+data.grade+'</b></div><h3>'+data.result+'</h3><p>'+data.detail+'</p><small>RECUPERACIÓN: '+data.recovery.toUpperCase()+'</small></article>';}
 function timeline(f,side){if(!f.timeline.length)return '<div class="timeline-unavailable">SpaceX no publica una tabla de tiempos T+ legible para esta misión en la fuente consultada. Se muestra su resultado narrativo oficial.</div>';return '<div class="mini-timeline">'+f.timeline.map(e=>'<div class="mini-event '+(e[2]==="booster"?"booster":e[2]==="ship"?"ship":"both")+'"><time>'+e[0]+'</time><span></span><p>'+e[1]+'</p></div>').join("")+'</div>';}
