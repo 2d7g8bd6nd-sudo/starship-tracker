@@ -382,3 +382,5 @@
 .empty-source-state{font-size:10px;color:var(--muted);padding:10px}
 .alerts-official-links{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:14px}
 @media(max-width:420px){.feed-source-row{grid-template-columns:minmax(0,1fr) auto}.feed-source-row>a{display:none}.source-state{font-size:7px;padding:4px 6px}}
+
+.source-blocked{color:#f3d28b;background:#58431e88}
