@@ -118,9 +118,17 @@ Esta rama es una zona de preparación. No fusionar con `main` hasta completar im
 - Para pruebas criogénicas y otros ensayos sin vídeo oficial, buscar material de fuentes independientes identificables y con historial de cobertura del programa (por ejemplo, medios especializados, retransmisiones de observadores o grabaciones de la zona). La selección concreta se verificará prueba por prueba; estos ejemplos no constituyen una validación automática de cualquier vídeo.
 - Clasificar cada pieza de forma visible: **Oficial (SpaceX)**, **Independiente**, o **No verificada / contexto insuficiente**. No presentar material independiente como oficial ni convertir una atribución dudosa en un hecho.
 - Comprobar que el vídeo corresponde realmente a esa prueba: fecha, vehículo/instalación, tipo de ensayo y contexto. Si no puede confirmarse, mostrarlo como material relacionado/no confirmado o descartarlo.
-- Cuando la plataforma y los permisos lo permitan, usar un reproductor integrado (embed) del alojamiento original. Añadir siempre un enlace externo claramente visible para abrir el vídeo original. No descargar ni volver a alojar vídeos de terceros.
-- Si el embed no está disponible, falla o no es apropiado por derechos/rendimiento, mostrar una tarjeta con título, miniatura autorizada si existe, fecha, fuente, etiqueta de evidencia y enlace directo.
+- Cuando la plataforma y los permisos lo permitan, usar un reproductor integrado (embed) del alojamiento original. En YouTube, usar el reproductor oficial; en X, integrar la publicación original mediante el widget oficial de X. Añadir siempre un enlace externo claramente visible para abrir la publicación/vídeo original. No descargar ni volver a alojar vídeos de terceros.
+- Si el embed no está disponible, falla o no es apropiado por derechos/rendimiento, mostrar una tarjeta con título, miniatura autorizada si existe, fecha, fuente, etiqueta de evidencia y enlace directo. En X debe mantenerse siempre el enlace permanente al post aunque el widget no cargue.
 - Metadatos previstos por prueba: tipo de ensayo, vehículo asociado si está confirmado, fecha del ensayo, resultado/estado, URL original del vídeo, plataforma/canal de origen, autor o entidad publicadora, nivel de evidencia y fecha de consulta.
 - Si no se encuentra vídeo fiable, mostrar «Vídeo no localizado» y mantener el registro de la prueba sin inventar enlaces ni miniaturas.
 - Cargar reproductores bajo demanda para no penalizar el rendimiento ni el consumo de datos en móvil.
 - Revisar derechos de reproducción, atribución, disponibilidad del embed y condiciones de la plataforma. El vídeo se reproduce desde su alojamiento original; STARSHIP TRACKER no lo descarga ni lo republica.
+
+
+### Implementación inicial de embeds (rama de preparación)
+- `app.js` incorpora enlaces permanentes y publicaciones X integradas para pruebas con identificadores de post comprobados; el widget oficial de X se carga de forma asíncrona.
+- Se mantiene el vídeo de YouTube integrado cuando existe un vídeo individual verificable, junto con enlace directo al original.
+- Las pruebas criogénicas de Ship 45 incluyen publicaciones de observadores identificables en X y enlace al directo de NASASpaceflight; no se etiqueta como vídeo oficial de SpaceX.
+- Si el widget o el archivo de vídeo no está disponible, se conserva un mensaje de indisponibilidad y el enlace directo a X/fuente.
+- Pendiente: pruebas visuales/funcionales en Safari iOS y escritorio, incluida la disponibilidad de los embeds de X según cookies, red, bloqueo de contenido y políticas de la plataforma.
