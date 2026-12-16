@@ -93,7 +93,8 @@ class UpdateDataTests(unittest.TestCase):
         items = MODULE.collect_fcc_icfs_reference()
         self.assertEqual(len(items), 2)
         self.assertTrue(all(item["source"] == "FCC — Space Bureau / ICFS" for item in items))
-        self.assertTrue(all("licencia de lanzamiento" in item["summary"] for item in items))
+        self.assertTrue(all("Starship" in item["summary"] for item in items))
+        self.assertIn("licencia de lanzamiento", items[1]["summary"])
         for item in items:
             MODULE.validate_item(item)
 
