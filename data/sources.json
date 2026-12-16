@@ -42,7 +42,7 @@
       ],
       "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship",
       "format": "web",
-      "coverage": "Expedientes, participación pública y documentación ambiental de Starship."
+      "coverage": "La ingesta automática revisa enlaces de documentos PDF oficiales de la página principal, su archivo y el proyecto SLC-37."
     },
     {
       "id": "faa_notams",
@@ -55,7 +55,7 @@
       ],
       "url": "https://notams.aim.faa.gov/notamSearch/",
       "format": "web",
-      "coverage": "Avisos aeronáuticos publicados por FAA; cada aviso debe verificarse por identificador, área y vigencia."
+      "coverage": "Buscador oficial público. La API automatizada requiere una clave FAA_NOTAM_API_KEY; hasta configurarla se muestra como pendiente, no como activa."
     },
     {
       "id": "fcc_ecfs",
@@ -66,9 +66,9 @@
         "regulatory",
         "communications"
       ],
-      "url": "https://www.fcc.gov/ecfs/",
+      "url": "https://www.fcc.gov/ecfs/help/public_api",
       "format": "web",
-      "coverage": "Expedientes y presentaciones públicas de FCC."
+      "coverage": "API pública de consulta de expedientes ECFS. Requiere clave FCC_ECFS_API_KEY/Data.gov; los escritos de terceros no se interpretan como decisiones de la FCC."
     },
     {
       "id": "nasa_news",
@@ -105,9 +105,35 @@
         "maritime_notices",
         "operations"
       ],
-      "url": "https://www.navcen.uscg.gov/",
+      "url": "https://www.navcen.uscg.gov/subscribe-email-rss-feeds",
       "format": "web",
-      "coverage": "Avisos oficiales de navegación y seguridad marítima."
+      "coverage": "El motor resuelve los RSS oficiales del Heartland District (Gulf Coast) y sectores Houston/Galveston y Corpus Christi; filtra menciones explícitas a Starship, SpaceX, Starbase o Boca Chica."
+    },
+    {
+      "id": "faa_starship_archive",
+      "name": "FAA — Starship Activity Archive",
+      "organization": "FAA",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "environmental"
+      ],
+      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/activity_archive",
+      "format": "web",
+      "coverage": "Enlaces oficiales a documentación ambiental y regulatoria histórica."
+    },
+    {
+      "id": "uscg_bnm",
+      "name": "USCG — Broadcast Notices to Mariners",
+      "organization": "U.S. Coast Guard",
+      "source_type": "official_primary",
+      "category": [
+        "maritime_notices",
+        "operations"
+      ],
+      "url": "https://www.navcen.uscg.gov/broadcast-notice-to-mariners",
+      "format": "web/rss",
+      "coverage": "Avisos emitidos por distrito/sector; la integración RSS se limita a las zonas Gulf Coast configuradas."
     }
   ]
 }
