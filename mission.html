@@ -7,6 +7,56 @@
 <section class="mission-console">
 <div class="mission-summary"><div><p class="eyebrow">MISIÓN SELECCIONADA</p><h2>STARSHIP FLIGHT 16</h2><p>Super Heavy Booster 23 · Starship Ship 43</p></div><div class="mission-window"><small>FECHA OBJETIVO PUBLICADA</small><strong>20 DIC 2026</strong><small>22:00 · HORA PENINSULAR ESPAÑOLA</small></div></div>
 <div class="mission-alert"><b><span>!</span> EN ESPERA DE DATOS DE VUELO</b><p>Esta pantalla todavía no recibe telemetría ni eventos en directo desde SpaceX. Los hitos aparecen como etapas previstas y no se marcarán como completados hasta disponer de una confirmación verificable.</p></div>
+
+<section class="orbital-section" aria-labelledby="orbital-title">
+  <div class="timeline-heading"><div><p class="eyebrow">FLIGHT DYNAMICS · VISUALIZACIÓN</p><h2 id="orbital-title">Mapa orbital interactivo</h2><p class="section-lead">Explora la trayectoria prevista y los movimientos esquemáticos de ambas etapas.</p></div><span class="simulation-badge"><i></i> SIMULACIÓN</span></div>
+  <div class="orbital-console">
+    <div class="orbital-map-head"><span><i></i> STARSHIP FLIGHT 16</span><span>ESQUEMA NO A ESCALA · SIN TELEMETRÍA</span></div>
+    <div class="orbital-map-wrap">
+      <svg class="orbital-map" viewBox="0 0 900 440" role="img" aria-labelledby="orbital-svg-title orbital-svg-desc">
+        <title id="orbital-svg-title">Esquema de trayectoria de Starship y Super Heavy</title>
+        <desc id="orbital-svg-desc">Representación conceptual de la Tierra, el ascenso desde Starbase, el retorno del Booster y la trayectoria espacial de Starship. No representa posiciones reales.</desc>
+        <defs>
+          <linearGradient id="earthFill" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#1b5770"/><stop offset=".48" stop-color="#12354e"/><stop offset="1" stop-color="#081624"/></linearGradient>
+          <radialGradient id="earthGlow"><stop offset="0" stop-color="#70d7c1" stop-opacity=".2"/><stop offset="1" stop-color="#70d7c1" stop-opacity="0"/></radialGradient>
+          <linearGradient id="shipPath"><stop offset="0" stop-color="#70d7c1" stop-opacity=".15"/><stop offset=".55" stop-color="#70d7c1"/><stop offset="1" stop-color="#8eb8ff"/></linearGradient>
+          <filter id="mapGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <pattern id="mapGrid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#8eb8ff" stroke-opacity=".08" stroke-width="1"/></pattern>
+        </defs>
+        <rect width="900" height="440" fill="#081321"/><rect width="900" height="440" fill="url(#mapGrid)"/>
+        <g fill="#d8eaff" opacity=".65"><circle cx="92" cy="78" r="1.5"/><circle cx="210" cy="42" r="1"/><circle cx="334" cy="93" r="1.3"/><circle cx="470" cy="48" r="1"/><circle cx="594" cy="108" r="1.4"/><circle cx="750" cy="45" r="1.2"/><circle cx="825" cy="170" r="1"/><circle cx="162" cy="185" r="1"/><circle cx="690" cy="218" r="1"/></g>
+        <circle cx="450" cy="460" r="365" fill="url(#earthGlow)"/>
+        <path d="M-40 350 Q450 175 940 350 L940 500 L-40 500Z" fill="url(#earthFill)" stroke="#4aa6a1" stroke-opacity=".7" stroke-width="2"/>
+        <path d="M-20 354 Q450 181 920 354" fill="none" stroke="#70d7c1" stroke-opacity=".55" stroke-width="2" filter="url(#mapGlow)"/>
+        <g fill="none" stroke="#8eb8ff" stroke-opacity=".18"><path d="M80 370 Q450 210 820 370"/><path d="M-10 410 Q450 255 910 410"/><path d="M230 320 Q300 390 260 470"/><path d="M660 320 Q600 390 640 470"/></g>
+        <g id="ship-route" fill="none" stroke="url(#shipPath)" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 9"><path d="M115 315 C180 180 310 95 455 82 S720 90 810 180"/></g>
+        <g id="booster-route" fill="none" stroke="#e8bd6c" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 8" opacity=".85"><path d="M115 315 C210 210 325 215 390 300 S250 340 145 330"/></g>
+        <g class="map-location"><circle cx="115" cy="315" r="13" fill="#70d7c1" fill-opacity=".12" stroke="#70d7c1"/><circle cx="115" cy="315" r="4" fill="#70d7c1"/><text x="92" y="350">STARBASE</text></g>
+        <g class="map-location"><path d="M145 298v-28m-8 9 8-9 8 9" stroke="#70d7c1" stroke-width="2" fill="none"/><text x="165" y="276">TORRE / PAD 2</text></g>
+        <g class="map-location"><circle cx="810" cy="180" r="8" fill="#8eb8ff" fill-opacity=".15" stroke="#8eb8ff"/><text x="748" y="208">TRAYECTORIA ORBITAL</text></g>
+        <g id="booster-marker" class="vehicle-marker booster-marker" transform="translate(115 315)" filter="url(#mapGlow)"><circle r="13"/><text y="4">B</text></g>
+        <g id="ship-marker" class="vehicle-marker ship-marker" transform="translate(115 315)" filter="url(#mapGlow)"><circle r="13"/><text y="4">S</text></g>
+        <g class="map-legend"><circle cx="42" cy="28" r="5" fill="#70d7c1"/><text x="55" y="32">SHIP</text><circle cx="122" cy="28" r="5" fill="#e8bd6c"/><text x="135" y="32">BOOSTER</text></g>
+        <text class="map-watermark" x="876" y="420" text-anchor="end">SIMULACIÓN · NO A ESCALA</text>
+      </svg>
+    </div>
+    <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
+      <button type="button" class="orbital-stage active" data-orbital-stage="0">Ascenso</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="1">Separación</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="2">Retorno Booster</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="3">Vuelo Ship</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="4">Reentrada</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="5">Recuperación</button>
+    </div>
+    <div class="orbital-readout">
+      <div class="orbital-readout-main"><p class="eyebrow" id="orbital-phase-label">FASE 01 · ASCENSO</p><h3 id="orbital-phase-title">Ascenso inicial</h3><p id="orbital-phase-description">Ambas etapas ascienden desde Starbase. Las posiciones se muestran de forma conceptual para explicar la secuencia.</p></div>
+      <div class="orbital-readout-units"><div><span>BOOSTER 23</span><strong id="booster-position">STARBASE</strong></div><div><span>SHIP 43</span><strong id="ship-position">ASCENSO</strong></div></div>
+    </div>
+    <div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play"><span aria-hidden="true">▶</span> Reproducir secuencia</button><span id="orbital-play-status">Selecciona una fase o reproduce el perfil conceptual.</span></div>
+  </div>
+  <p class="orbital-disclaimer">Representación educativa y esquemática, no cartografía ni predicción de trayectoria. No está a escala y no utiliza datos de navegación, posición, altitud ni telemetría de SpaceX. Las maniobras de retorno y recuperación dependen del perfil finalmente autorizado.</p>
+</section>
+
 <div class="mission-metrics"><article><small>ESTADO DE MISIÓN</small><strong id="mission-state">PRELANZAMIENTO</strong></article><article><small>ÚLTIMO EVENTO VERIFICADO</small><strong id="last-event">Sin eventos</strong></article><article><small>FUENTE DE SEGUIMIENTO</small><strong>SpaceX · pendiente</strong></article></div>
 <div class="timeline-heading"><div><p class="eyebrow">SECUENCIA DE VUELO</p><h2>Línea de tiempo</h2></div><span class="timeline-key"><i class="done"></i> Confirmado <i class="active"></i> En curso <i class="pending"></i> Pendiente</span></div>
 <div class="mission-timeline" id="mission-timeline">
