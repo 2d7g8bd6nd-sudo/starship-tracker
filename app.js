@@ -243,44 +243,34 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 /* Buscador global y favoritos locales: no requiere cuenta ni transmite datos. */
 (()=>{
- const input=document.querySelector("#global-search-input");
- const results=document.querySelector("#global-search-results");
- const status=document.querySelector("#global-search-status");
- const favorites=document.querySelector("#favorite-items");
+ const input=document.querySelector("#global-search-input"),results=document.querySelector("#global-search-results"),status=document.querySelector("#global-search-status"),favorites=document.querySelector("#favorite-items");
  if(!input||!results||!favorites)return;
  const key="starship-tracker-favorites-v1";
- const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
+ const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ const read=()=>{try{const data=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(data)?data.filter(x=>x&&typeof x.id==="string"&&typeof x.label==="string"&&typeof x.type==="string"):[]}catch{return []}};
  const write=items=>{try{localStorage.setItem(key,JSON.stringify(items))}catch{}};
- const searchable=()=>[...document.querySelectorAll("[data-search-type]")];
+ let platformRecords=[];
+ fetch("./data/platforms-index.json").then(r=>r.ok?r.json():Promise.reject()).then(data=>{platformRecords=Array.isArray(data.records)?data.records:[];if(input.value.trim())renderSearch()}).catch(()=>{});
  const renderFavorites=()=>{
   const saved=read();
-  favorites.innerHTML=saved.length?saved.map(item=>'<article class="favorite-item"><div><small>'+item.type+'</small><b>'+item.label+'</b></div><button type="button" data-remove-favorite="'+encodeURIComponent(item.id)+'" aria-label="Quitar de favoritos">Quitar</button></article>').join(""):'<p class="data-note">Todavía no has guardado ningún elemento. Usa ☆ en las fichas para añadir favoritos.</p>';
-  document.querySelectorAll("[data-favorite]").forEach(button=>{
-   const active=saved.some(item=>item.id===button.dataset.favoriteId);
-   button.textContent=active?"★":"☆";button.setAttribute("aria-pressed",String(active));
-  });
+  favorites.innerHTML=saved.length?saved.map(item=>'<article class="favorite-item"><div><small>'+esc(item.type)+'</small><b>'+esc(item.label)+'</b></div><button type="button" data-remove-favorite="'+encodeURIComponent(item.id)+'" aria-label="Quitar de favoritos">Quitar</button></article>').join(""):'<p class="data-note">Todavía no has guardado ningún elemento. Usa ☆ en las fichas para añadir favoritos.</p>';
+  document.querySelectorAll("[data-favorite]").forEach(button=>{const active=saved.some(item=>item.id===button.dataset.favoriteId);button.textContent=active?"★":"☆";button.setAttribute("aria-pressed",String(active))});
  };
  const renderSearch=()=>{
   const query=input.value.trim().toLocaleLowerCase("es");
   if(!query){results.innerHTML="";status.textContent="Busca por identificador, nombre o contenido.";return}
-  const matches=searchable().filter(card=>card.innerText.toLocaleLowerCase("es").includes(query));
-  status.textContent=matches.length+" resultado(s) encontrado(s).";
-  results.innerHTML=matches.slice(0,30).map(card=>{
-   const title=card.querySelector("h3,h4,b")?.textContent?.trim()||"Registro";
-   return '<button class="search-result" type="button"><small>'+card.dataset.searchType+'</small><b>'+title+'</b><span>'+card.innerText.replace(/\s+/g," ").slice(0,190)+'</span></button>';
-  }).join("")||'<p class="data-note">No hay coincidencias en los registros cargados.</p>';
-  [...results.querySelectorAll(".search-result")].forEach((button,index)=>button.addEventListener("click",()=>matches[index]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})));
+  const local=[...document.querySelectorAll("[data-search-type]")].filter(card=>card.innerText.toLocaleLowerCase("es").includes(query));
+  const remote=platformRecords.filter(item=>[item.name,item.region,item.status,item.summary].join(" ").toLocaleLowerCase("es").includes(query));
+  status.textContent=(local.length+remote.length)+" resultado(s) encontrado(s).";
+  const localHtml=local.slice(0,30).map((card,index)=>{const title=card.querySelector("h3,h4,b")?.textContent?.trim()||"Registro";return '<button class="search-result" type="button" data-local-result="'+index+'"><small>'+esc(card.dataset.searchType)+'</small><b>'+esc(title)+'</b><span>'+esc(card.innerText.replace(/\s+/g," ").slice(0,190))+'</span></button>'}).join("");
+  const remoteHtml=remote.map(item=>'<a class="search-result" href="./platforms.html#platform-'+encodeURIComponent(item.id)+'"><small>Instalación · '+esc(item.status)+'</small><b>'+esc(item.name)+'</b><span>'+esc(item.region+" · "+item.summary)+'</span></a>').join("");
+  results.innerHTML=localHtml+remoteHtml||'<p class="data-note">No hay coincidencias en los registros cargados.</p>';
+  results.querySelectorAll("[data-local-result]").forEach(button=>button.addEventListener("click",()=>local[Number(button.dataset.localResult)]?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})));
  };
  input.addEventListener("input",renderSearch);
  document.addEventListener("click",event=>{
   const add=event.target.closest("[data-favorite]");
-  if(add){
-   const id=add.dataset.favoriteId,card=add.closest("[data-search-type]");
-   const saved=read();
-   const exists=saved.some(item=>item.id===id);
-   write(exists?saved.filter(item=>item.id!==id):[...saved,{id,label:id,type:card?.dataset.searchType||"Elemento"}]);
-   renderFavorites();
-  }
+  if(add){const id=add.dataset.favoriteId,card=add.closest("[data-search-type]"),saved=read(),exists=saved.some(item=>item.id===id);write(exists?saved.filter(item=>item.id!==id):[...saved,{id,label:id,type:card?.dataset.searchType||"Elemento"}]);renderFavorites()}
   const remove=event.target.closest("[data-remove-favorite]");
   if(remove){const id=decodeURIComponent(remove.dataset.removeFavorite);write(read().filter(item=>item.id!==id));renderFavorites()}
  });
