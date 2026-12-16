@@ -18,7 +18,7 @@
 <body>
 <header class="topbar">
 <a class="brand" href="#"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a>
-<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#buscador">Buscar y favoritos</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./index.html#evidencia">Fiabilidad de datos</a><a href="./index.html#objetivos">Objetivos del programa</a><a href="./intelligence.html">Inteligencia de misión</a><a href="./alertas.html">Centro de alertas</a></nav>
+<span class="live"><i></i> CENTRO DE SEGUIMIENTO</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#buscador">Buscar y favoritos</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./index.html#evidencia">Fiabilidad de datos</a><a href="./index.html#calidad-datos">Control de calidad</a><a href="./index.html#objetivos">Objetivos del programa</a><a href="./intelligence.html">Inteligencia de misión</a><a href="./alertas.html">Centro de alertas</a></nav>
 </header>
 <main>
 <section class="hero">
@@ -125,6 +125,13 @@
 <article><span class="evidence-tag estimate">ESTIMACIÓN</span><h3>Hipótesis o previsión</h3><p>Fechas, asignaciones o interpretaciones provisionales que pueden cambiar y no deben confundirse con hechos confirmados.</p></article>
 </div>
 </section>
+<section class="section" id="calidad-datos">
+  <div class="heading"><div><p class="eyebrow">DATA QUALITY · SOURCE MONITOR</p><h2>Control de calidad de los datos</h2><p class="section-lead">Consulta qué fuentes han respondido, cuáles tienen limitaciones y cuándo se revisó el registro. Una fuente sin respuesta no significa que no haya actividad.</p></div></div>
+  <div class="data-quality-summary" id="data-quality-summary" aria-live="polite"><p class="data-note">Consultando el estado de las fuentes…</p></div>
+  <div class="data-quality-sources" id="data-quality-sources"></div>
+  <div class="data-quality-limitations" id="data-quality-limitations"><b>Limitaciones conocidas</b><p>La información automatizada puede ser parcial. Consulta siempre el documento original antes de interpretar una autorización o una ventana de vuelo.</p></div>
+  <p class="data-note" id="data-quality-updated">Fecha de consulta pendiente.</p>
+</section>
 <section class="section" id="objetivos">
 <div class="heading"><div><p class="eyebrow">HOJA DE RUTA</p><h2>Objetivos tecnológicos del programa</h2><p class="section-lead">Grandes capacidades que Starship está diseñada para desarrollar. Esta sección describe objetivos del sistema, no hitos ya conseguidos.</p></div></div>
 <div class="goal-grid">
@@ -147,6 +154,6 @@
 </section>
 </main>
 <footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
-<script src="./app.js" defer></script>
+<script src="./app.js" defer></script><script src="./data-quality.js" defer></script>
 <script src="./nav.js" defer></script><script src="./countdown.js" defer></script></body>
 </html>
