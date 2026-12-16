@@ -41,9 +41,16 @@
 <article class="alerts-panel alerts-monitor">
 <div class="alerts-panel-head"><div><p class="eyebrow">SEGUIMIENTO AUTOMÁTICO</p><h2>Monitorización</h2></div><span class="evidence-tag official">GITHUB ACTIONS</span></div>
 <div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Comprobación programada cada 3 horas</b><small id="feed-updated">Esperando la primera actualización automática…</small></div></div>
-<p>El sistema consulta el listado oficial de misiones de SpaceX, el RSS de NASA y la API pública del Federal Register. Los resultados conservan su fuente original.</p>
-<p class="alerts-caveat">Cobertura inicial: publicaciones y documentos que estas fuentes exponen públicamente. No monitoriza todavía en directo NOTAM, FCC ECFS, cierres marítimos, telemetría ni el estado individual de cada vehículo. Tampoco envía notificaciones push.</p>
-<a class="text-link" href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Abrir lanzamientos oficiales de SpaceX ↗</a>
+<p>El motor consulta fuentes primarias y muestra por separado las integraciones activas, las que han fallado y las que necesitan credenciales.</p>
+<div id="feed-source-status" class="feed-source-status" aria-live="polite"><p class="empty-source-state">Comprobando disponibilidad de fuentes…</p></div>
+<p class="alerts-caveat">Los avisos FAA NOTAM y los expedientes FCC ECFS requieren claves API para una consulta automática. Hasta configurarlas, se enlazan sus buscadores oficiales pero no se anuncian como integraciones activas. Los avisos marítimos se filtran por menciones explícitas a Starship, SpaceX, Starbase o Boca Chica; algunos avisos de zona pueden no nombrar el programa.</p>
+<div class="alerts-official-links">
+<a class="text-link" href="https://www.spacex.com/updates/" target="_blank" rel="noopener">SpaceX Updates ↗</a>
+<a class="text-link" href="https://www.faa.gov/space/stakeholder_engagement/spacex_starship" target="_blank" rel="noopener">FAA Starship ↗</a>
+<a class="text-link" href="https://notams.aim.faa.gov/notamSearch/" target="_blank" rel="noopener">FAA NOTAM Search ↗</a>
+<a class="text-link" href="https://www.fcc.gov/ecfs/" target="_blank" rel="noopener">FCC ECFS ↗</a>
+<a class="text-link" href="https://www.navcen.uscg.gov/subscribe-email-rss-feeds" target="_blank" rel="noopener">USCG NAVCEN ↗</a>
+</div>
 </article>
 </section>
 <section class="alerts-panel alerts-feed">
