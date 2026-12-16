@@ -429,3 +429,10 @@
 .test-video-unavailable small{color:var(--muted);font-size:11px}
 .test-video-links{display:flex;gap:10px 18px;flex-wrap:wrap}
 .test-video-links a{display:inline-block;padding:7px 0}
+
+
+/* Publicaciones originales de X dentro de las fichas de pruebas */
+.test-x-embed{width:100%;max-width:550px;margin:12px 0 8px;overflow:hidden;border-radius:8px;background:#0b1420}
+.test-x-embed .twitter-tweet{margin:0 auto!important}
+.test-x-embed iframe{max-width:100%!important}
+@media(max-width:680px){.test-x-embed{max-width:100%}}
