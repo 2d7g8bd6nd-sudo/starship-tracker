@@ -275,3 +275,15 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Caché PWA actualizada a v49.
 - [ ] Pendiente: validación sintáctica JavaScript y comprobación de enlaces/anclas.
 - [ ] Pendiente: pruebas en Safari iOS y escritorio, incluida la carga de embeds.
+
+
+## Estado de implementación — catálogo compartido de vuelos y flota
+
+- [x] El inventario principal consume `data/vehicles.json`; se elimina la duplicación del listado y de los hitos de fabricación en `app.js`.
+- [x] Se crea `data/flights.json` como registro común de vuelos, resultados por etapa, fechas, estados y enlaces oficiales.
+- [x] La cronología de vuelos y el historial de etapas consumen el mismo catálogo.
+- [x] Se evita asignar números de serie de Booster/Ship cuando no están publicados.
+- [x] Se marca como pendiente de reconciliación el resultado de recuperación del Booster de Flight 15, debido a la discrepancia detectada entre módulos previos.
+- [x] Caché PWA actualizada a v50 e incluye el catálogo de vuelos.
+- [ ] Pendiente: validar JS, JSON, enlaces y visualización en Safari iOS y escritorio.
+- [ ] Pendiente: reconciliar el resultado de Flight 15 exclusivamente con la ficha primaria de SpaceX antes de fijarlo como definitivo.
