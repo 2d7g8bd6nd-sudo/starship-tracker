@@ -51,7 +51,7 @@ function renderGenerations() {
 }
 
 
-document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
+
 
 
 async function renderTests() {
