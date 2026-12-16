@@ -287,3 +287,12 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Caché PWA actualizada a v50 e incluye el catálogo de vuelos.
 - [ ] Pendiente: validar JS, JSON, enlaces y visualización en Safari iOS y escritorio.
 - [ ] Pendiente: reconciliar el resultado de Flight 15 exclusivamente con la ficha primaria de SpaceX antes de fijarlo como definitivo.
+
+
+## Estado de implementación — navegación entre vuelos e historial
+
+- [x] Los registros del historial enlazan con el informe oficial y ofrecen acceso al comparador.
+- [x] El comparador admite seleccionar vuelos mediante parámetros de URL, facilitando enlaces profundos desde cronologías y fichas.
+- [x] Las tarjetas de vuelos de la portada ofrecen comparación entre vuelos consecutivos cuando hay datos disponibles.
+- [x] Los datos de flota y sus hitos ya no están duplicados en el JavaScript de portada; proceden del catálogo común.
+- [ ] Pendiente: ejecutar validación sintáctica automatizada, revisar enlaces y realizar pruebas en navegadores reales.
