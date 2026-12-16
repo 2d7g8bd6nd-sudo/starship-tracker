@@ -348,11 +348,9 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 
 ## Rectificación documental de Flight 15
 
-- [x] Verificada la cronología de Flight 15 directamente en la página oficial de SpaceX: la fuente registra la captura tanto del Booster como de Starship.
-- [x] Corregido el resultado de recuperación del Booster en el catálogo compartido, el comparador y el historial.
-- [x] Ajustada la comprobación automática para exigir la captura de ambas etapas.
-- [x] Caché PWA actualizada a v55.
-- [ ] Pendiente: ejecutar validación y pruebas de navegador/dispositivo.
+- [x] Revisión corregida: SpaceX confirma que el Booster abortó la captura y se desvió al Golfo; solo la Ship fue capturada.
+- [x] Rectificado el catálogo compartido, el comparador, el historial y la comprobación automática.
+- [ ] Pendiente: validar el cambio y realizar prueba de navegador/dispositivo.
 
 
 ## Pruebas de navegador automatizadas
@@ -361,3 +359,12 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Comprueba inventario, vuelos, pruebas, buscador, expediente de vehículo, enlaces profundos del comparador, controles de Mission Control e instalaciones.
 - [x] Prueba de humo Chromium superada en GitHub Actions para escritorio y viewport móvil.
 - [ ] Pendiente: prueba final manual en Safari del iPhone y navegador de Windows.
+
+
+## Corrección de Flight 15 — Booster no recuperado
+
+- [x] Se rectifica la atribución errónea de captura del Booster. El comunicado/postvuelo oficial de SpaceX describe el desvío del Booster a una zona de amerizaje en el Golfo de México; la captura en torre corresponde únicamente a Starship.
+- [x] El catálogo compartido registra Ship capturada y Booster no recuperado.
+- [x] El comparador y las cronologías usan el mismo resultado.
+- [x] Se añade una aserción para impedir que el Booster de Flight 15 aparezca como capturado.
+- [ ] Pendiente: validar la revisión y ejecutar smoke tests.
