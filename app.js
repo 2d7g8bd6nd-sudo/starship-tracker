@@ -1,21 +1,6 @@
 // STARSHIP TRACKER · inventario y cronología oficial
 // Identificadores de serie: se distingue la información independiente de la confirmación oficial de SpaceX.
-const FLEET = [
-  {type:"booster",id:"Booster 23",built:true,phase:"Asignado a Flight 16",status:"Preparación de vuelo · prueba estática completada",location:"Mega Bay 1 · Starbase",summary:"Asignado a Flight 16 según seguimiento especializado. Prueba estática de 33 motores registrada el 11 de diciembre de 2026. La asignación y el número de serie no aparecen confirmados en la página de misión de SpaceX.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"booster",id:"Booster 24",built:true,phase:"Traslado a Florida",status:"Pruebas criogénicas registradas · sin vuelo asignado",location:"Gigabay · Florida",summary:"Vehículo V3. Prueba criogénica registrada el 23 de noviembre y traslado a Florida; registrado en Gigabay el 13 de diciembre de 2026. Sin asignación de vuelo publicada.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"booster",id:"Booster 25",built:true,phase:"Ensamblaje",status:"Apilamiento completado · siguiente fase por confirmar",location:"Mega Bay 1 · Starbase",summary:"El registro de producción sitúa su apilamiento completo el 4 de diciembre de 2026. No consta una asignación de vuelo.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"booster",id:"Booster 26",built:false,phase:"Fabricación inicial",status:"Primer tramo registrado",location:"Mega Bay 1 · Starbase",summary:"Primer tramo de fabricación registrado el 4 de diciembre de 2026. Todavía no consta ensamblaje completo ni asignación de vuelo.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 43",built:true,phase:"Asignada a Flight 16",status:"Preparación de vuelo · pruebas estáticas comunicadas",location:"Mega Bay 2 · Starbase",summary:"Asignada a Flight 16 por seguimiento especializado. Se comunicaron pruebas estáticas de uno y seis motores los días 5 y 6 de diciembre. Número de serie no confirmado por SpaceX.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"ship",id:"Ship 44",built:true,phase:"Pruebas",status:"Prueba criogénica / proof registrada",location:"Mega Bay 2 · Starbase",summary:"El registro de producción sitúa una prueba criogénica o de verificación el 20 de noviembre de 2026. Sin asignación de vuelo registrada.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 45",built:true,phase:"Pruebas criogénicas",status:"Dos pruebas criogénicas registradas",location:"Cryostation · Massey Outpost",summary:"Traslado desde Mega Bay 2 y dos pruebas criogénicas registradas los días 14 y 15 de diciembre de 2026. Sin asignación de vuelo registrada.",source:"https://nextspaceflight.com/starship/",verified:false},
-  {type:"ship",id:"Ship 46",built:true,phase:"Ensamblaje",status:"Apilamiento completado",location:"Mega Bay 2 · Starbase",summary:"El registro de producción indica apilamiento completo el 8 de diciembre de 2026. Sin pruebas o asignación de vuelo posteriores confirmadas en el registro consultado.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 47",built:false,phase:"Fabricación inicial",status:"Primer tramo registrado",location:"Starfactory · Starbase",summary:"Primer tramo de fabricación registrado el 13 de diciembre de 2026 y traslado de secciones a Mega Bay 2 comunicado. Etapa inicial de producción.",source:"https://starshipdesk.com/pipeline/",verified:false},
-  {type:"ship",id:"Ship 48",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory desde el 11 de abril de 2026. El registro consultado no detalla una fase de ensamblaje posterior.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 49",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory desde el 28 de abril de 2026. El registro consultado no detalla una fase de ensamblaje posterior.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 50",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 51",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false},
-  {type:"ship",id:"Ship 52",built:false,phase:"Fabricación inicial",status:"Estructura registrada en Starfactory",location:"Starfactory · Starbase",summary:"Registrada en Starfactory el 23 de octubre de 2026. Sin fase posterior documentada en el registro consultado.",source:"https://starshipdesk.com/vehicles/",verified:false}
-];
+let FLEET = [];
 
 const GENERATIONS = [
   {
@@ -40,22 +25,6 @@ const FLIGHTS = [
   {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}
 ];
 
-const FLEET_MILESTONES = {
-  "Booster 23":["14 ago 2026 · Primer tramo registrado","15 oct 2026 · Prueba criogénica","11 dic 2026 · Prueba estática de 33 motores","12 dic 2026 · Último registro en Mega Bay 1"],
-  "Booster 24":["27 sep 2026 · Inicio de ensamblaje registrado","23 nov 2026 · Prueba criogénica","13 dic 2026 · Registro en Gigabay, Florida"],
-  "Booster 25":["2 nov 2026 · Inicio de apilamiento","4 dic 2026 · Apilamiento completo"],
-  "Booster 26":["4 dic 2026 · Primer tramo registrado","11 dic 2026 · Último registro en Mega Bay 1"],
-  "Ship 43":["23 oct 2026 · Prueba criogénica","26 oct 2026 · Traslado hacia zona de lanzamiento registrado","5–6 dic 2026 · Pruebas estáticas comunicadas","13 dic 2026 · Registro en Mega Bay 2"],
-  "Ship 44":["27 sep 2026 · Inicio de ensamblaje principal","20 nov 2026 · Prueba criogénica / proof registrada","24 nov 2026 · Registro en Mega Bay 2"],
-  "Ship 45":["10 nov 2026 · Apilamiento completo","13 dic 2026 · Traslado a Massey's","14–15 dic 2026 · Dos pruebas criogénicas"],
-  "Ship 46":["19 nov 2026 · Inicio de apilamiento","8 dic 2026 · Apilamiento completo","13 dic 2026 · Registro en Mega Bay 2"],
-  "Ship 47":["13 dic 2026 · Primer tramo de fabricación registrado","13 dic 2026 · Secciones trasladadas hacia Mega Bay 2"],
-  "Ship 48":["11 abr 2026 · Estructura registrada en Starfactory"],
-  "Ship 49":["28 abr 2026 · Estructura registrada en Starfactory"],
-  "Ship 50":["23 oct 2026 · Estructura registrada en Starfactory"],
-  "Ship 51":["23 oct 2026 · Estructura registrada en Starfactory"],
-  "Ship 52":["23 oct 2026 · Estructura registrada en Starfactory"]
-};
 
 const fleetList = document.querySelector("#fleet-list");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
@@ -68,7 +37,7 @@ function renderFleet(filter = "all") {
 
   const order = {"Asignada a Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
   units.sort((a,b)=>(order[a.phase]??9)-(order[b.phase]??9));
-  const card = unit => `<article class="vehicle fleet-card" data-search-type="Vehículo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${unit.id}" aria-label="Guardar ${unit.id}" aria-pressed="false">☆</button><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(FLEET_MILESTONES[unit.id] || []).map(item => `<li>${item}</li>`).join("")}</ul></details><p><a class="btn secondary" href="./vehiculo.html?id=${encodeURIComponent(unit.id)}">Abrir expediente individual ↗</a></p><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
+  const card = unit => `<article class="vehicle fleet-card" data-search-type="Vehículo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${unit.id}" aria-label="Guardar ${unit.id}" aria-pressed="false">☆</button><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(unit.milestones || []).map(item => `<li>${item.date} · ${item.event}</li>`).join("")}</ul></details><p><a class="btn secondary" href="./vehiculo.html?id=${encodeURIComponent(unit.id)}">Abrir expediente individual ↗</a></p><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
   const built = units.filter(unit => unit.built);
   const building = units.filter(unit => !unit.built);
   const section = (title, description, list) => list.length ? `<div class="fleet-group"><div class="subheading"><p class="eyebrow">INVENTARIO DE VEHÍCULOS</p><h3>${title} <span class="fleet-group-count">${list.length}</span></h3><p class="section-lead">${description}</p></div><div class="fleet-group-list">${list.map(card).join("")}</div></div>` : "";
@@ -153,7 +122,18 @@ filterButtons.forEach(button => button.addEventListener("click", () => {
   renderFleet(button.dataset.filter);
 }));
 
-renderFleet();
+async function loadFleet() {
+  try {
+    const response = await fetch("./data/vehicles.json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Catálogo no disponible");
+    const catalogue = await response.json();
+    FLEET = (catalogue.vehicles || []).map(unit => ({...unit, verified:unit.evidence === "Confirmado por SpaceX"}));
+    renderFleet(document.querySelector(".fleet-tab.active")?.dataset.filter || "all");
+  } catch {
+    if (fleetList) fleetList.innerHTML = '<article class="fleet-empty"><h3>Inventario temporalmente no disponible</h3><p>No se ha podido cargar el catálogo de vehículos. Inténtalo de nuevo cuando haya conexión.</p></article>';
+  }
+}
+loadFleet();
 renderGenerations();
 renderFlights();
 renderVehicleHistory();
