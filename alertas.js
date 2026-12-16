@@ -20,7 +20,7 @@ function preferenceForCategory(category){
  return category;
 }
 function statusLabel(status){
- return ({ok:"ACTIVA",partial:"PARCIAL",error:"ERROR",blocked:"ACCESO BLOQUEADO",not_configured:"REQUIERE CONFIGURACIÓN"})[status]||"SIN ESTADO";
+ return ({ok:"ACTIVA",partial:"PARCIAL",error:"ERROR",blocked:"ACCESO BLOQUEADO",not_configured:"REQUIERE CONFIGURACIÓN",access_required:"SOLICITUD DE ACCESO"})[status]||"SIN ESTADO";
 }
 function renderSources(sources=[]){
  const target=document.querySelector("#feed-source-status");
