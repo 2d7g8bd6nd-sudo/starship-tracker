@@ -296,3 +296,11 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Las tarjetas de vuelos de la portada ofrecen comparación entre vuelos consecutivos cuando hay datos disponibles.
 - [x] Los datos de flota y sus hitos ya no están duplicados en el JavaScript de portada; proceden del catálogo común.
 - [ ] Pendiente: ejecutar validación sintáctica automatizada, revisar enlaces y realizar pruebas en navegadores reales.
+
+
+## Estado de implementación — preferencias de alertas y fecha de comprobación
+
+- [x] La preferencia «Instalaciones» filtra correctamente la categoría de infraestructura en el centro de alertas.
+- [x] La portada muestra la fecha real del último feed recibido, en vez de una fecha de actualización escrita a mano.
+- [x] Si falla el feed, el panel conserva un aviso de comprobación no disponible y no inventa una fecha nueva.
+- [ ] Pendiente: probar las preferencias de alertas, el feed online/offline y la visualización responsive en dispositivos reales.
