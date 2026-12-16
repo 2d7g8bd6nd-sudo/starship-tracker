@@ -50,7 +50,9 @@
           "xUrl": "https://x.com/NASASpaceflight/status/2131500974233534973",
           "xPostId": "2131500974233534973",
           "officialUrl": "https://x.com/SpaceX/status/2131794819584491979",
-          "videoId": "eTd0sdXRFqQ"
+          "videoId": "eTd0sdXRFqQ",
+          "id": "booster-23-static-fire-33-engines-2026-12-11",
+          "kind": "booster"
         }
       ]
     },
@@ -174,7 +176,9 @@
           "videoType": "registro",
           "videoLabel": "Consultar registro de la prueba",
           "xUrl": "https://x.com/NASASpaceflight/status/2129005592698384886",
-          "xPostId": "2129005592698384886"
+          "xPostId": "2129005592698384886",
+          "id": "ship-43-static-fire-one-engine-2026-12-05",
+          "kind": "ship"
         },
         {
           "date": "5 diciembre 2026",
@@ -188,7 +192,9 @@
           "xUrl": "https://x.com/NASASpaceflight/status/2129278621407981867",
           "xPostId": "2129278621407981867",
           "officialUrl": "https://x.com/SpaceX/status/2129625872361525345",
-          "videoId": "Ph2BmT81trw"
+          "videoId": "Ph2BmT81trw",
+          "id": "ship-43-static-fire-six-engines-2026-12-05",
+          "kind": "ship"
         }
       ]
     },
@@ -257,7 +263,10 @@
           "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
           "xUrl": "https://x.com/colleenadastra/status/2132601338508853262",
           "xPostId": "2132601338508853262",
-          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513",
+          "id": "ship-45-cryo-verification-2026-12-14",
+          "kind": "ship",
+          "extraXUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
         },
         {
           "date": "15 diciembre 2026",
@@ -270,7 +279,10 @@
           "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
           "xUrl": "https://x.com/Star_Tracked/status/2132688678229037135",
           "xPostId": "2132688678229037135",
-          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513",
+          "id": "ship-45-cryo-continuation-2026-12-15",
+          "kind": "ship",
+          "extraXUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
         }
       ]
     },
