@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-16",
+  "disclaimer": "Los resúmenes de misión enlazan a las páginas de SpaceX. Las asignaciones de números de serie no se muestran cuando no están publicadas. Las interpretaciones o datos no concluyentes se identifican como tales.",
+  "flights": [
+    {
+      "id": 12,
+      "name": "Starship Flight 12",
+      "date": "22 mayo 2026",
+      "summary": "Debut de Starship V3 y Super Heavy V3. Primer vuelo desde Pad 2 y despliegue de satélites de demostración.",
+      "url": "https://www.spacex.com/launches/starship-flight-12/",
+      "source": "SpaceX",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy V3 · vehículo de Flight 12",
+          "result": "Ascenso y separación completados. El boostback terminó antes de lo previsto y el booster sufrió un amerizaje brusco en el Golfo de América.",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship V3 · vehículo de Flight 12",
+          "result": "Desplegó satélites de demostración y completó reentrada y amerizaje en el océano Índico.",
+          "recovery": "No recuperada"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Starship Flight 13",
+      "date": "24 julio 2026",
+      "summary": "Segundo vuelo de Starship y Super Heavy V3. Despliegue de 20 satélites Starlink V3.",
+      "url": "https://www.spacex.com/launches/starship-flight-13/",
+      "source": "SpaceX",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy V3 · vehículo de Flight 13",
+          "result": "Completó el boostback de alta potencia; el encendido de aterrizaje terminó en amerizaje brusco en el Golfo.",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship V3 · vehículo de Flight 13",
+          "result": "Desplegó 20 satélites Starlink V3 y completó reentrada y amerizaje suave en el océano Índico.",
+          "recovery": "No recuperada"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Starship Flight 14",
+      "date": "28 septiembre 2026",
+      "summary": "Primer vuelo orbital de Starship V3, con despliegue de 26 satélites Starlink V3 y primer encendido de desorbitado.",
+      "url": "https://www.spacex.com/launches/starship-flight-14",
+      "source": "SpaceX",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy · vehículo de Flight 14",
+          "result": "Realizó el boostback y el perfil de ensayo de aterrizaje; terminó en amerizaje en el Golfo de América.",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship · vehículo de Flight 14",
+          "result": "Alcanzó órbita, desplegó 26 satélites Starlink V3, realizó el encendido de desorbitado y amerizó en el Pacífico norte.",
+          "recovery": "No recuperada"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Starship Flight 15",
+      "date": "13–14 noviembre 2026",
+      "summary": "Misión de demostración de retorno y recuperación de las etapas V3. SpaceX registra la captura de Starship.",
+      "url": "https://www.spacex.com/launches/starship-flight-15",
+      "source": "SpaceX",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy V3 · vehículo de Flight 15",
+          "result": "La información de resultados del proyecto no está reconciliada entre todos los módulos. Se mantiene el resultado de recuperación como no confirmado en este registro.",
+          "recovery": "No confirmado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship · vehículo de Flight 15",
+          "result": "La cronología de SpaceX registra el encendido de aterrizaje y la captura de la nave en la torre de Starbase.",
+          "recovery": "Capturada por la torre"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Starship Flight 16",
+      "date": "Objetivo: 20 diciembre 2026",
+      "summary": "Próxima misión prevista. La fecha y la ventana siguen sujetas a cambios y a las autorizaciones aplicables.",
+      "url": "https://www.spacex.com/launches/starship-flight-16",
+      "source": "SpaceX",
+      "status": "Próximo · objetivo publicado",
+      "stages": []
+    }
+  ]
+}
