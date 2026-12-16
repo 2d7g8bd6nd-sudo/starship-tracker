@@ -60,3 +60,6 @@ for (const htmlFile of ["index.html", "vehiculo.html", "historial.html", "missio
   }
 }
 console.log(`Catalog checks passed: ${vehicles.vehicles.length} vehicles, ${testIds.size} tests, ${flights.flights.length} flights, ${platforms.records.length} platforms.`);
+
+assert.ok(detail.includes("x.name.match(/Flight (\\d+)/)"), "vehicle detail must correctly parse flight numbers for compare links");
+assert.equal((app.match(/renderVehicleHistory\(button\.dataset\.history\)/g)||[]).length, 1, "home history filter must have only one event listener");
