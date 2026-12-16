@@ -242,7 +242,7 @@ def collect_faa_documents():
             if not re.search(r"starship|tiered|environment|assessment|peis|seis|fonsi|license|licen[cs]", label_l + " " + path):
                 continue
             # Public meeting scripts and slide decks are supporting material, not regulatory updates.
-            if re.search(r"script|presentation|\\bppt\\b|powerpoint", label_l + " " + path):
+            if re.search(r"script|presentation|ppt|powerpoint", label_l + " " + path):
                 continue
             # Keep one canonical language version; the English FAA document is the primary listing.
             if re.search(r"spanish|spanish", label_l + " " + path):
@@ -346,7 +346,7 @@ def old_item_is_usable(item):
     # Retain only normalized official records and remove translated/supporting FAA duplicates.
     if item.get("source_type") != "official_primary" or item.get("evidence_level") != "official":
         return False
-    if item.get("source") == "FAA" and re.search(r"spanish|script|presentation|powerpoint", str(item.get("url", "")), re.I):
+    if item.get("source") == "FAA" and re.search(r"spanish|script|presentation|ppt|powerpoint", str(item.get("url", "")) + " " + str(item.get("title", "")), re.I):
         return False
     return True
 
