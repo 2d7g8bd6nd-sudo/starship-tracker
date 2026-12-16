@@ -257,7 +257,9 @@ def main():
     output = {
         "generated_at": now_iso(),
         "interval_hours": 3,
-        "status": "ok" if not errors else ("partial" if source_results else "error"),
+        "status": ("ok" if not errors else
+                   "partial" if any(source.get("status") == "ok" for source in source_results)
+                   else "error"),
         "sources": source_results,
         "limitations": (
             "Cobertura inicial: publicaciones estructuradas de SpaceX, RSS de NASA "
