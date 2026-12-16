@@ -343,8 +343,12 @@ def old_item_is_usable(item):
         return False
     if not str(item["url"]).startswith("https://") or not is_starship_relevant(item):
         return False
-    # Retain only previously normalized official records; purge legacy broad/ambiguous matches.
-    return item.get("source_type") == "official_primary" and item.get("evidence_level") == "official"
+    # Retain only normalized official records and remove translated/supporting FAA duplicates.
+    if item.get("source_type") != "official_primary" or item.get("evidence_level") != "official":
+        return False
+    if item.get("source") == "FAA" and re.search(r"spanish|script|presentation|powerpoint", str(item.get("url", "")), re.I):
+        return False
+    return True
 
 
 def main():
@@ -400,7 +404,7 @@ def main():
 
     # Avoid showing parallel language copies as separate alerts (especially FAA PDFs).
     deduped = {}
-    for item in by_id.values():
+    for item in sorted(by_id.values(), key=lambda value: bool(re.search(r"spanish", str(value.get("url", "")), re.I))):
         title_key = re.sub(r"\\s+", " ", str(item.get("title", "")).lower()).strip()
         key = (item.get("source"), title_key) if item.get("source") == "FAA" else (item.get("source"), item.get("id"))
         deduped.setdefault(key, item)
