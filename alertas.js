@@ -66,7 +66,7 @@ async function renderFeed(){
   renderSources(feed.sources);
   const prefs=loadPrefs();
   const items=feed.items.filter(item=>prefs[preferenceForCategory(item.category)]!==false);
-  if(count)count.textContent=items.length+" NOVEDADES";
+  if(count)count.textContent=items.length+" REGISTROS";
   if(!items.length){
    target.innerHTML='<div class="empty-alerts"><span>◎</span><h3>No hay novedades para tus filtros</h3><p>El feed está disponible, pero no contiene entradas que coincidan con los temas seleccionados.</p></div>';
    return;
