@@ -74,3 +74,41 @@ Consolidar una versión estable, clara y adaptable a móvil y escritorio antes d
 
 ## Regla de publicación
 Esta rama es una zona de preparación. No fusionar con `main` hasta completar implementación, pruebas en dispositivos y revisión de fuentes. La publicación debe realizarse como un único bloque, con un único despliegue controlado.
+
+
+## Bloques funcionales adicionales propuestos para 1.1
+
+### Inventario de vehículos
+- Fichas por Booster y Ship, con identificador, generación, estado, historial de pruebas/vuelos e incidencias.
+- Cada atributo debe llevar fuente y nivel de evidencia; no inferir IDs oficiales cuando no se publiquen.
+- Separar unidades observadas en fabricación de vehículos ensamblados o probados.
+
+### Instalaciones
+- Fichas de Starbase, Pad 1/2, torres, producción y emplazamientos de Florida.
+- Estados: confirmado, en construcción, propuesto o desconocido, con fecha de consulta.
+- La evolución histórica mediante imágenes queda preparada como fase posterior, condicionada a licencias y fechas verificables.
+
+### Cronología y expediente de misión
+- Unificar eventos de preparación, pruebas, autorizaciones, lanzamiento y recuperación.
+- Distinguir trámite ambiental, licencia FAA, NOTAM y aviso marítimo; ninguno sustituye automáticamente a los demás.
+- Cada evento debe enlazar a la fuente primaria cuando exista y conservar fecha de publicación/consulta.
+
+### Inteligencia y alertas
+- Reutilizar el contrato de `data/updates.json` y el catálogo `data/sources.json`.
+- Alertar solo ante cambios verificables; una fuente bloqueada, sin resultados o sin acceso no equivale a ausencia de actividad.
+- Añadir filtros por categoría, vehículo, vuelo, instalación y nivel de evidencia sin crear estados inferidos.
+
+### Experiencia de usuario y rendimiento
+- Navegación coherente entre módulos, buscador global y filtros accesibles.
+- Modo escritorio tipo centro de control y presentación móvil específica.
+- Carga diferida de visualizaciones pesadas, reducción de movimiento y pruebas de teclado/lector de pantalla.
+- Evitar duplicar datos entre módulos: todos consumen contratos JSON comunes.
+
+### Cartografía
+- 1.1: corregir el mapa conceptual actual y preparar interfaces de datos.
+- 1.3: globo 3D y mapa satelital real con atribución/licencia de proveedor; consulta histórica de imágenes se evalúa aparte.
+
+## Trabajo ya iniciado en esta rama
+- `mission.js`: reemplazo de posiciones discretas por animación interpolada a lo largo de rutas SVG independientes; pausa y selección de fases; sincronización de hitos; respeto a reducción de movimiento en el desplazamiento de página.
+- `mission.html`: rutas separadas para Booster y Ship, con puntos iniciales coincidentes en Starbase y trazados dentro del encuadre del mapa.
+- Este cambio es una primera implementación técnica y aún requiere pruebas visuales y funcionales en navegador, móvil y escritorio antes de considerarse aceptado.
