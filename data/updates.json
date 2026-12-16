@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T11:54:29.801608+00:00",
+  "generated_at": "2026-12-16T11:55:00.561214+00:00",
   "interval_hours": 3,
   "status": "partial",
   "sources": [
@@ -34,6 +34,12 @@
       "items_found": 0
     },
     {
+      "name": "FCC — Space Bureau / ICFS (documentos base)",
+      "url": "https://www.fcc.gov/reports-research/guides/international-bureau-filing-system-ibfs",
+      "status": "ok",
+      "items_found": 2
+    },
+    {
       "name": "U.S. Coast Guard / NAVCEN",
       "url": "https://www.navcen.uscg.gov/subscribe-email-rss-feeds",
       "status": "blocked",
@@ -66,7 +72,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795157+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534367+00:00"
     },
     {
       "id": "2026-20963",
@@ -79,7 +85,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795210+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534427+00:00"
     },
     {
       "id": "2026-19897",
@@ -92,7 +98,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795256+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534481+00:00"
     },
     {
       "id": "2026-18135",
@@ -105,7 +111,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795281+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534510+00:00"
     },
     {
       "id": "2026-15089",
@@ -118,7 +124,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795303+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534535+00:00"
     },
     {
       "id": "2026-14148",
@@ -131,7 +137,20 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795328+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534560+00:00"
+    },
+    {
+      "id": "fcc-icfs-starship-grant-2026",
+      "title": "FCC DA 26-511 — Grant of Authority for SpaceX Starship spacecraft",
+      "summary": "Acción de la Space Bureau del 19 de mayo de 2026 sobre SAT-LOA-20241218-00288. La solicitud de autoridad para operar estaciones espaciales a bordo de Starship fue concedida con condiciones. Es una autorización de comunicaciones/estaciones espaciales, no una licencia de lanzamiento de la FAA.",
+      "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
+      "date": "2026-05-19",
+      "source": "FCC — Space Bureau / ICFS",
+      "source_type": "official_primary",
+      "level": "OFICIAL",
+      "evidence_level": "official",
+      "category": "documents",
+      "retrieved_at": "2026-12-16T11:55:00.191835+00:00"
     },
     {
       "id": "2026-03291",
@@ -144,7 +163,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795363+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534597+00:00"
     },
     {
       "id": "2026-02108",
@@ -157,7 +176,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795386+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534620+00:00"
     },
     {
       "id": "2025-23314",
@@ -170,7 +189,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795401+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534636+00:00"
     },
     {
       "id": "2025-18523",
@@ -183,7 +202,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795422+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534659+00:00"
     },
     {
       "id": "2025-18411",
@@ -196,7 +215,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795450+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534690+00:00"
     },
     {
       "id": "2025-14888",
@@ -209,7 +228,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795478+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534738+00:00"
     },
     {
       "id": "2025-09079",
@@ -222,7 +241,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795500+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534767+00:00"
     },
     {
       "id": "2025-08232",
@@ -235,7 +254,20 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795520+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534791+00:00"
+    },
+    {
+      "id": "fcc-icfs-starship-application-2025",
+      "title": "FCC SAT-01905 — SpaceX Starship application accepted for filing",
+      "summary": "Public Notice del 28 de marzo de 2025. La FCC identifica la solicitud SAT-LOA-20241218-00288 de Space Exploration Holdings para operar sistemas espaciales a bordo de Starship y sus variantes. Aceptación para trámite no equivale a concesión de autorización.",
+      "url": "https://docs.fcc.gov/public/attachments/DOC-410451A1.pdf",
+      "date": "2025-03-28",
+      "source": "FCC — Space Bureau / ICFS",
+      "source_type": "official_primary",
+      "level": "OFICIAL",
+      "evidence_level": "official",
+      "category": "documents",
+      "retrieved_at": "2026-12-16T11:55:00.191796+00:00"
     },
     {
       "id": "2024-27533",
@@ -248,7 +280,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795553+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534827+00:00"
     },
     {
       "id": "2024-24561",
@@ -261,7 +293,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795599+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534857+00:00"
     },
     {
       "id": "2024-16983",
@@ -274,7 +306,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795630+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534890+00:00"
     },
     {
       "id": "2024-10149",
@@ -287,7 +319,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795675+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534936+00:00"
     },
     {
       "id": "2024-05648",
@@ -300,7 +332,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795699+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534961+00:00"
     },
     {
       "id": "2024-03554",
@@ -313,7 +345,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795733+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.534996+00:00"
     },
     {
       "id": "2023-25722",
@@ -326,7 +358,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795764+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.535028+00:00"
     },
     {
       "id": "2023-25429",
@@ -339,7 +371,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795805+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.535070+00:00"
     },
     {
       "id": "2023-08325",
@@ -352,7 +384,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795837+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.535104+00:00"
     },
     {
       "id": "2022-12888",
@@ -365,7 +397,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.795862+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.535130+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -378,7 +410,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.881037+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.783568+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -391,7 +423,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:27.880990+00:00"
+      "retrieved_at": "2026-12-16T11:54:58.783516+00:00"
     }
   ]
 }
