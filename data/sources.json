@@ -46,16 +46,16 @@
     },
     {
       "id": "faa_notams",
-      "name": "FAA — NOTAM Search",
+      "name": "FAA — NOTAM Management Service (NMS)",
       "organization": "FAA",
       "source_type": "official_primary",
       "category": [
         "notams",
         "operations"
       ],
-      "url": "https://notams.aim.faa.gov/notamSearch/",
+      "url": "https://www.faa.gov/about/initiatives/notam",
       "format": "web",
-      "coverage": "Buscador oficial público. La API automatizada requiere una clave FAA_NOTAM_API_KEY; hasta configurarla se muestra como pendiente, no como activa."
+      "coverage": "La FAA está sustituyendo USNS/FNS por NMS. El acceso a su API y documentación se solicita a 7-AWA-NAIMES@faa.gov; el buscador público permanece enlazado."
     },
     {
       "id": "fcc_ecfs",
@@ -68,7 +68,7 @@
       ],
       "url": "https://www.fcc.gov/ecfs/help/public_api",
       "format": "web",
-      "coverage": "API pública de consulta de expedientes ECFS. Requiere clave FCC_ECFS_API_KEY/Data.gov; los escritos de terceros no se interpretan como decisiones de la FCC."
+      "coverage": "API pública de consulta de comentarios y escritos por número de expediente; requiere clave Data.gov y números de expediente confirmados. No confundir ECFS con ICFS/licencias espaciales."
     },
     {
       "id": "nasa_news",
@@ -134,6 +134,19 @@
       "url": "https://www.navcen.uscg.gov/broadcast-notice-to-mariners",
       "format": "web/rss",
       "coverage": "Avisos emitidos por distrito/sector; la integración RSS se limita a las zonas Gulf Coast configuradas."
+    },
+    {
+      "id": "fcc_edocs_rss",
+      "name": "FCC — EDOCS Recent Releases RSS",
+      "organization": "FCC",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "communications"
+      ],
+      "url": "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss",
+      "format": "rss",
+      "coverage": "Publicaciones oficiales recientes de la FCC; el motor filtra documentos que mencionan explícitamente Starship, SpaceX, Starbase o Boca Chica."
     }
   ]
 }
