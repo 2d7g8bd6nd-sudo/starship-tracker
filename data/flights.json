@@ -716,13 +716,13 @@
     {
       "id": 16,
       "name": "Starship Flight 16",
-      "date": "Objetivo: 20 diciembre 2026",
-      "summary": "Próxima misión prevista. La fecha y la ventana siguen sujetas a cambios y a las autorizaciones aplicables.",
+      "date": "Objetivo reportado: 20 diciembre 2026",
+      "summary": "Objetivo de planificación para la próxima misión. La fecha y la ventana siguen sujetas a cambios, autorizaciones y confirmación oficial.",
       "url": "https://www.spacex.com/launches/starship-flight-16",
-      "source": "Objetivo de planificación · sujeto a confirmación oficial",
-      "status": "Próximo · objetivo publicado",
+      "source": "Seguimiento regulatorio y operacional · no es ventana confirmada por SpaceX",
+      "status": "Objetivo reportado · pendiente de confirmación",
       "stages": [],
-      "evidence_level": "objective"
+      "evidence_level": "reported_objective"
     }
   ]
 }
