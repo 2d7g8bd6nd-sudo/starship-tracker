@@ -384,3 +384,5 @@
 @media(max-width:420px){.feed-source-row{grid-template-columns:minmax(0,1fr) auto}.feed-source-row>a{display:none}.source-state{font-size:7px;padding:4px 6px}}
 
 .source-blocked{color:#f3d28b;background:#58431e88}
+
+.source-access_required{color:#f3d28b;background:#58431e88}
