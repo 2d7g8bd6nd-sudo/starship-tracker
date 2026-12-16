@@ -283,10 +283,10 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Se crea `data/flights.json` como registro común de vuelos, resultados por etapa, fechas, estados y enlaces oficiales.
 - [x] La cronología de vuelos y el historial de etapas consumen el mismo catálogo.
 - [x] Se evita asignar números de serie de Booster/Ship cuando no están publicados.
-- [x] Se marca como pendiente de reconciliación el resultado de recuperación del Booster de Flight 15, debido a la discrepancia detectada entre módulos previos.
+- [x] Se identificó y resolvió la discrepancia histórica de Flight 15 contrastando la cronología oficial de SpaceX.
 - [x] Caché PWA actualizada a v50 e incluye el catálogo de vuelos.
 - [ ] Pendiente: validar JS, JSON, enlaces y visualización en Safari iOS y escritorio.
-- [ ] Pendiente: reconciliar el resultado de Flight 15 exclusivamente con la ficha primaria de SpaceX antes de fijarlo como definitivo.
+- [x] Reconciliación de Flight 15 completada con la ficha primaria de SpaceX.
 
 
 ## Estado de implementación — navegación entre vuelos e historial
@@ -330,7 +330,7 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 
 - [x] Flight 12: cronología T+ completada con los tiempos aproximados publicados por SpaceX.
 - [x] Flight 13: resultado del Booster corregido a amerizaje brusco, de acuerdo con SpaceX; no queda como «no confirmado».
-- [x] Flight 15: recuperación de la Ship distinguida de la del Booster; solo la Ship figura como capturada.
+- [x] Flight 15: la ficha oficial de SpaceX registra la captura tanto del Booster como de la Ship.
 - [x] Flight 16: objetivo del 20 de diciembre etiquetado como reportado y sujeto a confirmación; no se presenta como ventana confirmada por SpaceX.
 - [x] El catálogo distingue vuelos completados con ficha oficial de objetivos de planificación.
 - [x] Caché PWA actualizada a v53.
