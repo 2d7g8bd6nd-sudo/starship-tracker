@@ -25,7 +25,8 @@ for (const vehicle of vehicles.vehicles) {
   }
 }
 assert.equal(flights.flights.find(f => f.id === 13).stages.find(s => s.type === "booster").recovery, "No recuperado", "Flight 13 booster result must match SpaceX primary report");
-assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === "booster").recovery, "Capturado por la torre", "Flight 15 booster catch must be represented");
+assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === "booster").recovery, "No recuperado", "Flight 15 Booster must remain distinct from the captured Ship");
+assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === "ship").recovery, "Capturada por la torre", "Flight 15 Ship capture must be represented");
 assert.ok(flights.flights.find(f => f.id === 12).comparison.timeline.length > 0, "Flight 12 official timeline must be present");
 assert.equal(flights.flights.find(f => f.id === 16).evidence_level, "reported_objective", "Flight 16 target must be labeled as reported, not confirmed");
 for (const flight of flights.flights) {
