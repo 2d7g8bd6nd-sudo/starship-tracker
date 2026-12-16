@@ -213,3 +213,17 @@ Se incorporan los siguientes bloques al plan de preparación. Se desarrollarán 
 7. Ejecutar pruebas integrales en Safari iOS y Windows/Chrome/Edge antes de publicar.
 
 Estos bloques amplían el alcance funcional acordado, pero no cambian la regla de publicación: no fusionar ni desplegar hasta terminar la implementación, revisar las fuentes y superar las pruebas móviles y de escritorio.
+
+
+## Estado de implementación — bloque inicial
+
+- [x] Se ha incorporado al inicio la sección de buscador y seguimiento personal.
+- [x] El buscador filtra los registros de vehículos, pruebas y vuelos renderizados en la página principal.
+- [x] Se han añadido controles de favoritos en fichas de vehículos, pruebas y vuelos.
+- [x] Los favoritos se guardan localmente en el dispositivo mediante almacenamiento del navegador; no requieren cuenta ni se sincronizan entre dispositivos.
+- [x] La navegación principal incluye acceso directo al buscador.
+- [ ] Extender el índice de búsqueda a las páginas y catálogos separados para completar la búsqueda verdaderamente global.
+- [ ] Probar la persistencia, accesibilidad y diseño responsive en Safari iOS y Windows.
+- [ ] Validar que la interfaz no duplica controles ni rompe la composición de las tarjetas existentes.
+
+Nota: esta primera implementación es funcional en la vista principal; todavía no se considera cerrada ni probada en dispositivos. La rama sigue sin publicarse.
