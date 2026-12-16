@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T11:49:57.398218+00:00",
+  "generated_at": "2026-12-16T11:53:45.432774+00:00",
   "interval_hours": 3,
   "status": "partial",
   "sources": [
@@ -28,26 +28,34 @@
       "items_found": 2
     },
     {
+      "name": "FCC — EDOCS",
+      "url": "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss",
+      "status": "error",
+      "error": "not well-formed (invalid token): line 1, column 4291"
+    },
+    {
       "name": "U.S. Coast Guard / NAVCEN",
       "url": "https://www.navcen.uscg.gov/subscribe-email-rss-feeds",
       "status": "blocked",
       "note": "El servidor oficial bloqueó la consulta automatizada; se conserva el enlace oficial."
     },
     {
-      "name": "FAA NOTAM API",
-      "url": "https://notams.aim.faa.gov/notamSearch/",
-      "status": "not_configured",
-      "note": "Requiere FAA_NOTAM_API_KEY; el buscador web oficial permanece enlazado."
+      "name": "FAA NOTAM Management Service (NMS)",
+      "url": "https://www.faa.gov/about/initiatives/notam",
+      "status": "access_required",
+      "note": "La FAA está sustituyendo USNS/FNS por NMS. El acceso a su API y documentación se solicita a 7-AWA-NAIMES@faa.gov; no se usa la API heredada como si fuera el servicio vigente."
     },
     {
-      "name": "FCC ECFS API",
+      "name": "FCC — ECFS",
       "url": "https://www.fcc.gov/ecfs/help/public_api",
       "status": "not_configured",
-      "note": "Requiere FCC_ECFS_API_KEY (Data.gov); no se automatiza sin credencial."
+      "note": "Requiere el secreto FCC_ECFS_API_KEY y la variable FCC_ECFS_DOCKETS con números de expediente confirmados. La búsqueda de publicaciones FCC (EDOCS) funciona por RSS sin clave."
     }
   ],
-  "limitations": "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. Los avisos genéricos de zona marítima pueden no mencionar el programa. No hay telemetría de vuelo ni seguimiento físico automático de vehículos.",
-  "warnings": [],
+  "limitations": "FAA NMS requiere solicitar acceso técnico a la FAA; no se usa la API NOTAM heredada tras la modernización. FCC EDOCS se consulta por RSS público; ECFS requiere una clave Data.gov y números de expediente confirmados. NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. Los avisos genéricos de zona marítima pueden no mencionar el programa. No hay telemetría de vuelo ni seguimiento físico automático de vehículos.",
+  "warnings": [
+    "FCC — EDOCS: ParseError: not well-formed (invalid token): line 1, column 4291"
+  ],
   "items": [
     {
       "id": "2026-22898",
@@ -60,7 +68,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525003+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.895969+00:00"
     },
     {
       "id": "2026-20963",
@@ -73,7 +81,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525120+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896036+00:00"
     },
     {
       "id": "2026-19897",
@@ -86,7 +94,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525246+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896094+00:00"
     },
     {
       "id": "2026-18135",
@@ -99,7 +107,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525321+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896125+00:00"
     },
     {
       "id": "2026-15089",
@@ -112,7 +120,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525390+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896153+00:00"
     },
     {
       "id": "2026-14148",
@@ -125,7 +133,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525459+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896184+00:00"
     },
     {
       "id": "2026-03291",
@@ -138,7 +146,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525554+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896227+00:00"
     },
     {
       "id": "2026-02108",
@@ -151,7 +159,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525616+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896255+00:00"
     },
     {
       "id": "2025-23314",
@@ -164,7 +172,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525659+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896274+00:00"
     },
     {
       "id": "2025-18523",
@@ -177,7 +185,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525717+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896301+00:00"
     },
     {
       "id": "2025-18411",
@@ -190,7 +198,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525794+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896336+00:00"
     },
     {
       "id": "2025-14888",
@@ -203,7 +211,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525899+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896372+00:00"
     },
     {
       "id": "2025-09079",
@@ -216,7 +224,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.525966+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896400+00:00"
     },
     {
       "id": "2025-08232",
@@ -229,7 +237,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526023+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896425+00:00"
     },
     {
       "id": "2024-27533",
@@ -242,7 +250,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526110+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896467+00:00"
     },
     {
       "id": "2024-24561",
@@ -255,7 +263,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526183+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896502+00:00"
     },
     {
       "id": "2024-16983",
@@ -268,7 +276,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526267+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896541+00:00"
     },
     {
       "id": "2024-10149",
@@ -281,7 +289,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526389+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896596+00:00"
     },
     {
       "id": "2024-05648",
@@ -294,7 +302,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526452+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896624+00:00"
     },
     {
       "id": "2024-03554",
@@ -307,7 +315,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526540+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896678+00:00"
     },
     {
       "id": "2023-25722",
@@ -320,7 +328,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526625+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896717+00:00"
     },
     {
       "id": "2023-25429",
@@ -333,7 +341,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526729+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896766+00:00"
     },
     {
       "id": "2023-08325",
@@ -346,7 +354,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526818+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896806+00:00"
     },
     {
       "id": "2022-12888",
@@ -359,7 +367,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.526915+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.896837+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -372,7 +380,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.576610+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.992595+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -385,7 +393,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:49:56.576547+00:00"
+      "retrieved_at": "2026-12-16T11:53:42.992538+00:00"
     }
   ]
 }
