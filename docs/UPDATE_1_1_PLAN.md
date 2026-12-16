@@ -75,7 +75,6 @@ Consolidar una versión estable, clara y adaptable a móvil y escritorio antes d
 ## Regla de publicación
 Esta rama es una zona de preparación. No fusionar con `main` hasta completar implementación, pruebas en dispositivos y revisión de fuentes. La publicación debe realizarse como un único bloque, con un único despliegue controlado.
 
-
 ## Bloques funcionales adicionales propuestos para 1.1
 
 ### Inventario de vehículos
@@ -113,12 +112,15 @@ Esta rama es una zona de preparación. No fusionar con `main` hasta completar im
 - `mission.html`: rutas separadas para Booster y Ship, con puntos iniciales coincidentes en Starbase y trazados dentro del encuadre del mapa.
 - Este cambio es una primera implementación técnica y aún requiere pruebas visuales y funcionales en navegador, móvil y escritorio antes de considerarse aceptado.
 
-
 ### Evidencia audiovisual de pruebas
-- En el apartado de pruebas, cada ensayo podrá incluir un enlace directo al vídeo oficial publicado por SpaceX cuando exista.
-- Cuando la fuente permita una inserción fiable, mostrar el vídeo integrado; si no, presentar una tarjeta con miniatura, título, fecha, fuente y botón/enlace para abrir el vídeo original.
-- Priorizar el reproductor o publicación original de SpaceX (por ejemplo, vídeo oficial o publicación oficial enlazada). No descargar ni volver a alojar vídeos de terceros.
-- Si solo existe cobertura independiente, etiquetarla claramente como tal y enlazar la fuente original; nunca presentarla como vídeo oficial.
-- Metadatos previstos por prueba: tipo de ensayo, vehículo asociado si está confirmado, fecha, resultado/estado, URL del vídeo, plataforma de origen, nivel de evidencia y fecha de consulta.
-- Si no se encuentra vídeo, mostrar «Vídeo no localizado» y mantener el registro de la prueba sin inventar enlaces ni miniaturas.
-- Revisar derechos de reproducción, privacidad, disponibilidad del embed y rendimiento móvil. El vídeo debe cargar bajo demanda y no ralentizar la página.
+- Cada prueba registrada podrá mostrar **el vídeo integrado en la propia ficha y un enlace directo al vídeo/publicación original**. El enlace externo debe estar disponible incluso cuando el reproductor integrado funcione.
+- Priorizar material oficial de SpaceX cuando exista, pero no limitar el catálogo a SpaceX: algunas pruebas, especialmente ensayos criogénicos, pueden no contar con publicación audiovisual oficial.
+- Para pruebas criogénicas y otros ensayos sin vídeo oficial, buscar material de fuentes independientes identificables y con historial de cobertura del programa (por ejemplo, medios especializados, retransmisiones de observadores o grabaciones de la zona). La selección concreta se verificará prueba por prueba; estos ejemplos no constituyen una validación automática de cualquier vídeo.
+- Clasificar cada pieza de forma visible: **Oficial (SpaceX)**, **Independiente**, o **No verificada / contexto insuficiente**. No presentar material independiente como oficial ni convertir una atribución dudosa en un hecho.
+- Comprobar que el vídeo corresponde realmente a esa prueba: fecha, vehículo/instalación, tipo de ensayo y contexto. Si no puede confirmarse, mostrarlo como material relacionado/no confirmado o descartarlo.
+- Cuando la plataforma y los permisos lo permitan, usar un reproductor integrado (embed) del alojamiento original. Añadir siempre un enlace externo claramente visible para abrir el vídeo original. No descargar ni volver a alojar vídeos de terceros.
+- Si el embed no está disponible, falla o no es apropiado por derechos/rendimiento, mostrar una tarjeta con título, miniatura autorizada si existe, fecha, fuente, etiqueta de evidencia y enlace directo.
+- Metadatos previstos por prueba: tipo de ensayo, vehículo asociado si está confirmado, fecha del ensayo, resultado/estado, URL original del vídeo, plataforma/canal de origen, autor o entidad publicadora, nivel de evidencia y fecha de consulta.
+- Si no se encuentra vídeo fiable, mostrar «Vídeo no localizado» y mantener el registro de la prueba sin inventar enlaces ni miniaturas.
+- Cargar reproductores bajo demanda para no penalizar el rendimiento ni el consumo de datos en móvil.
+- Revisar derechos de reproducción, atribución, disponibilidad del embed y condiciones de la plataforma. El vídeo se reproduce desde su alojamiento original; STARSHIP TRACKER no lo descarga ni lo republica.
