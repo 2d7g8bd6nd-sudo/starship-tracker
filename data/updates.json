@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T11:41:31.847767+00:00",
+  "generated_at": "2026-12-16T11:42:21.168525+00:00",
   "interval_hours": 3,
   "status": "partial",
   "sources": [
@@ -30,8 +30,8 @@
     {
       "name": "U.S. Coast Guard / NAVCEN",
       "url": "https://www.navcen.uscg.gov/subscribe-email-rss-feeds",
-      "status": "error",
-      "error": "HTTP Error 403: Forbidden"
+      "status": "blocked",
+      "note": "El servidor oficial bloqueó la consulta automatizada; se conserva el enlace oficial."
     },
     {
       "name": "FAA NOTAM API",
@@ -46,10 +46,8 @@
       "note": "Requiere FCC_ECFS_API_KEY (Data.gov); no se automatiza sin credencial."
     }
   ],
-  "limitations": "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. NAVCEN se limita a RSS oficiales del área Heartland/Gulf Coast y solo detecta avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. Los avisos genéricos de zona marítima pueden no mencionar el programa. No hay telemetría de vuelo ni seguimiento físico automático de vehículos.",
-  "warnings": [
-    "U.S. Coast Guard / NAVCEN: HTTPError: HTTP Error 403: Forbidden"
-  ],
+  "limitations": "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. Los avisos genéricos de zona marítima pueden no mencionar el programa. No hay telemetría de vuelo ni seguimiento físico automático de vehículos.",
+  "warnings": [],
   "items": [
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/SPANISH_FONSI_ROD_Add_Launch_Traj_Starship_RTLS_mission_profiles_SpaceX_Boca_Chica.pdf",
@@ -62,7 +60,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453739+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596976+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/SPANISH_Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy.pdf",
@@ -75,7 +73,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453716+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596940+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -88,7 +86,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453692+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596910+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -101,7 +99,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453667+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596879+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Starbase-PEIS-Virtual-Public-Scoping-Meeting-Spanish-Script.pdf",
@@ -114,7 +112,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453596+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596803+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Starbase-PEI-Virtual-Scoping-PPT-Script.pdf",
@@ -127,7 +125,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453568+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596767+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Starbase-PEIS-Virtual-Public-Scoping-Meeting-Spanish-PPT.pdf",
@@ -140,7 +138,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453537+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596724+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Starbase-PEIS-Virtual-Public-Scoping-Meeting-PPT.pdf",
@@ -153,7 +151,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.453484+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.596631+00:00"
     },
     {
       "id": "2026-22898",
@@ -166,7 +164,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305164+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425379+00:00"
     },
     {
       "id": "2026-20963",
@@ -179,7 +177,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305220+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425476+00:00"
     },
     {
       "id": "2026-19897",
@@ -192,7 +190,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305266+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425553+00:00"
     },
     {
       "id": "2026-18135",
@@ -205,7 +203,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305292+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425586+00:00"
     },
     {
       "id": "2026-15089",
@@ -218,7 +216,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305314+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425615+00:00"
     },
     {
       "id": "2026-14148",
@@ -231,7 +229,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305339+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425647+00:00"
     },
     {
       "id": "2026-03291",
@@ -244,7 +242,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305373+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425692+00:00"
     },
     {
       "id": "2026-02108",
@@ -257,7 +255,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305396+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425720+00:00"
     },
     {
       "id": "2025-23314",
@@ -270,7 +268,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305411+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425740+00:00"
     },
     {
       "id": "2025-18523",
@@ -283,7 +281,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305432+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425768+00:00"
     },
     {
       "id": "2025-18411",
@@ -296,7 +294,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305460+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425804+00:00"
     },
     {
       "id": "2025-14888",
@@ -309,7 +307,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305488+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425840+00:00"
     },
     {
       "id": "2025-09079",
@@ -322,7 +320,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305513+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425870+00:00"
     },
     {
       "id": "2025-08232",
@@ -335,7 +333,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305533+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425895+00:00"
     },
     {
       "id": "2024-27533",
@@ -348,7 +346,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305566+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425938+00:00"
     },
     {
       "id": "2024-24561",
@@ -361,7 +359,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305595+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.425974+00:00"
     },
     {
       "id": "2024-16983",
@@ -374,7 +372,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305626+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426013+00:00"
     },
     {
       "id": "2024-10149",
@@ -387,7 +385,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305682+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426069+00:00"
     },
     {
       "id": "2024-05648",
@@ -400,7 +398,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305703+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426095+00:00"
     },
     {
       "id": "2024-03554",
@@ -413,7 +411,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305736+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426137+00:00"
     },
     {
       "id": "2023-25722",
@@ -426,7 +424,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305768+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426177+00:00"
     },
     {
       "id": "2023-25429",
@@ -439,7 +437,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305806+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426227+00:00"
     },
     {
       "id": "2023-08325",
@@ -452,7 +450,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305839+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426267+00:00"
     },
     {
       "id": "2022-12888",
@@ -465,7 +463,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:41:28.305864+00:00"
+      "retrieved_at": "2026-12-16T11:42:20.426300+00:00"
     }
   ]
 }
