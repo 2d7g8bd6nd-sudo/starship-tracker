@@ -227,3 +227,17 @@ Estos bloques amplían el alcance funcional acordado, pero no cambian la regla d
 - [ ] Validar que la interfaz no duplica controles ni rompe la composición de las tarjetas existentes.
 
 Nota: esta primera implementación es funcional en la vista principal; todavía no se considera cerrada ni probada en dispositivos. La rama sigue sin publicarse.
+
+
+## Estado de implementación — bloque de trazabilidad y catálogo
+
+- [x] Se ha añadido un panel de control de calidad a la portada que consulta el último feed y presenta disponibilidad, fuentes con limitaciones, número de registros y fecha de comprobación.
+- [x] Se muestran las limitaciones reportadas por el pipeline; los errores de consulta no se convierten en estados anteriores aparentemente actuales.
+- [x] Se ha creado un índice ligero de instalaciones para que el buscador de la portada encuentre Pad 1, Pad 2, LC-39A, SLC-37 y el proyecto de Luisiana.
+- [x] Las fichas de instalaciones tienen anclas estables y controles para guardar favoritos en el mismo almacenamiento local de la portada.
+- [x] Se ha actualizado la caché PWA a v46 e incluido el nuevo módulo y el índice de instalaciones.
+- [ ] Pendiente: ejecutar validación sintáctica completa de JavaScript y pruebas automatizadas para el catálogo/índice.
+- [ ] Pendiente: comprobar carga del panel de calidad con red disponible y sin conexión, incluidos errores de feed.
+- [ ] Pendiente: comprobar favoritos compartidos entre portada y página de instalaciones en Safari iOS y escritorio.
+
+La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones. Los resultados de instalaciones enlazan a su ficha correspondiente. Aún no se considera búsqueda universal de todos los documentos y páginas.
