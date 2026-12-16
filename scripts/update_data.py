@@ -201,7 +201,12 @@ def collect_spacex():
 def collect_fcc_edocs():
     """Read FCC's public EDOCS RSS feed; no API key is required."""
     feed_url = "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss"
-    root = ET.fromstring(fetch(feed_url, "application/rss+xml, application/xml, text/xml"))
+    raw_feed = fetch(feed_url, "application/rss+xml, application/xml, text/xml")
+    feed_text = raw_feed.decode("utf-8", errors="replace")
+    # FCC EDOCS sometimes emits unescaped ampersands in summaries; normalize them before XML parsing.
+    feed_text = re.sub(r"&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-fA-F]+;)", "&amp;", feed_text)
+    feed_text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", feed_text)
+    root = ET.fromstring(feed_text)
     entries = root.findall(".//item")
     if not entries:
         entries = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1] == "entry"]
