@@ -353,3 +353,11 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Ajustada la comprobación automática para exigir la captura de ambas etapas.
 - [x] Caché PWA actualizada a v55.
 - [ ] Pendiente: ejecutar validación y pruebas de navegador/dispositivo.
+
+
+## Pruebas de navegador automatizadas
+
+- [x] Se añade una prueba de humo con Chromium para escritorio y viewport móvil.
+- [x] Comprueba inventario, vuelos, pruebas, buscador, expediente de vehículo, enlaces profundos del comparador, controles de Mission Control e instalaciones.
+- [ ] Pendiente: ejecutar el nuevo bloque de navegador en GitHub Actions y corregir cualquier fallo.
+- [ ] Pendiente: prueba final manual en Safari del iPhone y navegador de Windows.
