@@ -198,6 +198,19 @@ def collect_spacex():
     return [item for item in items if item]
 
 
+def validate_item(item):
+    required = ("id", "category", "title", "summary", "source", "source_type",
+                "level", "evidence_level", "url", "date", "retrieved_at")
+    missing = [field for field in required if field not in item]
+    if missing:
+        raise ValueError("Missing required fields: " + ", ".join(missing))
+    if not str(item["url"]).startswith("https://"):
+        raise ValueError("Source URL must use HTTPS")
+    if item["source_type"] != "official_primary" or item["evidence_level"] != "official":
+        raise ValueError("This collector accepts official primary-source records only")
+    return item
+
+
 def main():
     previous = load_previous()
     previous_items = previous.get("items", [])
@@ -218,6 +231,7 @@ def main():
         try:
             found = collector()
             for item in found:
+                validate_item(item)
                 by_id[item["id"]] = item
             source_results.append({
                 "name": name, "url": source_url,
