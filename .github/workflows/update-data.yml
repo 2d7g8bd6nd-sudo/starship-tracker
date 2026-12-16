@@ -34,6 +34,12 @@ jobs:
       - name: Run data pipeline tests
         run: python -m unittest discover -s tests -v
 
+      - name: Validate frontend JavaScript and JSON
+        run: |
+          node --check alertas.js
+          python -m json.tool data/sources.json > /dev/null
+          python -m json.tool data/updates.json > /dev/null
+
       - name: Collect and validate official updates
         run: python scripts/update_data.py
 
