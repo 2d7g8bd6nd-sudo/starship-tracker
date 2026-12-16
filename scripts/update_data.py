@@ -364,6 +364,7 @@ def main():
         ("NASA", "https://www.nasa.gov/news-release/feed/", collect_nasa),
         ("Federal Register", "https://www.federalregister.gov/api/v1/documents.json", collect_federal_register),
         ("FAA", "https://www.faa.gov/space/stakeholder_engagement/spacex_starship", collect_faa_documents),
+        ("FCC — EDOCS", "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss", collect_fcc_edocs),
         ("U.S. Coast Guard / NAVCEN", "https://www.navcen.uscg.gov/subscribe-email-rss-feeds", collect_uscg),
     ]
     for name, source_url, collector in collectors:
@@ -392,15 +393,44 @@ def main():
                                    "error": str(exc)[:300]})
             print(errors[-1], file=sys.stderr)
 
-    # These official services have public human interfaces, but automated access requires API credentials.
-    optional_sources = [
-        ("FAA NOTAM API", "https://notams.aim.faa.gov/notamSearch/",
-         "not_configured", "Requiere FAA_NOTAM_API_KEY; el buscador web oficial permanece enlazado."),
-        ("FCC ECFS API", "https://www.fcc.gov/ecfs/help/public_api",
-         "not_configured", "Requiere FCC_ECFS_API_KEY (Data.gov); no se automatiza sin credencial."),
-    ]
-    for name, url, status, note in optional_sources:
-        source_results.append({"name": name, "url": url, "status": status, "note": note})
+    # FAA's legacy NOTAM API is not treated as current: the FAA is transitioning to NMS.
+    source_results.append({
+        "name": "FAA NOTAM Management Service (NMS)",
+        "url": "https://www.faa.gov/about/initiatives/notam",
+        "status": "access_required",
+        "note": "La FAA está sustituyendo USNS/FNS por NMS. El acceso a su API y documentación se solicita a 7-AWA-NAIMES@faa.gov; no se usa la API heredada como si fuera el servicio vigente."
+    })
+
+    # ECFS is optional until the owner adds a Data.gov key and explicit docket filters.
+    fcc_key = os.getenv("FCC_ECFS_API_KEY", "").strip()
+    fcc_dockets = [value.strip() for value in os.getenv("FCC_ECFS_DOCKETS", "").split(",") if value.strip()]
+    if fcc_key and fcc_dockets:
+        try:
+            found = collect_fcc_ecfs(fcc_key, fcc_dockets)
+            for item in found:
+                validate_item(item)
+                by_id[item["id"]] = item
+            source_results.append({
+                "name": "FCC — ECFS",
+                "url": "https://www.fcc.gov/ecfs/help/public_api",
+                "status": "ok",
+                "items_found": len(found)
+            })
+        except Exception as exc:
+            source_results.append({
+                "name": "FCC — ECFS",
+                "url": "https://www.fcc.gov/ecfs/help/public_api",
+                "status": "error",
+                "error": str(exc)[:300]
+            })
+            errors.append("FCC ECFS: " + str(exc))
+    else:
+        source_results.append({
+            "name": "FCC — ECFS",
+            "url": "https://www.fcc.gov/ecfs/help/public_api",
+            "status": "not_configured",
+            "note": "Requiere el secreto FCC_ECFS_API_KEY y la variable FCC_ECFS_DOCKETS con números de expediente confirmados. La búsqueda de publicaciones FCC (EDOCS) funciona por RSS sin clave."
+        })
 
     # Avoid showing parallel language copies as separate alerts (especially FAA PDFs).
     deduped = {}
@@ -423,7 +453,8 @@ def main():
             s.get("status") in ("not_configured", "blocked") for s in source_results) else "ok",
         "sources": source_results,
         "limitations": (
-            "FAA NOTAM y FCC ECFS no están automatizados: requieren credenciales API. "
+            "FAA NMS requiere solicitar acceso técnico a la FAA; no se usa la API NOTAM heredada tras la modernización. "
+            "FCC EDOCS se consulta por RSS público; ECFS requiere una clave Data.gov y números de expediente confirmados. "
             "NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta "
             "avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. "
             "Los avisos genéricos de zona marítima pueden no mencionar el programa. "
