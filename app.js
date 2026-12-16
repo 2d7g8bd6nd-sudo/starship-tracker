@@ -134,7 +134,8 @@ const TEST_EVENTS = [
     evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
     videoUrl:"https://www.youtube.com/watch?v=Ph2BmT81trw",
     videoId:"Ph2BmT81trw",videoLabel:"Ver vídeo original en YouTube",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867"
+    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867",
+    extraXUrl:"https://x.com/SpaceX/status/2129625872361525345"
   },
   {
     date:"11 diciembre 2026",vehicle:"Booster 23",kind:"booster",test:"Prueba estática de 33 motores",
@@ -143,7 +144,8 @@ const TEST_EVENTS = [
     evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
     videoUrl:"https://www.youtube.com/watch?v=eTd0sdXRFqQ",
     videoId:"eTd0sdXRFqQ",videoLabel:"Ver vídeo original de NASASpaceflight",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2131500974233534973"
+    xPostUrl:"https://x.com/NASASpaceflight/status/2131500974233534973",
+    extraXUrl:"https://x.com/SpaceX/status/2131794819584491979"
   },
   {
     date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación",
