@@ -314,3 +314,13 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [ ] Pendiente: pruebas de interacción visual en Safari de iPhone y Windows/Chrome/Edge (no sustituibles por validaciones estáticas).
 - [ ] Pendiente: revisar los datos de resultados de vuelo contra las páginas primarias de SpaceX y actualizar el feed de fuentes si aparecen documentos nuevos.
 - [ ] No fusionar ni desplegar mientras queden pendientes los puntos anteriores.
+
+
+## Estado de implementación — fuente única del comparador
+
+- [x] Los resultados por etapa, estadísticas y cronologías de Flight 12–15 se han trasladado al catálogo compartido `data/flights.json`.
+- [x] El comparador deja de mantener un segundo conjunto de datos independiente y carga las comparaciones desde el catálogo.
+- [x] El historial y la portada enlazan con comparaciones profundas.
+- [x] Los enlaces del historial permiten comparar vuelos consecutivos.
+- [x] Caché PWA actualizada a v51.
+- [ ] Pendiente: ejecutar el workflow tras esta consolidación y hacer pruebas visuales/funcionales en Safari iOS y escritorio.
