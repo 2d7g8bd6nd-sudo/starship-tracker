@@ -47,5 +47,11 @@ Campos opcionales: `flight_id`, `vehicle_id`, `event_type`, `status`, `location`
 5. Conexión de Mission Control a fuentes de telemetría verificables, si existen.
 6. Alertas configurables, pruebas automatizadas, observabilidad y preparación para publicación.
 
+## Integraciones regulatorias en curso
+- **FCC EDOCS:** RSS público de publicaciones recientes; filtro estricto por menciones de Starship/SpaceX/Starbase/Boca Chica. No requiere clave.
+- **FCC ECFS:** integración opcional de solo lectura por número de expediente. Requiere el secreto `FCC_ECFS_API_KEY` y la variable `FCC_ECFS_DOCKETS`; no se activa con dockets inventados. ECFS contiene comentarios y escritos, no equivale a una decisión de la FCC.
+- **FAA NOTAM:** el sistema heredado no se trata como integración vigente. La FAA está migrando a NOTAM Management Service (NMS); solicitar acceso técnico a `7-AWA-NAIMES@faa.gov` y no implementar endpoints hasta recibir su documentación oficial.
+- **USCG/NAVCEN:** RSS regional del Golfo sujeto a disponibilidad del servidor; si responde con bloqueo, el estado debe permanecer bloqueado y la cobertura no se puede dar por activa.
+
 ## Despliegue actual
 La aplicación está alojada en GitHub Pages. Los datos se sirven como JSON estático. No se deben incluir secretos ni tokens en el repositorio público ni en el JavaScript del navegador.
