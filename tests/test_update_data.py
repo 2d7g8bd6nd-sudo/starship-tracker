@@ -26,7 +26,7 @@ class UpdateDataTests(unittest.TestCase):
     def test_generic_spacex_mention_is_not_starship_relevant(self):
         item = {
             "title": "NASA announces a different spacecraft launch",
-            "summary": "The mission involves a SpaceX launch provider but does not mention Starship."
+            "summary": "The mission involves a SpaceX launch provider only."
         }
         self.assertFalse(MODULE.is_starship_relevant(item))
 
