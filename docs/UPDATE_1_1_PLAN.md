@@ -132,3 +132,84 @@ Esta rama es una zona de preparación. No fusionar con `main` hasta completar im
 - Las pruebas criogénicas de Ship 45 incluyen publicaciones de observadores identificables en X y enlace al directo de NASASpaceflight; no se etiqueta como vídeo oficial de SpaceX.
 - Si el widget o el archivo de vídeo no está disponible, se conserva un mensaje de indisponibilidad y el enlace directo a X/fuente.
 - Pendiente: pruebas visuales/funcionales en Safari iOS y escritorio, incluida la disponibilidad de los embeds de X según cookies, red, bloqueo de contenido y políticas de la plataforma.
+
+
+## Alcance ampliado acordado para la versión 1.1
+
+Se incorporan los siguientes bloques al plan de preparación. Se desarrollarán de forma acumulativa en esta rama, sin modificar `main` ni publicar hasta superar las pruebas de aceptación.
+
+### Expediente integral de vehículos
+- Crear una ficha histórica para cada Booster y Ship identificado de forma fiable.
+- Reunir fabricación, traslados, pruebas criogénicas, encendidos estáticos, vuelos, incidencias y situación conocida.
+- Diferenciar vehículos en fabricación, ensamblados, en pruebas, asignados a una misión, retirados o con estado desconocido.
+- No inferir identificadores, asignaciones ni estados que no estén respaldados por fuentes.
+- Enlazar cada evento a su evidencia y fecha de consulta.
+
+### Catálogo de instalaciones
+- Fichas individuales para Starbase, plataformas, torres, zonas de producción y emplazamientos de Florida, incorporando otras ubicaciones solo cuando exista información verificable.
+- Mostrar estado como operativo, en construcción, en reparación, planificado/propuesto o desconocido.
+- Registrar cambios y eventos con fechas y fuentes.
+- Preparar una galería histórica de imágenes fechadas y atribuidas. La disponibilidad de imágenes históricas dependerá de permisos, licencias y fuentes accesibles.
+
+### Expediente de misión por vuelo
+- Crear una página unificada para cada vuelo con objetivos, vehículos, cronología, hitos, pruebas previas, autorizaciones, avisos aeronáuticos/marítimos, resultado y material audiovisual.
+- Distinguir licencia FAA, documentación ambiental, NOTAM y avisos marítimos; no tratarlos como trámites equivalentes ni asumir que uno sustituye a otro.
+- Separar objetivos anunciados, actividades planificadas, hechos observados y resultados confirmados.
+- Mantener enlaces a documentos y publicaciones originales.
+
+### Comparador avanzado de vuelos
+- Permitir comparar dos o más vuelos mediante cronologías paralelas y métricas disponibles.
+- Comparar duración y fases, separación, comportamiento de cada etapa, objetivos alcanzados y resultados de recuperación cuando existan datos suficientes.
+- Mostrar «No disponible» cuando falten datos; no completar huecos mediante estimaciones silenciosas.
+- Identificar claramente diferencias de configuración o de cobertura de datos para evitar comparaciones engañosas.
+
+### Seguimiento regulatorio y documental
+- Reunir licencias, autorizaciones, modificaciones, documentos ambientales, NOTAM y avisos marítimos relevantes.
+- Mostrar organismo emisor, fecha, ámbito, estado documental y enlace a la fuente primaria.
+- Explicar qué acredita cada documento y qué no acredita.
+- No presentar un documento encontrado, una solicitud o un aviso como aprobación definitiva.
+
+### Buscador global
+- Buscar simultáneamente vehículos, vuelos, pruebas, instalaciones, documentos y noticias/actualizaciones registradas.
+- Ofrecer filtros por categoría, fecha, vehículo, vuelo, instalación y nivel de evidencia.
+- Los resultados deben llevar directamente a la ficha o fuente correspondiente.
+
+### Favoritos y seguimiento personal
+- Permitir marcar vehículos, vuelos e instalaciones como favoritos.
+- Ofrecer una vista conjunta de los elementos guardados y sus novedades registradas.
+- Mantener el funcionamiento local y sencillo, sin exigir cuentas ni recopilar datos personales para esta primera versión.
+- Si la sincronización entre dispositivos requiere servicios externos o cuentas, dejarla para una fase posterior y documentar sus implicaciones de privacidad.
+
+### Centro de fiabilidad y trazabilidad
+- Normalizar las etiquetas de evidencia en toda la aplicación:
+  - **Oficial:** confirmado por SpaceX u organismo competente mediante una fuente primaria.
+  - **Independiente:** observación o información atribuida a una fuente identificable, sin elevarla a confirmación oficial.
+  - **Estimación/hipótesis:** interpretación o previsión no confirmada.
+  - **No disponible/no verificado:** no existe evidencia suficiente para sostener el dato.
+- Mostrar fuente, fecha del evento cuando se conozca y fecha de consulta/actualización.
+- Una fuente inaccesible, un feed sin resultados o una publicación eliminada no equivalen a confirmar que no hubo actividad.
+- Priorizar SpaceX, FAA, FCC, NASA y organismos oficiales competentes; utilizar fuentes independientes como complemento claramente identificado.
+
+### Próximos hitos del programa
+- Incorporar una sección de hitos futuros: nuevas generaciones, vuelos, recuperación/captura, repostaje orbital y evolución de instalaciones, entre otros.
+- Cada hito debe indicar su naturaleza: objetivo anunciado oficialmente, planificación comunicada, propuesta o posibilidad no confirmada.
+- Incluir fecha solo cuando esté respaldada; evitar convertir ventanas tentativas o especulación en fechas oficiales.
+- Actualizar el estado del hito conservando su historial y fuente.
+
+### Criterios de implementación y alcance
+- Los módulos deben consumir contratos de datos comunes siempre que sea posible, evitando duplicar registros y estados.
+- Las nuevas funciones deben ser útiles en móvil y escritorio, accesibles, rápidas y compatibles con la PWA.
+- No introducir cuentas, seguimiento invasivo ni dependencias de pago para las funciones básicas.
+- La cartografía satelital avanzada y el globo 3D completo siguen reservados para una fase posterior; 1.1 se limita a consolidar el mapa existente y preparar los datos.
+- La telemetría real solo se añadirá si existe una fuente legítima, verificable y con cobertura suficiente. No simular datos en directo.
+
+### Orden recomendado de ejecución
+1. Consolidar el modelo común de datos, etiquetas de evidencia y trazabilidad.
+2. Completar fichas de vehículos, pruebas y vídeos.
+3. Completar instalaciones y expedientes de misión.
+4. Incorporar seguimiento regulatorio y próximos hitos.
+5. Desarrollar comparador y buscador global.
+6. Añadir favoritos si la implementación local resulta estable y respetuosa con la privacidad.
+7. Ejecutar pruebas integrales en Safari iOS y Windows/Chrome/Edge antes de publicar.
+
+Estos bloques amplían el alcance funcional acordado, pero no cambian la regla de publicación: no fusionar ni desplegar hasta terminar la implementación, revisar las fuentes y superar las pruebas móviles y de escritorio.
