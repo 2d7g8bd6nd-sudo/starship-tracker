@@ -1,20 +1,31 @@
 # STARSHIP TRACKER
 
-Aplicación web progresiva (PWA) en español para seguir el programa Starship.
+Aplicación web progresiva (PWA) en español para seguir el programa Starship y Super Heavy.
 
-## Versión inicial
-- Interfaz adaptable a ordenador y móvil.
-- Base para inventario individual de Booster y Ship.
-- Secciones preparadas para vuelos, pruebas, avisos y documentación.
-- Enlaces a fuentes oficiales de SpaceX, FAA, FCC y NASA.
-- Preparada para instalación como PWA y caché básica.
+## Arquitectura
+- Frontend estático y adaptable, publicado con GitHub Pages.
+- Datos públicos normalizados en JSON bajo `data/`.
+- Catálogo de fuentes oficiales en `data/sources.json`.
+- Contrato de novedades en `schemas/update.schema.json`.
+- Arquitectura y reglas de verificación en `docs/ARCHITECTURE.md`.
+- La ingesta automática se desarrolla como pipeline independiente; la interfaz no contiene claves privadas.
 
-## Fiabilidad
-Esta versión no muestra estados operativos en directo ni fechas de lanzamiento sin verificar. Los datos se incorporarán con referencia a fuentes oficiales.
+## Módulos
+- Mission Control y mapa orbital conceptual.
+- Inventario e historial de Boosters y Ships.
+- Vuelos, pruebas y comparador de misiones.
+- Infraestructura y plataformas.
+- Centro de alertas y documentación regulatoria.
 
-## Publicación con GitHub Pages
-En el repositorio: Settings → Pages → Build and deployment → Deploy from a branch → main → /(root) → Save.
+## Política de evidencia
+Prioridad a SpaceX, FAA, FCC, NASA, Federal Register y autoridades oficiales de avisos. Fuentes especializadas se identifican como seguimiento independiente. Cada registro debe conservar su URL, fuente, fecha de publicación y fecha de consulta.
 
-Cuando Pages termine de publicar, la web estará en: https://2d7g8bd6nd-sudo.github.io/starship-tracker/
+Niveles: `official`, `documented`, `independent`, `estimate` y `simulation`. Una simulación nunca se presenta como telemetría real. «Sin datos disponibles» nunca se sustituye por valores inventados.
+
+## Desarrollo
+Consulta [la arquitectura](docs/ARCHITECTURE.md) y [el catálogo de fuentes](data/sources.json).
+
+## Publicación
+GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main → /(root).
 
 Proyecto independiente, no afiliado a SpaceX.
