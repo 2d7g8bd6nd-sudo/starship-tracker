@@ -125,7 +125,7 @@ const TEST_EVENTS = [
     evidenceUrl:"https://starshipdesk.com/s/masseys/",
     videoUrl:"https://nextspaceflight.com/starship/hardware/84/?testId=418",
     videoId:null,videoLabel:"Consultar registro de la prueba",
-    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867"
+    xPostUrl:"https://x.com/NASASpaceflight/status/2129005592698384886"
   },
   {
     date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de seis motores",
