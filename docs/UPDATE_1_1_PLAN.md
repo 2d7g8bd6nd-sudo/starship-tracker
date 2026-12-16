@@ -310,7 +310,7 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 
 - [x] Se ha incorporado un workflow de GitHub Actions para comprobar sintaxis de todos los archivos JavaScript, validez de los catálogos JSON y consistencia de identificadores/enlaces internos.
 - [x] La primera ejecución completa del workflow detectó un error de sintaxis en el enlace profundo del historial; se corrigió en `history.js`.
-- [ ] Pendiente: confirmar una ejecución verde del workflow sobre el último commit después de esa corrección y las últimas mejoras.
+- [x] El workflow de GitHub Actions ha superado sintaxis JavaScript, validación JSON y comprobaciones de integridad de catálogos/enlaces en el commit de validación actual.
 - [ ] Pendiente: pruebas de interacción visual en Safari de iPhone y Windows/Chrome/Edge (no sustituibles por validaciones estáticas).
 - [ ] Pendiente: revisar los datos de resultados de vuelo contra las páginas primarias de SpaceX y actualizar el feed de fuentes si aparecen documentos nuevos.
 - [ ] No fusionar ni desplegar mientras queden pendientes los puntos anteriores.
