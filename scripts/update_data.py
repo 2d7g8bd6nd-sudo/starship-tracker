@@ -78,7 +78,8 @@ def make_item(item_id, title, summary, url, published, source, category):
 
 
 def is_starship_relevant(item):
-    return bool(RELEVANCE_RE.search(
+    # A generic SpaceX mention is not sufficient: keep only records explicitly about Starship.
+    return bool(STARSHIP_RE.search(
         str(item.get("title", "")) + " " + str(item.get("summary", ""))
     ))
 
