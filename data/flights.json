@@ -722,7 +722,10 @@
       "source": "Seguimiento regulatorio y operacional · no es ventana confirmada por SpaceX",
       "status": "Objetivo reportado · pendiente de confirmación",
       "stages": [],
-      "evidence_level": "reported_objective"
+      "evidence_level": "reported_objective",
+      "target_at": "2026-12-20T22:00:00+01:00",
+      "target_confidence": "reported",
+      "target_note": "Objetivo de planificación reportado; no constituye una ventana confirmada por SpaceX."
     }
   ]
 }
