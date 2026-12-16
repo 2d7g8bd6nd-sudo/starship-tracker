@@ -24,6 +24,10 @@ for (const vehicle of vehicles.vehicles) {
     testIds.add(test.id);
   }
 }
+assert.equal(flights.flights.find(f => f.id === 13).stages.find(s => s.type === "booster").recovery, "No recuperado", "Flight 13 booster result must match SpaceX primary report");
+assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === "booster").recovery, "Capturado por la torre", "Flight 15 booster catch must be represented");
+assert.ok(flights.flights.find(f => f.id === 12).comparison.timeline.length > 0, "Flight 12 official timeline must be present");
+assert.equal(flights.flights.find(f => f.id === 16).evidence_level, "reported_objective", "Flight 16 target must be labeled as reported, not confirmed");
 for (const flight of flights.flights) {
   assert.ok(Number.isInteger(flight.id) && flight.name && flight.date && flight.url, "each flight needs id, name, date and source");
   assert.ok(Array.isArray(flight.stages), "each flight needs a stages array");
