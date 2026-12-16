@@ -1,5 +1,5 @@
-const CACHE="starship-tracker-v31";
-const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./compare.html","./compare.js","./nav.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js"];
+const CACHE="starship-tracker-v32";
+const ASSETS=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./compare.html","./compare.js","./nav.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./data/sources.json","./data/updates.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
 self.addEventListener("fetch",event=>{
