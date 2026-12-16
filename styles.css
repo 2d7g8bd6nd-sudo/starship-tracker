@@ -365,3 +365,20 @@
 @media(max-width:1120px){.mission-dashboard-layout{grid-template-columns:165px minmax(0,1fr)}.dashboard-primary-grid{grid-template-columns:minmax(0,1.4fr) minmax(220px,.9fr)}.dashboard-lower-grid{grid-template-columns:1fr 1fr}.mission-status-panel{grid-column:1/-1}}
 @media(max-width:760px){.mission-dashboard-layout{display:block;min-height:0}.mission-sidebar{position:static;height:auto;min-height:0;flex-direction:row;align-items:center;overflow-x:auto;padding:9px 12px;border-right:0;border-bottom:1px solid #1b2c40;gap:5px;scrollbar-width:thin}.sidebar-label,.sidebar-bottom{display:none}.sidebar-link{flex:0 0 auto;padding:9px 10px;font-size:9px}.sidebar-link>span{font-size:13px;width:auto}.mission-workspace{padding:18px 13px 30px}.dashboard-hero{align-items:flex-start;flex-direction:column}.dashboard-hero .mission-topline{width:100%;justify-content:space-between}.dashboard-primary-grid{grid-template-columns:1fr}.dashboard-primary-grid .orbital-map{min-height:190px}.telemetry-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:15px}.telemetry-panel .dashboard-panel-head,.telemetry-panel .telemetry-tabs,.telemetry-panel .telemetry-footnote{grid-column:1/-1}.telemetry-group{padding:10px 0}.dashboard-lower-grid{grid-template-columns:1fr 1fr}.mission-status-panel{grid-column:1/-1}}
 @media(max-width:520px){.dashboard-console .mission-summary{align-items:flex-start;flex-direction:column;gap:12px}.dashboard-console .mission-window{text-align:left}.dashboard-console .mission-alert{align-items:flex-start;flex-direction:column;gap:5px}.dashboard-console .mission-alert p{line-height:1.5}.dashboard-metrics{grid-template-columns:1fr 1fr}.dashboard-metrics article:last-child{grid-column:1/-1}.dashboard-lower-grid{grid-template-columns:1fr}.mission-status-panel{grid-column:auto}.telemetry-panel{grid-template-columns:1fr}.telemetry-panel .telemetry-group{grid-column:1}.earth-preview{height:160px}.earth-preview-meta{flex-direction:column;gap:3px}.dashboard-primary-grid .orbital-stage-controls{overflow-x:auto}.dashboard-primary-grid .orbital-readout{grid-template-columns:1fr}.dashboard-primary-grid .orbital-readout-units{grid-template-columns:1fr 1fr}}
+
+
+/* Centro de alertas: estado individual de cada integración */
+.feed-source-status{display:grid;gap:8px;margin:14px 0}
+.feed-source-row{display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:10px;align-items:center;padding:11px 12px;border:1px solid #ffffff16;border-radius:9px;background:#07132188}
+.feed-source-copy{display:grid;gap:4px;min-width:0}
+.feed-source-copy b{font-size:11px;color:#e8f0f8}
+.feed-source-copy small{font-size:9px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.source-state{font-size:8px;letter-spacing:.08em;font-weight:850;padding:5px 7px;border-radius:20px;white-space:nowrap}
+.source-ok{color:#8de3c7;background:#174a3b88}
+.source-partial{color:#f3d28b;background:#58431e88}
+.source-error{color:#ffaaa5;background:#612b2b88}
+.source-not_configured{color:#c3d0df;background:#34465b88}
+.feed-source-row>a{color:var(--accent);text-decoration:none;font-weight:800;text-align:center}
+.empty-source-state{font-size:10px;color:var(--muted);padding:10px}
+.alerts-official-links{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:14px}
+@media(max-width:420px){.feed-source-row{grid-template-columns:minmax(0,1fr) auto}.feed-source-row>a{display:none}.source-state{font-size:7px;padding:4px 6px}}
