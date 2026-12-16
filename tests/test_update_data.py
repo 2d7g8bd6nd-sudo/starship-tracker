@@ -62,7 +62,7 @@ class UpdateDataTests(unittest.TestCase):
 
     def test_fcc_edocs_rss_keeps_only_starship_relevant_official_items(self):
         rss = b"""<?xml version="1.0"?><rss><channel>
-        <item><title>SpaceX Starship license action</title><description>Official FCC notice about Starship.</description><link>https://docs.fcc.gov/public/attachments/DA-1A1.pdf</link><pubDate>Tue, 16 Dec 2026 10:00:00 GMT</pubDate><guid>DA-1</guid></item>
+        <item><title>SpaceX Starship license action</title><description>Official FCC notice about Starship & launch licensing.</description><link>https://docs.fcc.gov/public/attachments/DA-1A1.pdf</link><pubDate>Tue, 16 Dec 2026 10:00:00 GMT</pubDate><guid>DA-1</guid></item>
         <item><title>Unrelated FCC notice</title><description>Routine telecom filing.</description><link>https://docs.fcc.gov/public/attachments/DA-2A1.pdf</link></item>
         </channel></rss>"""
         with patch.object(MODULE, "fetch", return_value=rss):
