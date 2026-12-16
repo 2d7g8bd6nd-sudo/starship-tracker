@@ -14,6 +14,8 @@
    list.innerHTML=feed.sources.map(s=>'<article class="data-quality-source"><div><b>'+esc(s.name)+'</b><small>'+esc(s.note||s.error||((s.items_found??"—")+" registros encontrados"))+'</small></div><span class="data-quality-state '+esc(s.status||"pending")+'">'+esc(labels[s.status]||"Sin estado")+'</span><a href="'+esc(s.url||"#")+'" target="_blank" rel="noopener">Fuente ↗</a></article>').join("");
    if(limits&&feed.limitations)limits.innerHTML='<b>Limitaciones conocidas</b><p>'+esc(feed.limitations)+'</p>';
    if(updated)updated.textContent="Última comprobación del feed: "+date(feed.generated_at)+" · Intervalo previsto: "+esc(feed.interval_hours||"—")+" h · Estado general: "+esc(feed.status||"sin indicar")+".";
+   const heroUpdated=document.querySelector("#hero-feed-updated");
+   if(heroUpdated)heroUpdated.textContent="Seguimiento independiente · Feed comprobado: "+date(feed.generated_at);
   })
   .catch(error=>{
    summary.innerHTML='<p class="data-note">No se pudo verificar el estado del feed: '+esc(error.message)+'. No se muestran estados anteriores como si fueran actuales.</p>';
