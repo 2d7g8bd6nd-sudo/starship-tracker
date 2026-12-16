@@ -147,6 +147,19 @@
       "url": "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss",
       "format": "rss",
       "coverage": "Publicaciones oficiales recientes de la FCC; el motor filtra documentos que mencionan explícitamente Starship, SpaceX, Starbase o Boca Chica."
+    },
+    {
+      "id": "fcc_icfs",
+      "name": "FCC — Space Bureau / ICFS",
+      "organization": "FCC",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "communications"
+      ],
+      "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
+      "format": "documents",
+      "coverage": "Documentos oficiales de referencia sobre la solicitud SAT-LOA-20241218-00288 para operar sistemas espaciales a bordo de Starship. ICFS gestiona licencias espaciales; no confundir con ECFS ni con una licencia de lanzamiento FAA."
     }
   ]
 }
