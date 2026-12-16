@@ -1,0 +1,18 @@
+(() => {
+const root=document.querySelector("#vehicle-detail-root"), requested=new URLSearchParams(location.search).get("id");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link=(url,label)=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' ↗</a>':'<span>No disponible</span>';
+async function render(){
+if(!requested){root.innerHTML='<article class="notice"><b>Vehículo no especificado</b><p>Vuelve al inventario y selecciona una unidad.</p></article>';return;}
+try{
+const response=await fetch("./data/vehicles.json",{cache:"no-cache"});if(!response.ok)throw new Error("No se pudo consultar el catálogo.");
+const catalogue=await response.json(),v=catalogue.vehicles.find(x=>x.id.toLowerCase()===requested.toLowerCase());
+if(!v){root.innerHTML='<article class="notice"><b>Vehículo no encontrado</b><p>No existe una ficha para ese identificador.</p></article>';return;}
+const milestones=(v.milestones||[]).slice().reverse().map(x=>'<article class="vehicle-history-card"><div class="history-symbol">·</div><div class="history-body"><div class="history-meta"><span>'+esc(x.date)+'</span><span>'+esc(x.level)+'</span></div><h4>'+esc(x.event)+'</h4></div></article>').join("");
+const flights=(v.flights||[]).map(x=>'<article class="vehicle-history-card"><div class="history-body"><h4>'+esc(x.name)+'</h4><p>'+esc(x.role)+'</p>'+link(x.url,"Consultar página oficial de misión")+'</div></article>').join("")||'<p class="data-note">No hay una asignación de vuelo registrada con evidencia suficiente.</p>';
+root.innerHTML='<div class="vehicle-detail-heading"><div class="symbol">'+(v.type==="booster"?"B":"S")+'</div><div><p class="eyebrow">'+(v.type==="booster"?"SUPER HEAVY · BOOSTER":"STARSHIP · SHIP")+'</p><h1>'+esc(v.id)+'</h1><p class="section-lead">'+esc(v.summary)+'</p><span class="state">'+esc(v.status)+'</span></div></div><div class="vehicle-detail-stats"><article><span>Fase registrada</span><strong>'+esc(v.phase)+'</strong></article><article><span>Última ubicación registrada</span><strong>'+esc(v.location)+'</strong></article><article><span>Estado de ensamblaje</span><strong>'+(v.built?"Ensamblaje completo / vehículo integrado":"Fabricación o estructura incompleta")+'</strong></article><article><span>Nivel de evidencia</span><strong>'+esc(v.evidence)+'</strong></article></div><section class="vehicle-detail-section"><p class="eyebrow">VEHICLE TIMELINE</p><h2>Historial de fabricación y pruebas</h2><div class="vehicle-detail-timeline">'+(milestones||'<p class="data-note">No hay hitos registrados.</p>')+'</div></section><section class="vehicle-detail-section"><p class="eyebrow">MISSION RECORD</p><h2>Vuelos y asignaciones</h2><div class="vehicle-detail-timeline">'+flights+'</div></section><section class="vehicle-detail-section"><p class="eyebrow">SOURCE TRACEABILITY</p><h2>Fuentes y fiabilidad</h2><div class="notice"><b>Cómo interpretar esta ficha</b><p>'+esc(catalogue.disclaimer)+'</p><p>La ausencia de un evento en esta ficha no demuestra que no haya ocurrido.</p><p>'+link(v.source,"Abrir fuente de seguimiento")+'</p><p>Última revisión del catálogo: '+esc(catalogue.updated_at)+'</p></div></section>';
+document.title=v.id+" · STARSHIP TRACKER";
+}catch(e){root.innerHTML='<article class="notice"><b>No se pudo cargar el expediente</b><p>'+esc(e.message)+'</p><p>Comprueba la conexión e inténtalo de nuevo.</p></article>';}
+}
+render();
+})();
