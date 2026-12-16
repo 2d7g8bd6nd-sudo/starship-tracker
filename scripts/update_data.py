@@ -477,7 +477,6 @@ def main():
         ("Federal Register", "https://www.federalregister.gov/api/v1/documents.json", collect_federal_register),
         ("FAA", "https://www.faa.gov/space/stakeholder_engagement/spacex_starship", collect_faa_documents),
         ("FCC — EDOCS", "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss", collect_fcc_edocs),
-        ("FCC — Space Bureau / ICFS (documentos base)", "https://www.fcc.gov/reports-research/guides/international-bureau-filing-system-ibfs", collect_fcc_icfs_reference),
         ("U.S. Coast Guard / NAVCEN", "https://www.navcen.uscg.gov/subscribe-email-rss-feeds", collect_uscg),
     ]
     for name, source_url, collector in collectors:
@@ -505,6 +504,19 @@ def main():
             source_results.append({"name": name, "url": source_url, "status": "error",
                                    "error": str(exc)[:300]})
             print(errors[-1], file=sys.stderr)
+
+    # Seed verified FCC Starship licensing documents; this is a curated reference set, not a live ICFS feed.
+    icfs_items = collect_fcc_icfs_reference()
+    for item in icfs_items:
+        validate_item(item)
+        by_id[item["id"]] = item
+    source_results.append({
+        "name": "FCC — Space Bureau / ICFS (documentos base)",
+        "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
+        "status": "reference",
+        "items_found": len(icfs_items),
+        "note": "Dos documentos oficiales de referencia sobre la solicitud y su concesión condicionada; ICFS es el expediente de licencias espaciales, no un feed automático."
+    })
 
     # FAA's legacy NOTAM API is not treated as current: the FAA is transitioning to NMS.
     source_results.append({
