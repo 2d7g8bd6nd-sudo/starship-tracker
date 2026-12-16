@@ -9,7 +9,7 @@
       "date": "22 mayo 2026",
       "summary": "V3 · primer vuelo de Starship y Super Heavy V3 · 20 simuladores + 2 Starlink modificados",
       "url": "https://www.spacex.com/launches/starship-flight-12/",
-      "source": "SpaceX",
+      "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
       "stages": [
         {
@@ -74,9 +74,101 @@
             "No"
           ]
         ],
-        "timeline": [],
-        "note": "La página oficial consultada describe la secuencia y los resultados, pero no ofrece una tabla de tiempos T+ legible para todos los hitos."
-      }
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "00:00:45",
+            "Max Q",
+            "ambas"
+          ],
+          [
+            "00:02:22",
+            "MECO Super Heavy",
+            "booster"
+          ],
+          [
+            "00:02:24",
+            "Hot-staging y separación",
+            "ambas"
+          ],
+          [
+            "00:02:30",
+            "Inicio boostback",
+            "booster"
+          ],
+          [
+            "00:03:30",
+            "Fin boostback",
+            "booster"
+          ],
+          [
+            "00:06:34",
+            "Inicio encendido de aterrizaje Booster",
+            "booster"
+          ],
+          [
+            "00:06:59",
+            "Fin encendido de aterrizaje / amerizaje Booster",
+            "booster"
+          ],
+          [
+            "00:08:11",
+            "Corte de motores Ship",
+            "ship"
+          ],
+          [
+            "00:17:37",
+            "Inicio demostración de despliegue",
+            "ship"
+          ],
+          [
+            "00:27:15",
+            "Fin demostración de despliegue",
+            "ship"
+          ],
+          [
+            "00:38:37",
+            "Demostración de reencendido Raptor",
+            "ship"
+          ],
+          [
+            "00:47:47",
+            "Entrada atmosférica",
+            "ship"
+          ],
+          [
+            "01:02:29",
+            "Transónico",
+            "ship"
+          ],
+          [
+            "01:03:08",
+            "Subsónico",
+            "ship"
+          ],
+          [
+            "01:05:06",
+            "Inicio encendido de aterrizaje",
+            "ship"
+          ],
+          [
+            "01:05:08",
+            "Maniobra de giro de aterrizaje",
+            "ship"
+          ],
+          [
+            "01:05:26",
+            "Fin encendido y amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "note": "Tiempos aproximados publicados en la cronología oficial de SpaceX."
+      },
+      "evidence_level": "official"
     },
     {
       "id": 13,
@@ -84,14 +176,14 @@
       "date": "24 julio 2026",
       "summary": "Segundo vuelo de Starship y Super Heavy V3 · 20 Starlink V3",
       "url": "https://www.spacex.com/launches/starship-flight-13/",
-      "source": "SpaceX",
+      "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
       "stages": [
         {
           "type": "booster",
           "name": "Super Heavy V3 · vehículo de Flight 13",
-          "result": "Resultado de recuperación pendiente de reconciliación",
-          "recovery": "No confirmado",
+          "result": "Completó la parte de alto empuje del boostback; el encendido de aterrizaje terminó en amerizaje brusco en el Golfo.",
+          "recovery": "No recuperado",
           "grade": "No concluyente",
           "detail": "Los registros anteriores del proyecto no coinciden sobre el desenlace del Booster. Se evita presentar una recuperación o pérdida como confirmada hasta contrastar el informe primario."
         },
@@ -112,10 +204,10 @@
         "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
         "payload": "20 Starlink V3",
         "booster": {
-          "result": "Resultado de recuperación pendiente de reconciliación",
-          "grade": "No concluyente",
-          "detail": "Los registros anteriores del proyecto no coinciden sobre el desenlace del Booster. Se evita presentar una recuperación o pérdida como confirmada hasta contrastar el informe primario.",
-          "recovery": "No confirmado"
+          "result": "Amerizaje brusco del Booster en el Golfo",
+          "grade": "Objetivos parciales",
+          "detail": "SpaceX confirma que el Booster completó la parte de alto empuje del boostback, terminó el encendido antes de tiempo e intentó reencender para el aterrizaje, pero acabó en un amerizaje brusco.",
+          "recovery": "No recuperado"
         },
         "ship": {
           "result": "Amerizaje suave e íntegra en el Índico",
@@ -241,7 +333,8 @@
             "ship"
           ]
         ]
-      }
+      },
+      "evidence_level": "official"
     },
     {
       "id": 14,
@@ -249,7 +342,7 @@
       "date": "28 septiembre 2026",
       "summary": "Primer vuelo orbital de Starship · 26 Starlink V3",
       "url": "https://www.spacex.com/launches/starship-flight-14",
-      "source": "SpaceX",
+      "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
       "stages": [
         {
@@ -421,7 +514,8 @@
             "ship"
           ]
         ]
-      }
+      },
+      "evidence_level": "official"
     },
     {
       "id": 15,
@@ -429,7 +523,7 @@
       "date": "13–14 noviembre 2026",
       "summary": "Primer vuelo de Starship V3 y Super Heavy V3 con captura de ambas etapas en la torre de Starbase.",
       "url": "https://www.spacex.com/launches/starship-flight-15",
-      "source": "SpaceX · ficha oficial de Flight 15",
+      "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
       "stages": [
         {
@@ -616,7 +710,8 @@
             "ship"
           ]
         ]
-      }
+      },
+      "evidence_level": "official"
     },
     {
       "id": 16,
@@ -624,9 +719,10 @@
       "date": "Objetivo: 20 diciembre 2026",
       "summary": "Próxima misión prevista. La fecha y la ventana siguen sujetas a cambios y a las autorizaciones aplicables.",
       "url": "https://www.spacex.com/launches/starship-flight-16",
-      "source": "SpaceX",
+      "source": "Objetivo de planificación · sujeto a confirmación oficial",
       "status": "Próximo · objetivo publicado",
-      "stages": []
+      "stages": [],
+      "evidence_level": "objective"
     }
   ]
 }
