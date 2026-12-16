@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T11:54:16.496004+00:00",
+  "generated_at": "2026-12-16T11:54:29.801608+00:00",
   "interval_hours": 3,
   "status": "partial",
   "sources": [
@@ -66,7 +66,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658770+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795157+00:00"
     },
     {
       "id": "2026-20963",
@@ -79,7 +79,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658831+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795210+00:00"
     },
     {
       "id": "2026-19897",
@@ -92,7 +92,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658881+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795256+00:00"
     },
     {
       "id": "2026-18135",
@@ -105,7 +105,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658906+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795281+00:00"
     },
     {
       "id": "2026-15089",
@@ -118,7 +118,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658929+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795303+00:00"
     },
     {
       "id": "2026-14148",
@@ -131,7 +131,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658952+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795328+00:00"
     },
     {
       "id": "2026-03291",
@@ -144,7 +144,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.658986+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795363+00:00"
     },
     {
       "id": "2026-02108",
@@ -157,7 +157,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659009+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795386+00:00"
     },
     {
       "id": "2025-23314",
@@ -170,7 +170,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659024+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795401+00:00"
     },
     {
       "id": "2025-18523",
@@ -183,7 +183,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659045+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795422+00:00"
     },
     {
       "id": "2025-18411",
@@ -196,7 +196,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659072+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795450+00:00"
     },
     {
       "id": "2025-14888",
@@ -209,7 +209,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659099+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795478+00:00"
     },
     {
       "id": "2025-09079",
@@ -222,7 +222,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659119+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795500+00:00"
     },
     {
       "id": "2025-08232",
@@ -235,7 +235,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659138+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795520+00:00"
     },
     {
       "id": "2024-27533",
@@ -248,7 +248,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659171+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795553+00:00"
     },
     {
       "id": "2024-24561",
@@ -261,7 +261,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659197+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795599+00:00"
     },
     {
       "id": "2024-16983",
@@ -274,7 +274,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659225+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795630+00:00"
     },
     {
       "id": "2024-10149",
@@ -287,7 +287,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659265+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795675+00:00"
     },
     {
       "id": "2024-05648",
@@ -300,7 +300,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659286+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795699+00:00"
     },
     {
       "id": "2024-03554",
@@ -313,7 +313,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659316+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795733+00:00"
     },
     {
       "id": "2023-25722",
@@ -326,7 +326,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659345+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795764+00:00"
     },
     {
       "id": "2023-25429",
@@ -339,7 +339,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659382+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795805+00:00"
     },
     {
       "id": "2023-08325",
@@ -352,7 +352,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659412+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795837+00:00"
     },
     {
       "id": "2022-12888",
@@ -365,7 +365,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.659449+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.795862+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -378,7 +378,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.752900+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.881037+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -391,7 +391,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-16T11:54:14.752853+00:00"
+      "retrieved_at": "2026-12-16T11:54:27.880990+00:00"
     }
   ]
 }
