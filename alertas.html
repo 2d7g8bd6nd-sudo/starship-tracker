@@ -43,12 +43,12 @@
 <div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Comprobación programada cada 3 horas</b><small id="feed-updated">Esperando la primera actualización automática…</small></div></div>
 <p>El motor consulta fuentes primarias y muestra por separado las integraciones activas, las que han fallado y las que necesitan credenciales.</p>
 <div id="feed-source-status" class="feed-source-status" aria-live="polite"><p class="empty-source-state">Comprobando disponibilidad de fuentes…</p></div>
-<p class="alerts-caveat">Los avisos FAA NOTAM y los expedientes FCC ECFS requieren claves API para una consulta automática. Hasta configurarlas, se enlazan sus buscadores oficiales pero no se anuncian como integraciones activas. Los avisos marítimos se filtran por menciones explícitas a Starship, SpaceX, Starbase o Boca Chica; algunos avisos de zona pueden no nombrar el programa.</p>
+<p class="alerts-caveat">La FAA está migrando el sistema NOTAM a NMS: el acceso automático requiere autorización técnica de la FAA, no una clave del sistema antiguo. La FCC ya se consulta mediante su RSS oficial de publicaciones; ECFS se activa con una clave Data.gov y expedientes confirmados. NAVCEN puede bloquear consultas automatizadas y algunos avisos marítimos no mencionan Starship por su nombre.</p>
 <div class="alerts-official-links">
 <a class="text-link" href="https://www.spacex.com/updates/" target="_blank" rel="noopener">SpaceX Updates ↗</a>
 <a class="text-link" href="https://www.faa.gov/space/stakeholder_engagement/spacex_starship" target="_blank" rel="noopener">FAA Starship ↗</a>
-<a class="text-link" href="https://notams.aim.faa.gov/notamSearch/" target="_blank" rel="noopener">FAA NOTAM Search ↗</a>
-<a class="text-link" href="https://www.fcc.gov/ecfs/" target="_blank" rel="noopener">FCC ECFS ↗</a>
+<a class="text-link" href="https://www.faa.gov/about/initiatives/notam" target="_blank" rel="noopener">FAA NOTAM / NMS ↗</a>
+<a class="text-link" href="https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss" target="_blank" rel="noopener">FCC publicaciones RSS ↗</a><a class="text-link" href="https://www.fcc.gov/ecfs/help/public_api" target="_blank" rel="noopener">FCC ECFS API ↗</a>
 <a class="text-link" href="https://www.navcen.uscg.gov/subscribe-email-rss-feeds" target="_blank" rel="noopener">USCG NAVCEN ↗</a>
 </div>
 </article>
