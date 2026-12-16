@@ -85,6 +85,29 @@ class UpdateDataTests(unittest.TestCase):
         self.assertNotIn("secret-test-key", items[0]["url"])
         self.assertIn("api_key=secret-test-key", mocked.call_args.args[0])
 
+    def test_space_x_reference_tied_to_starbase_is_relevant(self):
+        item = {"title": "SpaceX operations", "summary": "Boca Chica and Starbase"}
+        self.assertTrue(MODULE.is_starship_relevant(item))
+
+    def test_fcc_icfs_seed_records_are_official_and_clearly_scoped(self):
+        items = MODULE.collect_fcc_icfs_reference()
+        self.assertEqual(len(items), 2)
+        self.assertTrue(all(item["source"] == "FCC — Space Bureau / ICFS" for item in items))
+        self.assertTrue(all("licencia de lanzamiento" in item["summary"] for item in items))
+        for item in items:
+            MODULE.validate_item(item)
+
+    def test_ecfs_errors_do_not_leak_api_key(self):
+        from urllib.error import HTTPError
+        error = HTTPError(
+            "https://publicapi.fcc.gov/ecfs/filings?api_key=secret-test-key",
+            401, "Unauthorized", {}, None
+        )
+        with patch.object(MODULE, "fetch", side_effect=error):
+            with self.assertRaises(RuntimeError) as raised:
+                MODULE.collect_fcc_ecfs("secret-test-key", ["22-271"])
+        self.assertNotIn("secret-test-key", str(raised.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
