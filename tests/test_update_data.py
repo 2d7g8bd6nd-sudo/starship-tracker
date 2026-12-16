@@ -1,5 +1,7 @@
 import importlib.util
 import unittest
+from unittest.mock import patch
+import json
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "update_data.py"
@@ -57,6 +59,31 @@ class UpdateDataTests(unittest.TestCase):
         item["evidence_level"] = "independent"
         with self.assertRaises(ValueError):
             MODULE.validate_item(item)
+
+    def test_fcc_edocs_rss_keeps_only_starship_relevant_official_items(self):
+        rss = b"""<?xml version="1.0"?><rss><channel>
+        <item><title>SpaceX Starship license action</title><description>Official FCC notice about Starship.</description><link>https://docs.fcc.gov/public/attachments/DA-1A1.pdf</link><pubDate>Tue, 16 Dec 2026 10:00:00 GMT</pubDate><guid>DA-1</guid></item>
+        <item><title>Unrelated FCC notice</title><description>Routine telecom filing.</description><link>https://docs.fcc.gov/public/attachments/DA-2A1.pdf</link></item>
+        </channel></rss>"""
+        with patch.object(MODULE, "fetch", return_value=rss):
+            items = MODULE.collect_fcc_edocs()
+        self.assertEqual(len(items), 1)
+        self.assertIn("Starship", items[0]["title"])
+        self.assertEqual(items[0]["source"], "FCC — EDOCS")
+        MODULE.validate_item(items[0])
+
+    def test_fcc_ecfs_docket_filter_uses_secret_without_exposing_it_in_records(self):
+        payload = {"filing": [{
+            "id": 123, "description": "SpaceX Starship spacecraft filing",
+            "url": "https://www.fcc.gov/ecfs/document/123",
+            "date_disseminated": "2026-12-16",
+            "filers": [{"name": "Space Exploration Holdings, LLC"}]
+        }]}
+        with patch.object(MODULE, "fetch", return_value=json.dumps(payload).encode("utf-8")) as mocked:
+            items = MODULE.collect_fcc_ecfs("secret-test-key", ["22-271"])
+        self.assertEqual(len(items), 1)
+        self.assertNotIn("secret-test-key", items[0]["url"])
+        self.assertIn("api_key=secret-test-key", mocked.call_args.args[0])
 
 
 if __name__ == "__main__":
