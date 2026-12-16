@@ -521,18 +521,18 @@
       "id": 15,
       "name": "Flight 15",
       "date": "13–14 noviembre 2026",
-      "summary": "Primer vuelo de Starship V3 y Super Heavy V3 con captura de ambas etapas en la torre de Starbase.",
+      "summary": "La Ship fue capturada por la torre de Starbase; el Booster abortó su retorno y realizó un desvío controlado hacia el Golfo de México.",
       "url": "https://www.spacex.com/launches/starship-flight-15",
       "source": "SpaceX · ficha oficial de misión",
       "status": "Vuelo realizado",
       "stages": [
         {
           "type": "booster",
-          "name": "Super Heavy V3 · Booster de Flight 15",
-          "result": "Completó el boostback, el encendido de aterrizaje y fue capturado por la torre de Starbase.",
-          "recovery": "Capturado por la torre",
-          "grade": "Hito de recuperación completado",
-          "detail": "La cronología oficial de SpaceX registra el apagado del encendido de aterrizaje y la captura del Booster en la torre."
+          "name": "Super Heavy · Booster de Flight 15",
+          "result": "Abortó el intento de captura y se desvió a una zona de amerizaje en el Golfo de México; terminó destruido tras el amerizaje.",
+          "recovery": "No recuperado · amerizaje en el Golfo",
+          "grade": "Captura abortada",
+          "detail": "SpaceX informó que el boostback terminó antes de lo previsto por una alarma de masa de combustible baja. El sistema de guiado detectó que el Booster no estaba en posición para la captura y activó el desvío de seguridad hacia el Golfo."
         },
         {
           "type": "ship",
@@ -547,14 +547,14 @@
         "name": "Flight 15",
         "date": "13–14 noviembre 2026",
         "url": "https://www.spacex.com/launches/starship-flight-15",
-        "version": "Primer vuelo de Starship V3 y Super Heavy V3 con captura de ambas etapas",
+        "version": "Primera captura de Starship; Booster desviado al Golfo",
         "engines": "33 Raptor 3 en Booster · 6 Raptor 3 en Ship",
         "payload": "26 Starlink V3",
         "booster": {
-          "result": "Captura del Super Heavy en la torre",
-          "grade": "Hito de recuperación completado",
-          "detail": "La cronología oficial de SpaceX registra el apagado del encendido de aterrizaje y la captura del Booster en la torre durante Flight 15.",
-          "recovery": "Capturado por la torre"
+          "result": "Captura abortada · amerizaje en el Golfo",
+          "grade": "No recuperado",
+          "detail": "El boostback terminó antes de lo previsto por una alarma de masa de combustible baja. El sistema de guiado abortó correctamente el intento de captura y desvió el Booster hacia una zona de amerizaje en el Golfo de México.",
+          "recovery": "No recuperado · amerizaje en el Golfo"
         },
         "ship": {
           "result": "Captura en la torre de Starbase",
@@ -585,7 +585,7 @@
           ],
           [
             "Recuperación Booster",
-            "Sí · Mechazilla"
+            "No · Desvío al Golfo"
           ]
         ],
         "timeline": [
@@ -626,7 +626,7 @@
           ],
           [
             "00:06:35",
-            "Fin del encendido de aterrizaje y captura del Booster",
+            "Fin del encendido de aterrizaje; desvío de seguridad al Golfo",
             "booster"
           ],
           [
