@@ -324,3 +324,14 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Los enlaces del historial permiten comparar vuelos consecutivos.
 - [x] Caché PWA actualizada a v51.
 - [ ] Pendiente: ejecutar el workflow tras esta consolidación y hacer pruebas visuales/funcionales en Safari iOS y escritorio.
+
+
+## Estado de implementación — reconciliación de fuentes primarias
+
+- [x] Flight 12: cronología T+ completada con los tiempos aproximados publicados por SpaceX.
+- [x] Flight 13: resultado del Booster corregido a amerizaje brusco, de acuerdo con SpaceX; no queda como «no confirmado».
+- [x] Flight 15: captura del Booster y de Starship reflejada como resultado oficial de la misión.
+- [x] Flight 16: objetivo del 20 de diciembre etiquetado como reportado y sujeto a confirmación; no se presenta como ventana confirmada por SpaceX.
+- [x] El catálogo distingue vuelos completados con ficha oficial de objetivos de planificación.
+- [x] Caché PWA actualizada a v52.
+- [ ] Pendiente: ejecutar validación y pruebas de interfaz en Safari iOS y escritorio.
