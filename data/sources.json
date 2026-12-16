@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16",
+  "policy": "Priorizar fuentes primarias. El seguimiento independiente nunca se etiqueta como oficial.",
+  "sources": [
+    {
+      "id": "spacex_launches",
+      "name": "SpaceX — Launches",
+      "organization": "SpaceX",
+      "source_type": "official_primary",
+      "category": [
+        "launches",
+        "missions"
+      ],
+      "url": "https://www.spacex.com/launches/",
+      "format": "web",
+      "coverage": "Comunicaciones y fichas de lanzamientos publicadas por SpaceX."
+    },
+    {
+      "id": "spacex_updates",
+      "name": "SpaceX — Updates",
+      "organization": "SpaceX",
+      "source_type": "official_primary",
+      "category": [
+        "vehicles",
+        "tests",
+        "infrastructure",
+        "missions"
+      ],
+      "url": "https://www.spacex.com/updates/",
+      "format": "web",
+      "coverage": "Actualizaciones oficiales del programa."
+    },
+    {
+      "id": "faa_starship",
+      "name": "FAA — SpaceX Starship",
+      "organization": "FAA",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "environmental"
+      ],
+      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship",
+      "format": "web",
+      "coverage": "Expedientes, participación pública y documentación ambiental de Starship."
+    },
+    {
+      "id": "faa_notams",
+      "name": "FAA — NOTAM Search",
+      "organization": "FAA",
+      "source_type": "official_primary",
+      "category": [
+        "notams",
+        "operations"
+      ],
+      "url": "https://notams.aim.faa.gov/notamSearch/",
+      "format": "web",
+      "coverage": "Avisos aeronáuticos publicados por FAA; cada aviso debe verificarse por identificador, área y vigencia."
+    },
+    {
+      "id": "fcc_ecfs",
+      "name": "FCC — Electronic Comment Filing System",
+      "organization": "FCC",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "communications"
+      ],
+      "url": "https://www.fcc.gov/ecfs/",
+      "format": "web",
+      "coverage": "Expedientes y presentaciones públicas de FCC."
+    },
+    {
+      "id": "nasa_news",
+      "name": "NASA — News Releases RSS",
+      "organization": "NASA",
+      "source_type": "official_primary",
+      "category": [
+        "missions",
+        "news"
+      ],
+      "url": "https://www.nasa.gov/news-release/feed/",
+      "format": "rss",
+      "coverage": "Comunicados oficiales; filtrar por relevancia real para Starship."
+    },
+    {
+      "id": "federal_register",
+      "name": "Federal Register — Public API",
+      "organization": "U.S. Government Publishing Office",
+      "source_type": "official_primary",
+      "category": [
+        "regulatory",
+        "environmental"
+      ],
+      "url": "https://www.federalregister.gov/developers/documentation/api/v1",
+      "format": "api",
+      "coverage": "Documentos regulatorios publicados en Federal Register."
+    },
+    {
+      "id": "uscg_navcen",
+      "name": "USCG NAVCEN — Notices to Mariners",
+      "organization": "U.S. Coast Guard",
+      "source_type": "official_primary",
+      "category": [
+        "maritime_notices",
+        "operations"
+      ],
+      "url": "https://www.navcen.uscg.gov/",
+      "format": "web",
+      "coverage": "Avisos oficiales de navegación y seguridad marítima."
+    }
+  ]
+}
