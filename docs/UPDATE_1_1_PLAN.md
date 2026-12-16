@@ -359,5 +359,5 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 
 - [x] Se añade una prueba de humo con Chromium para escritorio y viewport móvil.
 - [x] Comprueba inventario, vuelos, pruebas, buscador, expediente de vehículo, enlaces profundos del comparador, controles de Mission Control e instalaciones.
-- [ ] Pendiente: ejecutar el nuevo bloque de navegador en GitHub Actions y corregir cualquier fallo.
+- [x] Prueba de humo Chromium superada en GitHub Actions para escritorio y viewport móvil.
 - [ ] Pendiente: prueba final manual en Safari del iPhone y navegador de Windows.
