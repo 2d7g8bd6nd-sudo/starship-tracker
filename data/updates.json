@@ -1,430 +1,325 @@
 {
-  "generated_at": "2026-12-16T18:56:47.722713+00:00",
+  "generated_at": "2026-12-16T21:45:21.497992+00:00",
   "interval_hours": 3,
-  "status": "partial",
+  "status": "ok",
   "sources": [
     {
       "name": "SpaceX",
       "url": "https://www.spacex.com/launches/",
-      "status": "ok",
-      "items_found": 0
+      "method": "Listado oficial de misiones"
     },
     {
       "name": "NASA",
       "url": "https://www.nasa.gov/news-release/feed/",
-      "status": "ok",
-      "items_found": 0
+      "method": "RSS oficial filtrado por términos Starship/SpaceX"
     },
     {
       "name": "Federal Register",
-      "url": "https://www.federalregister.gov/api/v1/documents.json",
-      "status": "ok",
-      "items_found": 24
-    },
-    {
-      "name": "FAA",
-      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship",
-      "status": "ok",
-      "items_found": 2
-    },
-    {
-      "name": "FCC — EDOCS",
-      "url": "https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss",
-      "status": "ok",
-      "items_found": 0
-    },
-    {
-      "name": "U.S. Coast Guard / NAVCEN",
-      "url": "https://www.navcen.uscg.gov/subscribe-email-rss-feeds",
-      "status": "blocked",
-      "note": "El servidor oficial bloqueó la consulta automatizada; se conserva el enlace oficial."
-    },
-    {
-      "name": "FCC — Space Bureau / ICFS (documentos base)",
-      "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
-      "status": "reference",
-      "items_found": 2,
-      "note": "Dos documentos oficiales de referencia sobre la solicitud y su concesión condicionada; ICFS es el expediente de licencias espaciales, no un feed automático."
-    },
-    {
-      "name": "FAA NOTAM Management Service (NMS)",
-      "url": "https://www.faa.gov/about/initiatives/notam",
-      "status": "access_required",
-      "note": "La FAA está sustituyendo USNS/FNS por NMS. El acceso a su API y documentación se solicita a 7-AWA-NAIMES@faa.gov; no se usa la API heredada como si fuera el servicio vigente."
-    },
-    {
-      "name": "FCC — ECFS",
-      "url": "https://www.fcc.gov/ecfs/help/public_api",
-      "status": "not_configured",
-      "note": "Requiere el secreto FCC_ECFS_API_KEY y la variable FCC_ECFS_DOCKETS con números de expediente confirmados. La búsqueda de publicaciones FCC (EDOCS) funciona por RSS sin clave."
+      "url": "https://www.federalregister.gov/",
+      "method": "API pública de documentos oficiales"
     }
   ],
-  "limitations": "FAA NMS requiere solicitar acceso técnico a la FAA; no se usa la API NOTAM heredada tras la modernización. FCC EDOCS se consulta por RSS público; ECFS requiere una clave Data.gov y números de expediente confirmados. NAVCEN puede bloquear consultas automatizadas (HTTP 403); si el RSS es accesible, se limita al área Heartland/Gulf Coast y solo detecta avisos cuyo texto menciona Starship, SpaceX, Starbase o Boca Chica. Los avisos genéricos de zona marítima pueden no mencionar el programa. No hay telemetría de vuelo ni seguimiento físico automático de vehículos.",
-  "warnings": [],
+  "limitations": "Solo aparecen entradas que las fuentes públicas exponen en estos formatos. No es un monitor exhaustivo de NOTAM, FCC ECFS, cierres marítimos, telemetría ni estado físico de cada vehículo.",
   "items": [
     {
-      "id": "2026-22898",
-      "title": "Notice of Intent To Prepare a Programmatic Environmental Impact Statement (PEIS), Open Public Scoping Period, and Hold Public Scoping Meetings on the Proposed SpaceX Starship-Super Heavy Launch and Landing Operations at the Boca Chica Launch Site at Starbase, Texas and Expansion of Starship Landing ",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is providing an update regarding its notice intent to prepare a PEIS analyzing Space Exploration Technologies Corp.'s (SpaceX) proposal to increase Starship-Super Heavy operations at the Boca Chica Launch Site at Starbase, TX and expand Starship landing and expenditure locations. Subsequent license modifications or renewals under 14 CFR part 400 are within the scope of the PEIS, and the issuance of temporary airspace closures associated with the Proposed Action are included in FAA's Federal Action. FAA is requesting comments concerning the alternatives or impacts and on relevant information, studies, or analyses with respect to the proposed agency action. A Draft PEIS will be released for public review and commen",
+      "id": "https://www.federalregister.gov/documents/2026/11/10/2026-22898/notice-of-intent-to-prepare-a-programmatic-environmental-impact-statement-peis-open-public-scoping",
+      "title": "Notice of Intent To Prepare a Programmatic Environmental Impact Statement (PEIS), Open Public Scoping Period, and Hold Public Scoping Meetings on the Proposed SpaceX Starship-Super Heavy Launch and Landing Operations at the Boca Chica Launc",
+      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is providing an update regarding its notice intent to prepare a PEIS analyzing Space Exploration Technologies Corp.'s (SpaceX) proposal to increase Starship-Super Heavy operations at the Boca Chica Launch Site at Starbase, TX and expand Starship landing and expenditure locations. Subsequent license modifications or renewals under 14 CFR part 400 are within the scope of the PEIS, and the issuance of temporary airspace closures associated with the Proposed Action are included in FAA's Federal Action. FAA is requesting ",
       "url": "https://www.federalregister.gov/documents/2026/11/10/2026-22898/notice-of-intent-to-prepare-a-programmatic-environmental-impact-statement-peis-open-public-scoping",
       "date": "2026-11-10",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.136953+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-20963",
-      "title": "Notice of Intent To Prepare a Programmatic Environmental Impact Statement (PEIS), Open Public Scoping Period, and Hold Public Scoping Meetings on the Proposed SpaceX Starship-Super Heavy Launch and Landing Operations at the Boca Chica Launch Site at Starbase, Texas and Expansion of Starship Landing ",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, FAA is announcing its intent to prepare a PEIS analyzing Space Exploration Technologies Corp.'s (SpaceX) proposal to increase Starship-Super Heavy operations at the Boca Chica Launch Site at Starbase, TX and expand Starship landing and expenditure locations. Subsequent license modifications or renewals under 14 CFR part 400 are within the scope of the PEIS, and the issuance of temporary airspace closures associated with the Proposed Action are included in FAA's Federal Action. FAA is requesting comments concerning the scope and content of the PEIS. A Draft PEIS will be released for public review and comment at a later date.",
+      "id": "https://www.federalregister.gov/documents/2026/10/14/2026-20963/notice-of-intent-to-prepare-a-programmatic-environmental-impact-statement-peis-open-public-scoping",
+      "title": "Notice of Intent To Prepare a Programmatic Environmental Impact Statement (PEIS), Open Public Scoping Period, and Hold Public Scoping Meetings on the Proposed SpaceX Starship-Super Heavy Launch and Landing Operations at the Boca Chica Launc",
+      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, FAA is announcing its intent to prepare a PEIS analyzing Space Exploration Technologies Corp.'s (SpaceX) proposal to increase Starship-Super Heavy operations at the Boca Chica Launch Site at Starbase, TX and expand Starship landing and expenditure locations. Subsequent license modifications or renewals under 14 CFR part 400 are within the scope of the PEIS, and the issuance of temporary airspace closures associated with the Proposed Action are included in FAA's Federal Action. FAA is requesting comments concerning the scope ",
       "url": "https://www.federalregister.gov/documents/2026/10/14/2026-20963/notice-of-intent-to-prepare-a-programmatic-environmental-impact-statement-peis-open-public-scoping",
       "date": "2026-10-14",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137041+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-19897",
-      "title": "Office of Commercial Space Transportation; Notice of Intent To Prepare a Supplemental Environmental Impact Statement (SEIS) and Open a Public Scoping Period for the SpaceX Starship-Super Heavy Operations at Space Launch Complex 37 at Cape Canaveral Space Force Station, Cape Canaveral, Florida",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, and Department of War (DoW) and Department of the Air Force (DAF) NEPA Implementing Procedures, FAA is announcing its intent to prepare a Supplemental Environmental Impact Statement (SEIS) concerning Space Exploration Technologies Corp.'s (SpaceX) proposal obtain a modification to their existing vehicle operator license from the FAA to authorize commercial Starship-Super Heavy operations at Space Launch Complex 37 (SLC-37) at Cape Canaveral Space Force Station (CCSFS). This SEIS supports FAA's adoption of the Final Environmental Impact Statement for the SpaceX Starship-Super Heavy Cape Canaveral Space Force Station (2025 DAF EIS), EIS Identification Number: EISX-007-057-USF-1730277197. The proposed operations would include ",
+      "id": "https://www.federalregister.gov/documents/2026/09/29/2026-19897/office-of-commercial-space-transportation-notice-of-intent-to-prepare-a-supplemental-environmental",
+      "title": "Office of Commercial Space Transportation; Notice of Intent To Prepare a Supplemental Environmental Impact Statement (SEIS) and Open a Public Scoping Period for the SpaceX Starship-Super Heavy Operations at Space Launch Complex 37 at Cape C",
+      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, and Department of War (DoW) and Department of the Air Force (DAF) NEPA Implementing Procedures, FAA is announcing its intent to prepare a Supplemental Environmental Impact Statement (SEIS) concerning Space Exploration Technologies Corp.'s (SpaceX) proposal obtain a modification to their existing vehicle operator license from the FAA to authorize commercial Starship-Super Heavy operations at Space Launch Complex 37 (SLC-37) at Cape Canaveral Space Force Station (CCSFS). This SEIS supports FAA's adoption of the Final Environmenta",
       "url": "https://www.federalregister.gov/documents/2026/09/29/2026-19897/office-of-commercial-space-transportation-notice-of-intent-to-prepare-a-supplemental-environmental",
       "date": "2026-09-29",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137128+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-18135",
+      "id": "https://www.federalregister.gov/documents/2026/09/04/2026-18135/notice-of-availability-on-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
       "title": "Notice of Availability on the Final Tiered Environmental Assessment and Finding of No Significant Impact for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), DOT Order 5610.1D, DOT's Procedures for Considering Environmental Impacts, and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is announcing the availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact/Record of Decision for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory (Final Tiered EA and FONSI/ROD).",
       "url": "https://www.federalregister.gov/documents/2026/09/04/2026-18135/notice-of-availability-on-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
       "date": "2026-09-04",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137176+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-15089",
+      "id": "https://www.federalregister.gov/documents/2026/07/27/2026-15089/notice-of-extension-of-public-comment-period-on-the-draft-tiered-environmental-assessment-for-spacex",
       "title": "Notice of Extension of Public Comment Period on the Draft Tiered Environmental Assessment for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), DOT Order 5610.1D, DOT's Procedures for Considering Environmental Impacts, and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is announcing the extension of the comment period on the Draft Tiered Environmental Assessment for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory (Draft Tiered EA).",
       "url": "https://www.federalregister.gov/documents/2026/07/27/2026-15089/notice-of-extension-of-public-comment-period-on-the-draft-tiered-environmental-assessment-for-spacex",
       "date": "2026-07-27",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137218+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-14148",
+      "id": "https://www.federalregister.gov/documents/2026/07/14/2026-14148/notice-of-availability-notice-of-public-comment-period-and-request-for-comment-on-the-draft-tiered",
       "title": "Notice of Availability, Notice of Public Comment Period, and Request for Comment on the Draft Tiered Environmental Assessment for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), DOT Order 5610.1D, DOT's Procedures for Considering Environmental Impacts, and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is announcing the availability of and requesting comment on the Draft Tiered Environmental Assessment for SpaceX Starship Reentry Contingency Operations in the Pacific Ocean and Additional Starship Landing Trajectory (Draft Tiered EA).",
       "url": "https://www.federalregister.gov/documents/2026/07/14/2026-14148/notice-of-availability-notice-of-public-comment-period-and-request-for-comment-on-the-draft-tiered",
       "date": "2026-07-14",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137263+00:00"
+      "category": "documents"
     },
     {
-      "id": "fcc-icfs-starship-grant-2026",
-      "title": "FCC DA 26-511 — Grant of Authority for SpaceX Starship spacecraft",
-      "summary": "Acción de la Space Bureau del 19 de mayo de 2026 sobre SAT-LOA-20241218-00288. La solicitud de autoridad para operar estaciones espaciales a bordo de Starship fue concedida con condiciones. Es una autorización de comunicaciones/estaciones espaciales, no una licencia de lanzamiento de la FAA.",
-      "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
-      "date": "2026-05-19",
-      "source": "FCC — Space Bureau / ICFS",
-      "source_type": "official_primary",
+      "id": "https://www.federalregister.gov/documents/2026/03/18/2026-05279/hazardous-materials-notice-of-actions-on-special-permits",
+      "title": "Hazardous Materials: Notice of Actions on Special Permits",
+      "summary": "In accordance with the procedures governing the application for, and the processing of, special permits from the Department of Transportation's Hazardous Material Regulations, notice is hereby given that the Office of Hazardous Materials Safety has granted or denied the application described herein.",
+      "url": "https://www.federalregister.gov/documents/2026/03/18/2026-05279/hazardous-materials-notice-of-actions-on-special-permits",
+      "date": "2026-03-18",
+      "source": "Federal Register",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:47.722434+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-03291",
-      "title": "Notice of Availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact/Record of Decision for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch ",
+      "id": "https://www.federalregister.gov/documents/2026/02/19/2026-03291/notice-of-availability-of-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
+      "title": "Notice of Availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact/Record of Decision for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX S",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is announcing the availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact/Record of Decision for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch Site in Cameron County, Texas (Final Tiered EA and FONSI/ROD).",
       "url": "https://www.federalregister.gov/documents/2026/02/19/2026-03291/notice-of-availability-of-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
       "date": "2026-02-19",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137327+00:00"
+      "category": "documents"
     },
     {
-      "id": "2026-02108",
+      "id": "https://www.federalregister.gov/documents/2026/02/06/2026-02362/environmental-impact-statements-notice-of-availability",
+      "title": "Environmental Impact Statements; Notice of Availability",
+      "summary": "",
+      "url": "https://www.federalregister.gov/documents/2026/02/06/2026-02362/environmental-impact-statements-notice-of-availability",
+      "date": "2026-02-06",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2026/02/03/2026-02108/notice-of-availability-of-the-final-environmental-impact-statement-and-record-of-decision-for-spacex",
       "title": "Notice of Availability of the Final Environmental Impact Statement and Record of Decision for SpaceX Starship-Super Heavy Vehicle at Launch Complex 39A at Kennedy Space Center in Merritt Island, Florida",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Final Environmental Impact Statement (EIS) and Record of Decision (ROD) for SpaceX Starship-Super Heavy vehicle at Launch Complex 39A (LC-39A) at Kennedy Space Center (KSC) in Merritt Island, Florida (Final EIS and ROD).",
       "url": "https://www.federalregister.gov/documents/2026/02/03/2026-02108/notice-of-availability-of-the-final-environmental-impact-statement-and-record-of-decision-for-spacex",
       "date": "2026-02-03",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137352+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-23314",
+      "id": "https://www.federalregister.gov/documents/2025/12/18/2025-23314/notice-of-record-of-decision-for-the-environmental-impact-statement-for-spacex-starship-super-heavy",
       "title": "Notice of Record of Decision for the Environmental Impact Statement for SpaceX Starship-Super Heavy at Cape Canaveral Space Force Station, Florida",
       "summary": "On November 20, 2025, the Department of the Air Force (DAF) signed the Record of Decision (ROD) for the Environmental Impact Statement (EIS) for SpaceX Starship-Super Heavy at Cape Canaveral Space Force Station (CCSFS), FL.",
       "url": "https://www.federalregister.gov/documents/2025/12/18/2025-23314/notice-of-record-of-decision-for-the-environmental-impact-statement-for-spacex-starship-super-heavy",
       "date": "2025-12-18",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137370+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-18523",
+      "id": "https://www.federalregister.gov/documents/2025/12/05/2025-22056/environmental-impact-statements-notice-of-availability",
+      "title": "Environmental Impact Statements; Notice of Availability",
+      "summary": "",
+      "url": "https://www.federalregister.gov/documents/2025/12/05/2025-22056/environmental-impact-statements-notice-of-availability",
+      "date": "2025-12-05",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2025/09/24/2025-18523/notice-of-extension-of-public-comment-period-on-the-draft-environmental-impact-statement-for-the",
       "title": "Notice of Extension of Public Comment Period on the Draft Environmental Impact Statement for the SpaceX Starship-Super Heavy Vehicle at Launch Complex 39A, at Kennedy Space Center in Merritt Island, Florida",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the extension of the comment period on the Draft Environmental Impact Statement for SpaceX Starship-Super Heavy Vehicle operations at Launch Complex 39A at Kennedy Space Center in Merritt Island, Florida (Draft EIS).",
       "url": "https://www.federalregister.gov/documents/2025/09/24/2025-18523/notice-of-extension-of-public-comment-period-on-the-draft-environmental-impact-statement-for-the",
       "date": "2025-09-24",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137394+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-18411",
-      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Virtual Public Meeting, and Request for Comment on the Draft Tiered Environmental Assessment for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX Starship-Super Heavy Vehi",
+      "id": "https://www.federalregister.gov/documents/2025/09/23/2025-18411/notice-of-availability-notice-of-public-comment-period-notice-of-virtual-public-meeting-and-request",
+      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Virtual Public Meeting, and Request for Comment on the Draft Tiered Environmental Assessment for Updates to Airspace Closures for Additional Launch Trajectories and Starship",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1G, FAA National Environmental Policy Act Implementing Procedures, the FAA is announcing the availability of and requesting comment on the draft Tiered Environmental Assessment for Updates to Airspace Closures for Additional Launch Trajectories and Starship Boca Chica Landings of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch Site in Cameron County, Texas (Draft Tiered EA).",
       "url": "https://www.federalregister.gov/documents/2025/09/23/2025-18411/notice-of-availability-notice-of-public-comment-period-notice-of-virtual-public-meeting-and-request",
       "date": "2025-09-23",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137429+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-14888",
-      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Draft Environmental Impact Statement for the SpaceX Starship-Super Heavy Vehicle at Launch Complex 39A (LC-39A), at Kennedy Space Center (KSC) in Merritt Island, Florida",
+      "id": "https://www.federalregister.gov/documents/2025/09/05/2025-17015/hazardous-materials-notice-of-applications-for-new-special-permits",
+      "title": "Hazardous Materials: Notice of Applications for New Special Permits",
+      "summary": "In accordance with the procedures governing the application for, and the processing of, special permits from the Department of Transportation's Hazardous Material Regulations, notice is hereby given that the Office of Hazardous Materials Safety has received the application described herein.",
+      "url": "https://www.federalregister.gov/documents/2025/09/05/2025-17015/hazardous-materials-notice-of-applications-for-new-special-permits",
+      "date": "2025-09-05",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2025/08/08/2025-15103/environmental-impact-statements-notice-of-availability",
+      "title": "Environmental Impact Statements; Notice of Availability",
+      "summary": "",
+      "url": "https://www.federalregister.gov/documents/2025/08/08/2025-15103/environmental-impact-statements-notice-of-availability",
+      "date": "2025-08-08",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2025/08/06/2025-14888/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
+      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Draft Environmental Impact Statement for the SpaceX Starship-Super Heavy Vehicle at Launch Complex 39A (LC-39A), at Kennedy S",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA) and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of and requesting comment on the Draft Environmental Impact Statement for SpaceX Starship--Super Heavy Vehicle operations at Launch Complex 39A at Kennedy Space Center in Merritt Island, Florida (Draft EIS).",
       "url": "https://www.federalregister.gov/documents/2025/08/06/2025-14888/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
       "date": "2025-08-06",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137462+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-09079",
+      "id": "https://www.federalregister.gov/documents/2025/06/13/2025-10807/environmental-impact-statements-notice-of-availability",
+      "title": "Environmental Impact Statements; Notice of Availability",
+      "summary": "",
+      "url": "https://www.federalregister.gov/documents/2025/06/13/2025-10807/environmental-impact-statements-notice-of-availability",
+      "date": "2025-06-13",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2025/05/21/2025-09079/notice-of-availability-of-the-tiered-environmental-assessment-for-updates-to-airspace-closures-for",
       "title": "Notice of Availability of the Tiered Environmental Assessment for Updates to Airspace Closures for the Flight 9 Mission Profile of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch Site in Cameron County, Texas",
       "summary": "The FAA is announcing the availability of the Tiered Environmental Assessment (Tiered EA) and Finding of No Significant Impact/Record of Decision (FONSI/ROD) for Updates to Airspace Closures for the Flight 9 Mission Profile of the SpaceX Starship-Super Heavy Vehicle at the SpaceX Boca Chica Launch Site in Cameron County, Texas. (Tiered EA FONSI/ROD).",
       "url": "https://www.federalregister.gov/documents/2025/05/21/2025-09079/notice-of-availability-of-the-tiered-environmental-assessment-for-updates-to-airspace-closures-for",
       "date": "2025-05-21",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137487+00:00"
+      "category": "documents"
     },
     {
-      "id": "2025-08232",
-      "title": "Notice of Availability of the Final Tiered Environmental Assessment and Mitigated Finding of No Significant Impact and Record of Decision for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Cameron County, Texas",
+      "id": "https://www.federalregister.gov/documents/2025/05/12/2025-08232/notice-of-availability-of-the-final-tiered-environmental-assessment-and-mitigated-finding-of-no",
+      "title": "Notice of Availability of the Final Tiered Environmental Assessment and Mitigated Finding of No Significant Impact and Record of Decision for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Came",
       "summary": "The FAA is announcing the availability of the Final Tiered Environmental Assessment and Mitigated Finding of No Significant Impact and Record of Decision for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the SpaceX Boca Chica Launch Site in Cameron County, Texas (Final Tiered EA and Mitigated FONSI/ROD).",
       "url": "https://www.federalregister.gov/documents/2025/05/12/2025-08232/notice-of-availability-of-the-final-tiered-environmental-assessment-and-mitigated-finding-of-no",
       "date": "2025-05-12",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137509+00:00"
+      "category": "documents"
     },
     {
-      "id": "fcc-icfs-starship-application-2025",
-      "title": "FCC SAT-01905 — SpaceX Starship application accepted for filing",
-      "summary": "Public Notice del 28 de marzo de 2025. La FCC identifica la solicitud SAT-LOA-20241218-00288 de Space Exploration Holdings para operar sistemas espaciales a bordo de Starship y sus variantes. Aceptación para trámite no equivale a concesión de autorización.",
-      "url": "https://docs.fcc.gov/public/attachments/DOC-410451A1.pdf",
-      "date": "2025-03-28",
-      "source": "FCC — Space Bureau / ICFS",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:47.722380+00:00"
-    },
-    {
-      "id": "2024-27533",
-      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Revised Draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Launch Site in Cameron County, Texas",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Revised Draft Tiered Environmental Assessment for SpaceX's proposal to increase the number of launches and landings of its Starship/Super Heavy vehicle at the Boca Chica Launch Site in Cameron County, Texas (Revised Draft EA), and its intent to hold public meetings. The Revised Draft EA analyzes SpaceX's proposal to increase launch and landing cadence up to 25 annual Starship/Super Heavy orbital launches, including: up to 25 annual landings of Starship (Second stage), and up to 25 annual landings of Super Heavy (First stage). The Revised Draft EA also addresses vehicle upgrades.",
+      "id": "https://www.federalregister.gov/documents/2024/11/27/2024-27533/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
+      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Revised Draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Lau",
+      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Revised Draft Tiered Environmental Assessment for SpaceX's proposal to increase the number of launches and landings of its Starship/Super Heavy vehicle at the Boca Chica Launch Site in Cameron County, Texas (Revised Draft EA), and its intent to hold public meetings. The Revised Draft EA analyzes SpaceX's proposal to increase launch and landing cadence up to 25 annual Starship/Super Heavy orbital launches, including: up to 25 annu",
       "url": "https://www.federalregister.gov/documents/2024/11/27/2024-27533/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
       "date": "2024-11-27",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137548+00:00"
+      "category": "documents"
     },
     {
-      "id": "2024-24561",
+      "id": "https://www.federalregister.gov/documents/2024/11/07/2024-25851/waiver-of-launch-collective-risk-limit-for-a-near-orbital-trajectory",
+      "title": "Waiver of Launch Collective Risk Limit for a Near-Orbital Trajectory",
+      "summary": "This notice concerns a petition for waiver submitted to the Federal Aviation Administration (FAA) by Space Exploration Technologies Corporation (SpaceX) to waive the launch collective risk limit of 1 x 10 -4 expected casualties (E c ) for Starship Super Heavy missions that utilize a near-orbital trajectory. The near-orbital Starship Super Heavy missions have been deemed suborbital such that a single launch collective risk limit of 1 x 10 -4 E c has been applied to cover the aggregate of the risks from the suborbital launch and suborbital reentry phases of each mission. The SpaceX petition requests an increase to the collective risk limit, to not exceed 2 x 10 -4 E c , with the condition that",
+      "url": "https://www.federalregister.gov/documents/2024/11/07/2024-25851/waiver-of-launch-collective-risk-limit-for-a-near-orbital-trajectory",
+      "date": "2024-11-07",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "documents"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2024/10/23/2024-24561/notice-of-availability-for-a-written-re-evaluation-of-the-final-programmatic-environmental",
       "title": "Notice of Availability for a Written Re-Evaluation of the Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended, Council on Environmental Quality NEPA-implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Written Re- Evaluation for the Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program regarding updates to the forward heat shield interstage, sonic boom coverage, use of the deluge system during return to launch site landings, and use of US Coast Guard Safety Zones at the SpaceX Boca Chica Launch Site in Cameron County, Texas.",
       "url": "https://www.federalregister.gov/documents/2024/10/23/2024-24561/notice-of-availability-for-a-written-re-evaluation-of-the-final-programmatic-environmental",
       "date": "2024-10-23",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137578+00:00"
+      "category": "documents"
     },
     {
-      "id": "2024-16983",
-      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Launch Site in Cameron County, Texas",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of and requesting comment on the draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Launch Site in Cameron County, Texas (Draft EA). The Draft EA will analyze SpaceX's proposal to increase the cadence of operations up to 25 annual Starship/Super Heavy orbital launches, up to 25 annual landings of Starship, up to 25 annual landings of Super Heavy, and addresses vehicle upgrades.",
+      "id": "https://www.federalregister.gov/documents/2024/08/01/2024-16983/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
+      "title": "Notice of Availability, Notice of Public Comment Period, Notice of Public Meetings, and Request for Comment on the Draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Launch Site",
+      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of and requesting comment on the draft Tiered Environmental Assessment for SpaceX Starship/Super Heavy Vehicle Increased Cadence at the Boca Chica Launch Site in Cameron County, Texas (Draft EA). The Draft EA will analyze SpaceX's proposal to increase the cadence of operations up to 25 annual Starship/Super Heavy orbital launches, up to 25 annual landings of Starship, up to 25 annual landings of Super Heavy, and addresses vehicle upgrad",
       "url": "https://www.federalregister.gov/documents/2024/08/01/2024-16983/notice-of-availability-notice-of-public-comment-period-notice-of-public-meetings-and-request-for",
       "date": "2024-08-01",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137611+00:00"
+      "category": "documents"
     },
     {
-      "id": "2024-10149",
+      "id": "https://www.federalregister.gov/documents/2024/06/06/2024-12330/safety-zone-gulf-of-mexico-and-south-bay-boca-chica-beach-tx",
+      "title": "Safety Zone; Gulf of Mexico and South Bay, Boca Chica Beach, TX",
+      "summary": "The Coast Guard is establishing two temporary safety zones to protect personnel, vessels, and the marine environment from potential hazards created by commercial spaceflight activities. One safety zone is in the navigable waters of South Bay TX and the other is in the navigable waters of the Gulf of Mexico, within 12 nautical miles of the first. Entry of vessels or persons into these zones are prohibited unless specifically authorized by the Captain of the Port, Sector Corpus Christi (COTP) or a designated representative.",
+      "url": "https://www.federalregister.gov/documents/2024/06/06/2024-12330/safety-zone-gulf-of-mexico-and-south-bay-boca-chica-beach-tx",
+      "date": "2024-06-06",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "launches"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2024/05/10/2024-10149/office-of-commercial-space-transportation-notice-of-intent-to-prepare-an-environmental-impact",
       "title": "Office of Commercial Space Transportation; Notice of Intent To Prepare an Environmental Impact Statement (EIS), Open a Public Scoping Period, and Hold Public Scoping Meetings",
-      "summary": "This Notice provides information to Federal, State, and local agencies; Native American tribes; and other interested persons regarding the FAA's intent to prepare an EIS to evaluate the potential environmental impacts of issuing a commercial launch Vehicle Operator License to SpaceX for the Starship-Super Heavy launch vehicle at Launch Complex 39A (LC-39A) at Kennedy Space Center (KSC), Florida. SpaceX proposes to construct launch, landing, and other associated infrastructure at and in proximity to LC-39A. The proposal would also include Starship-Super Heavy launches at LC-39A; recoverable Super Heavy booster and Starship landings at LC-39A or on a droneship; and expendable Super Heavy booster and Starship landings in the ocean. The FAA will prepare the EIS in accordance with the National Environmental Policy Act of 1969, the Council on Environmental Quality Regulations for Implementing ",
+      "summary": "This Notice provides information to Federal, State, and local agencies; Native American tribes; and other interested persons regarding the FAA's intent to prepare an EIS to evaluate the potential environmental impacts of issuing a commercial launch Vehicle Operator License to SpaceX for the Starship-Super Heavy launch vehicle at Launch Complex 39A (LC-39A) at Kennedy Space Center (KSC), Florida. SpaceX proposes to construct launch, landing, and other associated infrastructure at and in proximity to LC-39A. The proposal would also include Starship-Super Heavy launches at LC-39A; recoverable Super Heavy booster and Starship landings at LC-39A or on a droneship; and expendable Super Heavy boost",
       "url": "https://www.federalregister.gov/documents/2024/05/10/2024-10149/office-of-commercial-space-transportation-notice-of-intent-to-prepare-an-environmental-impact",
       "date": "2024-05-10",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137659+00:00"
+      "category": "documents"
     },
     {
-      "id": "2024-05648",
+      "id": "https://www.federalregister.gov/documents/2024/03/18/2024-05648/notice-of-availability-of-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
       "title": "Notice of Availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact for SpaceX Starship Indian Ocean Landings",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Final Tiered Environmental Assessment and Finding of No Significant Impact/Record of Decision for SpaceX Starship Indian Ocean Landings (Final Tiered EA and FONSI/ROD).",
       "url": "https://www.federalregister.gov/documents/2024/03/18/2024-05648/notice-of-availability-of-the-final-tiered-environmental-assessment-and-finding-of-no-significant",
       "date": "2024-03-18",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137681+00:00"
+      "category": "documents"
     },
     {
-      "id": "2024-03554",
+      "id": "https://www.federalregister.gov/documents/2024/03/12/2024-05205/safety-zone-gulf-of-mexico-and-south-bay-boca-chica-beach-tx",
+      "title": "Safety Zone; Gulf of Mexico and South Bay, Boca Chica Beach, TX",
+      "summary": "The Coast Guard is establishing two temporary safety zones to protect personnel, vessels, and the marine environment from potential hazards created by commercial spaceflight activities. One safety zone is in the navigable waters of South Bay, TX and the other is in the navigable waters of the Gulf of Mexico, within 12 nautical miles. Entry of vessels or persons into these zones are prohibited unless specifically authorized by the Captain of the Port, Sector Corpus Christi (COTP) or a designated representative.",
+      "url": "https://www.federalregister.gov/documents/2024/03/12/2024-05205/safety-zone-gulf-of-mexico-and-south-bay-boca-chica-beach-tx",
+      "date": "2024-03-12",
+      "source": "Federal Register",
+      "level": "OFICIAL",
+      "category": "launches"
+    },
+    {
+      "id": "https://www.federalregister.gov/documents/2024/02/21/2024-03554/notice-of-intent-to-prepare-an-environmental-impact-statement-for-spacex-starship-super-heavy",
       "title": "Notice of Intent To Prepare an Environmental Impact Statement for SpaceX Starship-Super Heavy Operations at Cape Canaveral Space Force Station",
-      "summary": "The Department of the Air Force is the lead agency for this notice. The Federal Aviation Administration is a cooperating agency and the National Aeronautics and Space Administration and U.S. Coast Guard were invited to be cooperating agencies for this action. The Department of the Air Force (DAF) is issuing this Notice of Intent (NOI) to prepare an environmental impact statement (EIS) to evaluate the potential environmental impacts associated with (1) the execution of a real property agreement between the United States Space Force (USSF) and Space Exploration Technologies Corp. (SpaceX), which would enable SpaceX to develop a launch site to support Starship-Super Heavy operations, including launch and landing at Cape Canaveral Space Force Station (CCSFS), and (2) the Federal Aviation Administration's (FAA) issuance of a vehicle operator license at the selected launch site and approval of",
+      "summary": "The Department of the Air Force is the lead agency for this notice. The Federal Aviation Administration is a cooperating agency and the National Aeronautics and Space Administration and U.S. Coast Guard were invited to be cooperating agencies for this action. The Department of the Air Force (DAF) is issuing this Notice of Intent (NOI) to prepare an environmental impact statement (EIS) to evaluate the potential environmental impacts associated with (1) the execution of a real property agreement between the United States Space Force (USSF) and Space Exploration Technologies Corp. (SpaceX), which would enable SpaceX to develop a launch site to support Starship-Super Heavy operations, including ",
       "url": "https://www.federalregister.gov/documents/2024/02/21/2024-03554/notice-of-intent-to-prepare-an-environmental-impact-statement-for-spacex-starship-super-heavy",
       "date": "2024-02-21",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137717+00:00"
+      "category": "documents"
     },
     {
-      "id": "2023-25722",
-      "title": "Notice of Availability for the Written Re-Evaluation of the Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas Regarding Deluge System Operation, Addition of a Forward Heat Shield Inters",
+      "id": "https://www.federalregister.gov/documents/2023/11/21/2023-25722/notice-of-availability-for-the-written-re-evaluation-of-the-final-programmatic-environmental",
+      "title": "Notice of Availability for the Written Re-Evaluation of the Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas Regarding Delug",
       "summary": "In accordance with the National Environmental Policy Act of 1969, as amended, Council on Environmental Quality NEPA-implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Written Re- Evaluation for the Final Programmatic Environmental Assessment for the SpaceX Starship/Super Heavy Launch Vehicle Program regarding operation of a deluge system, addition of a forward heat shield interstage to the vehicle, and expansion of the Area of Potential Effects for cultural resources at the SpaceX Boca Chica Launch Site in Cameron County, Texas.",
       "url": "https://www.federalregister.gov/documents/2023/11/21/2023-25722/notice-of-availability-for-the-written-re-evaluation-of-the-final-programmatic-environmental",
       "date": "2023-11-21",
       "source": "Federal Register",
-      "source_type": "official_primary",
       "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137751+00:00"
-    },
-    {
-      "id": "2023-25429",
-      "title": "Safety Zone; Pacific Ocean, Oahu, Hawaii",
-      "summary": "The Coast Guard is establishing a temporary safety zone for the re-entry of a space vehicle from the Starship Super Heavy launch by Space Exploration Technologies Corporation (Space X). The temporary safety zone is located within the Coast Guard District Fourteen area of responsibility, approximately 129 nautical miles offshore of Oahu, Hawaii. The purpose of this rule is to ensure the safety of vessels, mariners, and the navigable waters in the safety zones before, during, and after the scheduled event. This action is necessary to provide for the safety of vessels and waterway users from the potential hazards created by reentry vehicle splashdowns and recovery operations in our exclusive economic zone. It is also necessary to provide for the safe recovery of reentry vehicles, and any personnel involved in reentry services, after the splashdown. This rule implements a special activities ",
-      "url": "https://www.federalregister.gov/documents/2023/11/16/2023-25429/safety-zone-pacific-ocean-oahu-hawaii",
-      "date": "2023-11-16",
-      "source": "Federal Register",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137818+00:00"
-    },
-    {
-      "id": "2023-08325",
-      "title": "Notice of Availability for the Written Re-Evaluation of the Final Programmatic Environmental Assessment and Mitigated Finding of No Significant Impact and Record of Decision for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas Regar",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended, Council on Environmental Quality NEPA-implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Written Re- Evaluation for the Final Programmatic Environmental Assessment and Mitigated Finding of No Significant Impact and Record of Decision for the SpaceX Starship/Super Heavy Launch Vehicle Program regarding Vehicle Ocean Landings and Launch Pad Detonation Suppression System Water at the SpaceX Boca Chica Launch Site in Cameron County, Texas.",
-      "url": "https://www.federalregister.gov/documents/2023/04/20/2023-08325/notice-of-availability-for-the-written-re-evaluation-of-the-final-programmatic-environmental",
-      "date": "2023-04-20",
-      "source": "Federal Register",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137854+00:00"
-    },
-    {
-      "id": "2022-12888",
-      "title": "Notice of Availability of the Final Programmatic Environmental Assessment and Mitigated Finding of No Significant Impact/Record of Decision for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site in Cameron County, Texas",
-      "summary": "In accordance with the National Environmental Policy Act of 1969, as amended (NEPA), Council on Environmental Quality NEPA- implementing regulations, and FAA Order 1050.1F, Environmental Impacts: Policies and Procedures, the FAA is announcing the availability of the Final Programmatic Environmental Assessment and Mitigated Finding of No Significant Impact/Record of Decision for the SpaceX Starship/Super Heavy Launch Vehicle Program at the SpaceX Boca Chica Launch Site (Final PEA and Mitigated FONSI/ROD).",
-      "url": "https://www.federalregister.gov/documents/2022/06/15/2022-12888/notice-of-availability-of-the-final-programmatic-environmental-assessment-and-mitigated-finding-of",
-      "date": "2022-06-15",
-      "source": "Federal Register",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.137888+00:00"
-    },
-    {
-      "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
-      "title": "FAA Starship — FONSI/ROD",
-      "summary": "Documento enlazado desde la página oficial del proyecto Starship de la FAA. El enlace acredita la publicación del documento, no por sí solo una licencia operativa ni una autorización de lanzamiento.",
-      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
-      "date": null,
-      "source": "FAA",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.276417+00:00"
-    },
-    {
-      "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
-      "title": "FAA Starship — Final Tiered EA",
-      "summary": "Documento enlazado desde la página oficial del proyecto Starship de la FAA. El enlace acredita la publicación del documento, no por sí solo una licencia operativa ni una autorización de lanzamiento.",
-      "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
-      "date": null,
-      "source": "FAA",
-      "source_type": "official_primary",
-      "level": "OFICIAL",
-      "evidence_level": "official",
-      "category": "documents",
-      "retrieved_at": "2026-12-16T18:56:45.276358+00:00"
+      "category": "documents"
     }
   ]
 }
