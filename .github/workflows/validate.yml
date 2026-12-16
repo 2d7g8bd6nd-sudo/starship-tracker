@@ -29,3 +29,9 @@ jobs:
           done
       - name: Check catalogue consistency and deep links
         run: node tests/catalog-check.js
+      - name: Install Chromium smoke-test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser smoke tests
+        run: node tests/browser-smoke.js
