@@ -264,3 +264,14 @@ La búsqueda ya cubre vehículos, pruebas, vuelos y el índice de instalaciones.
 - [x] Las fichas integran vídeo YouTube y publicaciones X mediante widget oficial, manteniendo enlaces directos de respaldo.
 - [x] Se distingue evidencia independiente de confirmación oficial y se indica cuando no existe archivo audiovisual individual.
 - [ ] Pendiente: validar sintaxis, JSON y enlaces; comprobar widgets X/YouTube en Safari iOS y escritorio.
+
+
+## Estado de implementación — cronología común de pruebas y expedientes enlazados
+
+- [x] La cronología de portada consume el catálogo `data/vehicles.json`, evitando una segunda lista de pruebas en `app.js`.
+- [x] Cada prueba dispone de un identificador estable y un ancla en su ficha individual.
+- [x] Las tarjetas de la cronología enlazan directamente al expediente del vehículo y a la prueba concreta.
+- [x] Las fichas individuales conservan los mismos identificadores para resolver enlaces profundos.
+- [x] Caché PWA actualizada a v49.
+- [ ] Pendiente: validación sintáctica JavaScript y comprobación de enlaces/anclas.
+- [ ] Pendiente: pruebas en Safari iOS y escritorio, incluida la carga de embeds.
