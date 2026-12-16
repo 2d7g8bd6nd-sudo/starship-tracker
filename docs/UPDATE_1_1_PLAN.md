@@ -112,3 +112,13 @@ Esta rama es una zona de preparación. No fusionar con `main` hasta completar im
 - `mission.js`: reemplazo de posiciones discretas por animación interpolada a lo largo de rutas SVG independientes; pausa y selección de fases; sincronización de hitos; respeto a reducción de movimiento en el desplazamiento de página.
 - `mission.html`: rutas separadas para Booster y Ship, con puntos iniciales coincidentes en Starbase y trazados dentro del encuadre del mapa.
 - Este cambio es una primera implementación técnica y aún requiere pruebas visuales y funcionales en navegador, móvil y escritorio antes de considerarse aceptado.
+
+
+### Evidencia audiovisual de pruebas
+- En el apartado de pruebas, cada ensayo podrá incluir un enlace directo al vídeo oficial publicado por SpaceX cuando exista.
+- Cuando la fuente permita una inserción fiable, mostrar el vídeo integrado; si no, presentar una tarjeta con miniatura, título, fecha, fuente y botón/enlace para abrir el vídeo original.
+- Priorizar el reproductor o publicación original de SpaceX (por ejemplo, vídeo oficial o publicación oficial enlazada). No descargar ni volver a alojar vídeos de terceros.
+- Si solo existe cobertura independiente, etiquetarla claramente como tal y enlazar la fuente original; nunca presentarla como vídeo oficial.
+- Metadatos previstos por prueba: tipo de ensayo, vehículo asociado si está confirmado, fecha, resultado/estado, URL del vídeo, plataforma de origen, nivel de evidencia y fecha de consulta.
+- Si no se encuentra vídeo, mostrar «Vídeo no localizado» y mantener el registro de la prueba sin inventar enlaces ni miniaturas.
+- Revisar derechos de reproducción, privacidad, disponibilidad del embed y rendimiento móvil. El vídeo debe cargar bajo demanda y no ralentizar la página.
