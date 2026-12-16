@@ -23,6 +23,21 @@ class UpdateDataTests(unittest.TestCase):
         self.assertEqual(item["category"], "documents")
         MODULE.validate_item(item)
 
+    def test_generic_spacex_mention_is_not_starship_relevant(self):
+        item = {
+            "title": "NASA announces a different spacecraft launch",
+            "summary": "The mission involves a SpaceX launch provider but does not mention Starship."
+        }
+        self.assertFalse(MODULE.is_starship_relevant(item))
+
+    def test_old_legacy_items_without_evidence_metadata_are_removed(self):
+        item = {
+            "id": "legacy", "url": "https://example.gov/story",
+            "title": "Starship update", "summary": "Old unverified item",
+            "source": "Example"
+        }
+        self.assertFalse(MODULE.old_item_is_usable(item))
+
     def test_rejects_non_https_sources(self):
         item = MODULE.make_item(
             "doc-2", "Starship update", "Summary",
