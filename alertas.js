@@ -2,6 +2,7 @@ const STORAGE_KEY="starshipTrackerAlertPrefs";
 const defaults={launches:true,vehicles:true,tests:true,documents:true,sites:true};
 const controls=[...document.querySelectorAll("[data-alert-pref]")];
 const feedback=document.querySelector("#alerts-feedback");
+
 function loadPrefs(){
  try{return {...defaults,...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}")};}
  catch{return {...defaults};}
@@ -14,12 +15,32 @@ function formatDate(value){
  const date=new Date(value);
  return Number.isNaN(date.getTime())?escapeHTML(value):date.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Madrid"});
 }
+function preferenceForCategory(category){
+ if(["regulatory","notams","maritime_notices","documents"].includes(category))return "documents";
+ return category;
+}
+function statusLabel(status){
+ return ({ok:"ACTIVA",partial:"PARCIAL",error:"ERROR",not_configured:"REQUIERE CONFIGURACIÓN"})[status]||"SIN ESTADO";
+}
+function renderSources(sources=[]){
+ const target=document.querySelector("#feed-source-status");
+ if(!target)return;
+ if(!sources.length){
+  target.innerHTML='<p class="empty-source-state">El feed todavía no incluye el estado de las fuentes.</p>';
+  return;
+ }
+ target.innerHTML=sources.map(source=>{
+  const status=source.status||"unknown";
+  const detail=source.error||source.note||((source.items_found??0)+" registros detectados");
+  return '<div class="feed-source-row"><div class="feed-source-copy"><b>'+escapeHTML(source.name)+'</b><small>'+escapeHTML(detail)+'</small></div><span class="source-state source-'+escapeHTML(status)+'">'+escapeHTML(statusLabel(status))+'</span><a href="'+escapeHTML(source.url)+'" target="_blank" rel="noopener" aria-label="Abrir fuente '+escapeHTML(source.name)+'">↗</a></div>';
+ }).join("");
+}
 applyPrefs(loadPrefs());
-document.querySelector("#save-alert-prefs").addEventListener("click",()=>{
+document.querySelector("#save-alert-prefs")?.addEventListener("click",()=>{
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(currentPrefs()));feedback.textContent="Preferencias guardadas en este dispositivo.";renderFeed();}
  catch{feedback.textContent="No se pudieron guardar las preferencias en este navegador.";}
 });
-document.querySelector("#reset-alert-prefs").addEventListener("click",()=>{
+document.querySelector("#reset-alert-prefs")?.addEventListener("click",()=>{
  applyPrefs(defaults);
  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(defaults));feedback.textContent="Preferencias restablecidas.";renderFeed();}
  catch{feedback.textContent="No se pudieron guardar los cambios.";}
@@ -29,29 +50,36 @@ async function renderFeed(){
  if(!target)return;
  try{
   const response=await fetch("./data/updates.json?ts="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw new Error("Feed no disponible");
+  if(!response.ok)throw new Error("Feed no disponible (HTTP "+response.status+")");
   const feed=await response.json();
+  if(!Array.isArray(feed.items)||!Array.isArray(feed.sources))throw new Error("Formato de feed no válido");
   const updated=document.querySelector("#feed-updated");
   const count=document.querySelector("#feed-count");
-  if(updated)updated.textContent=feed.generated_at?("Última comprobación: "+formatDate(feed.generated_at)):"Primera comprobación pendiente";
+  const monitor=document.querySelector(".monitor-indicator");
+  if(updated)updated.textContent=feed.generated_at?("Última comprobación: "+formatDate(feed.generated_at)):"Fecha de comprobación no disponible";
+  if(monitor){
+   const heading=monitor.querySelector("b");
+   const detail=monitor.querySelector("small");
+   if(heading)heading.textContent=feed.status==="ok"?"Fuentes oficiales operativas":feed.status==="partial"?"Monitorización parcialmente operativa":"Revisar estado de monitorización";
+   if(detail)detail.textContent="Estado del feed: "+String(feed.status||"desconocido").toUpperCase()+" · intervalo previsto: "+(feed.interval_hours||3)+" h";
+  }
+  renderSources(feed.sources);
   const prefs=loadPrefs();
-  const items=(feed.items||[]).filter(item=>prefs[item.category]!==false);
+  const items=feed.items.filter(item=>prefs[preferenceForCategory(item.category)]!==false);
   if(count)count.textContent=items.length+" NOVEDADES";
   if(!items.length){
    target.innerHTML='<div class="empty-alerts"><span>◎</span><h3>No hay novedades para tus filtros</h3><p>El feed está disponible, pero no contiene entradas que coincidan con los temas seleccionados.</p></div>';
    return;
   }
-  target.innerHTML=items.slice(0,30).map(item=>`
-   <article class="alert-feed-item">
-    <div class="alert-feed-meta"><span>${escapeHTML(item.source)}</span><span>${escapeHTML(item.level||"FUENTE")}</span><time>${formatDate(item.date)}</time></div>
-    <h3>${escapeHTML(item.title)}</h3>
-    <p>${escapeHTML(item.summary)}</p>
-    ${item.url?'<a href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener">Consultar fuente original ↗</a>':""}
-   </article>`).join("");
+  target.innerHTML=items.slice(0,40).map(item=>
+   '<article class="alert-feed-item"><div class="alert-feed-meta"><span>'+escapeHTML(item.source)+'</span><span>'+escapeHTML(item.level||"FUENTE")+'</span><time>'+formatDate(item.date)+'</time></div><h3>'+escapeHTML(item.title)+'</h3><p>'+escapeHTML(item.summary)+'</p>'+(item.url?'<a href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener">Consultar fuente original ↗</a>':"")+'</article>'
+  ).join("");
  }catch(error){
   const count=document.querySelector("#feed-count");
+  const updated=document.querySelector("#feed-updated");
   if(count)count.textContent="SIN CONEXIÓN";
-  target.innerHTML='<div class="empty-alerts"><span>!</span><h3>No se pudo cargar el registro</h3><p>Comprueba tu conexión o vuelve a intentarlo más tarde. La actualización programada puede seguir funcionando en GitHub.</p></div>';
+  if(updated)updated.textContent="No se pudo verificar la última actualización";
+  target.innerHTML='<div class="empty-alerts"><span>!</span><h3>No se pudo cargar el registro</h3><p>'+escapeHTML(error.message||"Comprueba tu conexión y vuelve a intentarlo.")+'</p></div>';
  }
 }
 renderFeed();
