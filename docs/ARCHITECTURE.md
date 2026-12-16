@@ -11,6 +11,12 @@ Aplicación independiente, en español y multiplataforma, para seguir Starship y
 5. **Visualización:** Mission Control, inventario de vehículos, historial/comparador y centro de alertas leen el mismo contrato de datos.
 6. **Evolución:** si la escala o las necesidades lo justifican, migrar la ingesta a una API/base de datos gestionada sin rehacer la interfaz ni los contratos JSON.
 
+## Centro de inteligencia de misión
+- `intelligence.html` y `intelligence.js` consumen el mismo feed público `data/updates.json` que el centro de alertas.
+- La vista presenta métricas de cobertura, estado de conectores, cronología documental y filtros por categoría/fuente.
+- Los contadores distinguen consultas completadas, integraciones pendientes y fuentes bloqueadas. Una consulta `ok` con cero resultados no se interpreta como ausencia de actividad.
+- Cada registro conserva fecha de publicación, fecha de consulta, fuente, nivel de evidencia y enlace original. La interfaz no infiere una autorización de lanzamiento a partir de un trámite, NOTAM o aviso marítimo.
+
 ## Fuentes y jerarquía
 - **Primarias oficiales:** SpaceX; FAA; FCC; NASA; Federal Register; USCG/NAVCEN y autoridades responsables de avisos.
 - **Seguimiento independiente:** fuentes especializadas, siempre etiquetadas como independientes y sin convertirlas en confirmación oficial.
