@@ -36,6 +36,22 @@
           "role": "Asignación reportada; no confirmada por SpaceX",
           "url": "https://www.spacex.com/launches/starship-flight-16"
         }
+      ],
+      "tests": [
+        {
+          "date": "11 diciembre 2026",
+          "title": "Prueba estática de 33 motores",
+          "detail": "Ensayo estático de los 33 motores en Pad 2. NASASpaceflight mostró la prueba y SpaceX publicó una confirmación al día siguiente.",
+          "evidence": "Prueba confirmada por SpaceX · vídeo independiente",
+          "source": "https://starshipdesk.com/tests/static-fires/",
+          "videoUrl": "https://www.youtube.com/watch?v=eTd0sdXRFqQ",
+          "videoType": "youtube",
+          "videoLabel": "Ver vídeo original de NASASpaceflight",
+          "xUrl": "https://x.com/NASASpaceflight/status/2131500974233534973",
+          "xPostId": "2131500974233534973",
+          "officialUrl": "https://x.com/SpaceX/status/2131794819584491979",
+          "videoId": "eTd0sdXRFqQ"
+        }
       ]
     },
     {
@@ -65,7 +81,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Booster 25",
@@ -89,7 +106,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Booster 26",
@@ -108,7 +126,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 43",
@@ -143,6 +162,34 @@
           "role": "Asignación reportada; no confirmada por SpaceX",
           "url": "https://www.spacex.com/launches/starship-flight-16"
         }
+      ],
+      "tests": [
+        {
+          "date": "5 diciembre 2026",
+          "title": "Prueba estática de un motor",
+          "detail": "Ensayo de encendido de un motor en Massey's, comunicado por seguimiento especializado.",
+          "evidence": "Seguimiento independiente · SpaceX confirmó la prueba posteriormente",
+          "source": "https://starshipdesk.com/s/masseys/",
+          "videoUrl": "https://nextspaceflight.com/starship/hardware/84/?testId=418",
+          "videoType": "registro",
+          "videoLabel": "Consultar registro de la prueba",
+          "xUrl": "https://x.com/NASASpaceflight/status/2129005592698384886",
+          "xPostId": "2129005592698384886"
+        },
+        {
+          "date": "5 diciembre 2026",
+          "title": "Prueba estática de seis motores",
+          "detail": "Ensayo de seis motores en Massey's. NASASpaceflight cubrió la prueba y SpaceX publicó posteriormente una confirmación.",
+          "evidence": "Prueba confirmada por SpaceX · vídeo independiente",
+          "source": "https://starshipdesk.com/tests/static-fires/",
+          "videoUrl": "https://www.youtube.com/watch?v=Ph2BmT81trw",
+          "videoType": "youtube",
+          "videoLabel": "Ver vídeo original en YouTube",
+          "xUrl": "https://x.com/NASASpaceflight/status/2129278621407981867",
+          "xPostId": "2129278621407981867",
+          "officialUrl": "https://x.com/SpaceX/status/2129625872361525345",
+          "videoId": "Ph2BmT81trw"
+        }
       ]
     },
     {
@@ -167,7 +214,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 45",
@@ -196,7 +244,35 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": [
+        {
+          "date": "14 diciembre 2026",
+          "title": "Prueba criogénica de verificación",
+          "detail": "Ship 45 comenzó sus pruebas criogénicas en Massey's. La evidencia audiovisual se difundió mediante observadores y la retransmisión de NASASpaceflight; no consta un vídeo oficial de SpaceX.",
+          "evidence": "Seguimiento independiente · varias fuentes",
+          "source": "https://starshipdesk.com/tests/cryo/",
+          "videoUrl": "https://nsf.live/starbase",
+          "videoType": "live",
+          "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
+          "xUrl": "https://x.com/colleenadastra/status/2132601338508853262",
+          "xPostId": "2132601338508853262",
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+        },
+        {
+          "date": "15 diciembre 2026",
+          "title": "Continuación de pruebas criogénicas",
+          "detail": "La actividad criogénica continuó el 15 de diciembre. Los informes sugieren una posible segunda operación de llenado, pero no se presenta como un segundo ensayo confirmado.",
+          "evidence": "Seguimiento independiente · detalle parcial",
+          "source": "https://starshipdesk.com/tests/cryo/",
+          "videoUrl": "https://nsf.live/starbase",
+          "videoType": "live",
+          "videoLabel": "Abrir directo Starbase Live de NASASpaceflight",
+          "xUrl": "https://x.com/Star_Tracked/status/2132688678229037135",
+          "xPostId": "2132688678229037135",
+          "extraUrl": "https://x.com/VickiCocks15/status/2132650056482443513"
+        }
+      ]
     },
     {
       "id": "Ship 46",
@@ -220,7 +296,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 47",
@@ -244,7 +321,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 48",
@@ -263,7 +341,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 49",
@@ -282,7 +361,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 50",
@@ -301,7 +381,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 51",
@@ -320,7 +401,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     },
     {
       "id": "Ship 52",
@@ -339,7 +421,8 @@
           "level": "Independiente"
         }
       ],
-      "flights": []
+      "flights": [],
+      "tests": []
     }
   ]
 }
