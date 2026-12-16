@@ -121,42 +121,49 @@ const TEST_EVENTS = [
   {
     date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de un motor",
     detail:"Ensayo de encendido de un motor en Massey's, comunicado por seguimiento especializado.",
-    level:"Seguimiento independiente · vídeo no localizado",
-    evidenceUrl:"https://nextspaceflight.com/starship/hardware/84/?testId=418",
+    level:"Seguimiento independiente · SpaceX confirmó la prueba posteriormente",
+    evidenceUrl:"https://starshipdesk.com/s/masseys/",
     videoUrl:"https://nextspaceflight.com/starship/hardware/84/?testId=418",
-    videoId:null,videoLabel:"Consultar registro y material asociado"
+    videoId:null,videoLabel:"Consultar registro de la prueba",
+    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867"
   },
   {
     date:"5 diciembre 2026",vehicle:"Ship 43",kind:"ship",test:"Prueba estática de seis motores",
-    detail:"Ensayo de seis motores en Massey's. El vídeo enlazado corresponde a la cobertura audiovisual publicada por NASASpaceflight.",
-    level:"Cobertura independiente",
-    evidenceUrl:"https://nextspaceflight.com/starship/hardware/84/?testId=418",
+    detail:"Ensayo de seis motores en Massey's. NASASpaceflight cubrió la prueba y SpaceX publicó posteriormente una confirmación.",
+    level:"Prueba confirmada · vídeo independiente",
+    evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
     videoUrl:"https://www.youtube.com/watch?v=Ph2BmT81trw",
-    videoId:"Ph2BmT81trw",videoLabel:"Ver vídeo original en YouTube"
+    videoId:"Ph2BmT81trw",videoLabel:"Ver vídeo original en YouTube",
+    xPostUrl:"https://x.com/NASASpaceflight/status/2129278621407981867"
   },
   {
     date:"11 diciembre 2026",vehicle:"Booster 23",kind:"booster",test:"Prueba estática de 33 motores",
-    detail:"Ensayo estático de los 33 motores en Pad 2. Cobertura en vídeo de NASASpaceflight; SpaceX confirmó posteriormente la prueba.",
+    detail:"Ensayo estático de los 33 motores en Pad 2. NASASpaceflight mostró la prueba y SpaceX publicó una confirmación al día siguiente.",
     level:"Prueba confirmada · vídeo independiente",
-    evidenceUrl:"https://www.spacex.com/launches/starship-flight-16/",
+    evidenceUrl:"https://starshipdesk.com/tests/static-fires/",
     videoUrl:"https://www.youtube.com/watch?v=eTd0sdXRFqQ",
-    videoId:"eTd0sdXRFqQ",videoLabel:"Ver vídeo original de NASASpaceflight"
+    videoId:"eTd0sdXRFqQ",videoLabel:"Ver vídeo original de NASASpaceflight",
+    xPostUrl:"https://x.com/NASASpaceflight/status/2131500974233534973"
   },
   {
-    date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación #1",
-    detail:"Ship 45 inició pruebas criogénicas en Massey's. NASASpaceflight mostró el ensayo en su directo Starbase Live. La grabación archivada específica no se ha localizado de forma verificable.",
-    level:"Ensayo documentado · vídeo en directo independiente",
+    date:"14 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Prueba criogénica de verificación",
+    detail:"Ship 45 comenzó sus pruebas criogénicas en Massey's. La evidencia audiovisual se difundió mediante observadores y la retransmisión de NASASpaceflight; no consta un vídeo oficial de SpaceX.",
+    level:"Seguimiento independiente · varias fuentes",
     evidenceUrl:"https://starshipdesk.com/tests/cryo/",
     videoUrl:"https://nsf.live/starbase",
-    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight"
+    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight",
+    xPostUrl:"https://x.com/colleenadastra/status/2132601338508853262",
+    extraXUrl:"https://x.com/VickiCocks15/status/2132650056482443513"
   },
   {
     date:"15 diciembre 2026",vehicle:"Ship 45",kind:"ship",test:"Continuación de pruebas criogénicas",
-    detail:"Se observó actividad criogénica en Ship 45. La posibilidad de un segundo llenado aparece como no confirmada; no se atribuye como un segundo ensayo independiente confirmado.",
+    detail:"La actividad criogénica continuó el 15 de diciembre. Los informes sugieren una posible segunda operación de llenado, pero no se presenta como un segundo ensayo confirmado.",
     level:"Seguimiento independiente · detalle parcial",
     evidenceUrl:"https://starshipdesk.com/tests/cryo/",
     videoUrl:"https://nsf.live/starbase",
-    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight"
+    videoId:null,videoLabel:"Abrir directo Starbase Live de NASASpaceflight",
+    xPostUrl:"https://x.com/Star_Tracked/status/2132688678229037135",
+    extraXUrl:"https://x.com/VickiCocks15/status/2132650056482443513"
   }
 ];
 
@@ -166,7 +173,13 @@ function renderTests() {
   target.innerHTML = TEST_EVENTS.map(event => {
     const video = event.videoId
       ? `<div class="test-video"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(event.videoId)}" title="${event.test} · ${event.vehicle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
-      : `<div class="test-video-unavailable"><span>Vídeo integrado no disponible</span><small>La grabación archivada no se ha localizado o no ofrece un reproductor integrable verificable.</small></div>`;
+      : `<div class="test-video-unavailable"><span>Vídeo integrado no disponible</span><small>La grabación completa no está archivada en un reproductor verificable. Consulta la publicación original o la retransmisión.</small></div>`;
+    const xEmbed = event.xPostUrl
+      ? `<div class="test-x-embed"><blockquote class="twitter-tweet" data-dnt="true" data-theme="dark"><a href="${event.xPostUrl}">Ver publicación original en X</a></blockquote></div>`
+      : "";
+    const extraX = event.extraXUrl
+      ? `<a href="${event.extraXUrl}" target="_blank" rel="noopener noreferrer">Otra fuente en X ↗</a>`
+      : "";
     return `
     <article class="test-event">
       <div class="test-date">${event.date}</div>
@@ -174,13 +187,27 @@ function renderTests() {
       <div class="test-detail"><div class="test-top"><b>${event.vehicle}</b><span>${event.level}</span></div>
         <h4>${event.test}</h4><p>${event.detail}</p>
         ${video}
+        ${xEmbed}
         <div class="test-video-links">
           <a href="${event.videoUrl}" target="_blank" rel="noopener noreferrer">${event.videoLabel} ↗</a>
-          <a href="${event.evidenceUrl}" target="_blank" rel="noopener noreferrer">Fuente / registro del ensayo ↗</a>
+          <a href="${event.xPostUrl}" target="_blank" rel="noopener noreferrer">Abrir publicación original en X ↗</a>
+          ${extraX}
+          <a href="${event.evidenceUrl}" target="_blank" rel="noopener noreferrer">Registro y fuentes del ensayo ↗</a>
         </div>
       </div>
     </article>`;
   }).join("");
+  if (TEST_EVENTS.some(event => event.xPostUrl) && !document.querySelector('script[data-x-widgets="true"]')) {
+    const script = document.createElement("script");
+    script.src = "https://platform.twitter.com/widgets.js";
+    script.async = true;
+    script.charset = "utf-8";
+    script.dataset.xWidgets = "true";
+    script.onload = () => window.twttr?.widgets?.load(target);
+    document.body.appendChild(script);
+  } else if (window.twttr?.widgets) {
+    window.twttr.widgets.load(target);
+  }
 }
 
 function renderFlights() {
