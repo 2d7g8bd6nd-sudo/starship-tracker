@@ -17,13 +17,7 @@ const GENERATIONS = [
   }
 ];
 
-const FLIGHTS = [
-  {name:"Starship Flight 12",date:"22 mayo 2026",summary:"Debut de Starship V3 y Super Heavy V3. Primer vuelo desde Pad 2 y despliegue de satélites Starlink modificados.",url:"https://www.spacex.com/launches/starship-flight-12/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 13",date:"24 julio 2026",summary:"Segundo vuelo de los vehículos Starship y Super Heavy V3. Primer vuelo en desplegar satélites Starlink V3 de nueva generación.",url:"https://www.spacex.com/launches/starship-flight-13/",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 14",date:"28 septiembre 2026",summary:"Primer vuelo orbital de Starship y primer despliegue de carga útil significativa en órbita: 26 satélites Starlink V3. El booster terminó en amerizaje en el Golfo.",url:"https://www.spacex.com/launches/starship-flight-14",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 15",date:"13–14 noviembre 2026",summary:"SpaceX planificó el primer intento de retorno y captura de un Super Heavy V3 y de Starship. El listado oficial de misiones registra Mechazilla como lugar de aterrizaje.",url:"https://www.spacex.com/launches/starship-flight-15",source:"SpaceX",status:"Vuelo realizado"},
-  {name:"Starship Flight 16",date:"Objetivo: 20 diciembre 2026",summary:"SpaceX anuncia el intento de recuperar Booster y Ship en la torre. La ventana abre a las 15:00 CT (22:00 en España peninsular), sujeto a aprobación regulatoria.",url:"https://www.spacex.com/launches/starship-flight-16",source:"SpaceX",status:"Próximo · fecha objetivo oficial"}
-];
+
 
 
 const fleetList = document.querySelector("#fleet-list");
@@ -56,23 +50,6 @@ function renderGenerations() {
     </article>`).join("");
 }
 
-
-function renderVehicleHistory(filter = "all") {
-  const target = document.querySelector("#vehicle-history");
-  const buttons = [...document.querySelectorAll("[data-history]")];
-  buttons.forEach(button => button.classList.toggle("active", button.dataset.history === filter));
-  const records = VEHICLE_HISTORY.filter(item => filter === "all" || item.type === filter);
-  target.innerHTML = records.map(item => `
-    <article class="vehicle-history-card">
-      <div class="history-symbol">${item.type === "booster" ? "B" : "S"}</div>
-      <div class="history-body">
-        <div class="history-meta"><span>${item.flight}</span><span>${item.date}</span></div>
-        <h4>${item.name}</h4><p>${item.result}</p>
-        <a href="${item.source}" target="_blank" rel="noopener">Ver informe oficial de SpaceX ↗</a>
-        <span class="history-caveat">Número de serie no publicado en la fuente</span>
-      </div>
-    </article>`).join("");
-}
 
 document.querySelectorAll("[data-history]").forEach(button => button.addEventListener("click", () => renderVehicleHistory(button.dataset.history)));
 
