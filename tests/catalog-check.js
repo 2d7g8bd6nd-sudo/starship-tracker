@@ -47,7 +47,7 @@ assert.ok(alerts.includes('["infrastructure","sites"]'), "infrastructure alerts 
 assert.ok(quality.includes("#hero-feed-updated"), "home freshness label must use the latest feed timestamp");
 for (const htmlFile of ["index.html", "vehiculo.html", "historial.html", "mission.html", "compare.html", "platforms.html", "alertas.html", "intelligence.html"]) {
   const html = read(htmlFile);
-  for (const match of html.matchAll(/(?:href|src)="(\\.\\/[^"#?]+)(?:[?#][^"]*)?"/g)) {
+  for (const match of html.matchAll(/(?:href|src)="(\.\/[^"#?]+)(?:[?#][^"]*)?"/g)) {
     const target = path.normalize(path.join(path.dirname(htmlFile), match[1]));
     assert.ok(fs.existsSync(target), `${htmlFile} references missing local asset ${target}`);
   }
