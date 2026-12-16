@@ -41,6 +41,9 @@ jobs:
           python -m json.tool data/updates.json > /dev/null
 
       - name: Collect and validate official updates
+        env:
+          FCC_ECFS_API_KEY: ${{ secrets.FCC_ECFS_API_KEY }}
+          FCC_ECFS_DOCKETS: ${{ vars.FCC_ECFS_DOCKETS }}
         run: python scripts/update_data.py
 
       - name: Commit changed feed
