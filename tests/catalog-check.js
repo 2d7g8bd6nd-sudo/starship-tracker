@@ -67,3 +67,11 @@ console.log(`Catalog checks passed: ${vehicles.vehicles.length} vehicles, ${test
 
 assert.ok(detail.includes("x.name.match(/Flight (\\d+)/)"), "vehicle detail must correctly parse flight numbers for compare links");
 assert.equal((app.match(/renderVehicleHistory\(button\.dataset\.history\)/g)||[]).length, 1, "home history filter must have only one event listener");
+
+const home = read("index.html");
+const design = read("styles.css");
+assert.ok(home.includes('<body class="home-page">'), "home page must opt into the scoped Mission Control refresh");
+assert.ok(design.includes(".home-page .hero-photo{display:none}"), "home hero imagery must not crowd the initial viewport");
+assert.ok(design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}"), "fleet inventory must use a compact desktop grid");
+assert.ok(design.includes("@media(max-width:680px)") && design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:1fr}"), "fleet inventory must adapt to mobile");
+assert.ok(sw.includes("starship-tracker-v58"), "service worker cache version must change with the visual refresh");

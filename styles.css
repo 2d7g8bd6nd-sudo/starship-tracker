@@ -476,3 +476,202 @@
 
 /* Pruebas vinculadas en expedientes individuales */
 .vehicle-tests{display:grid;gap:16px}.vehicle-test-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.vehicle-test-card h3{margin:8px 0;font-size:1.12rem}.vehicle-test-card>p{color:var(--muted);font-size:.88rem;line-height:1.6}.vehicle-test-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:.72rem}.vehicle-test-meta span:last-child{color:#e9c27a}.vehicle-test-card .test-x-embed{max-width:560px}.vehicle-test-card .test-video{max-width:720px}.vehicle-test-card .test-video-links{margin-top:8px}
+
+
+/* STARSHIP TRACKER · Mission Control visual refresh · phase 1
+   Scoped to the home page and fleet inventory; existing feature styles remain intact. */
+:root{
+  --bg:#080b10;
+  --panel:#10151d;
+  --line:#27313d;
+  --muted:#9aa8b8;
+  --text:#f2f5f8;
+  --accent:#f28b35;
+  --blue:#6fa8ff;
+}
+body.home-page{
+  background:
+    radial-gradient(ellipse at 82% -12%,rgba(44,76,108,.22),transparent 42%),
+    var(--bg);
+}
+.home-page .topbar{
+  min-height:68px;
+  height:auto;
+  padding:12px clamp(18px,4vw,56px);
+  border-bottom-color:#202a35;
+  background:rgba(8,11,16,.94);
+}
+.home-page .brand-mark{
+  border-color:#8b512b;
+  color:var(--accent);
+  border-radius:8px;
+}
+.home-page .brand b{color:var(--accent)}
+.home-page .hero{
+  max-width:1180px;
+  padding:clamp(38px,6vw,72px) clamp(20px,4vw,52px) 28px;
+}
+.home-page .hero h1{
+  max-width:850px;
+  font-size:clamp(36px,5.5vw,66px);
+  letter-spacing:-.055em;
+  margin:12px 0 14px;
+}
+.home-page .hero h1 span{color:var(--accent)}
+.home-page .hero .intro{
+  max-width:650px;
+  margin:0;
+  color:#aab6c4;
+  font-size:clamp(14px,1.5vw,17px);
+}
+.home-page .hero .actions{margin-top:20px}
+.home-page .hero-note{margin-top:14px}
+.home-page .hero-photo{display:none}
+.home-page .launch-countdown-section{
+  max-width:1180px;
+  padding:8px clamp(20px,4vw,52px) 24px;
+}
+.home-page .launch-countdown{
+  grid-template-columns:minmax(0,1fr) 150px;
+  gap:20px;
+  padding:clamp(20px,3vw,30px);
+  border-color:#303b48;
+  border-radius:13px;
+  background:linear-gradient(115deg,#121a24,#0c121a 70%);
+  box-shadow:0 16px 42px #0005;
+}
+.home-page .launch-countdown:before{opacity:.08}
+.home-page .countdown-orbit{display:none}
+.home-page .countdown-copy h2{
+  font-size:clamp(23px,3.2vw,34px);
+  margin:7px 0;
+}
+.home-page .countdown-copy h2 span{color:var(--accent)}
+.home-page .countdown-description{margin-bottom:10px;font-size:12px}
+.home-page .countdown-units{margin:12px 0 10px}
+.home-page .countdown-units strong{font-size:clamp(22px,2.7vw,30px)}
+.home-page .countdown-caveat{margin:8px 0;font-size:10px}
+.home-page .countdown-actions{margin-top:10px}
+.home-page .countdown-vehicles{gap:7px}
+.home-page .countdown-vehicles div{
+  padding:11px;
+  border-color:#303b48;
+  border-radius:8px;
+  background:#ffffff04;
+}
+.home-page .countdown-vehicles strong{font-size:12px}
+.home-page .section{
+  max-width:1180px;
+  padding-left:clamp(20px,4vw,52px);
+  padding-right:clamp(20px,4vw,52px);
+}
+.home-page #estado{padding-top:20px}
+.home-page #estado .notice{background:#111922;border-color:#344252}
+.home-page #estado .stats article{
+  background:#10151d;
+  border-color:#27313d;
+  border-radius:9px;
+}
+.home-page #estado .stats strong{font-variant-numeric:tabular-nums}
+.home-page #vehiculos .heading{align-items:flex-start}
+.home-page #vehiculos .fleet-summary{gap:9px;margin:16px 0}
+.home-page #vehiculos .fleet-summary article{
+  background:#10151d;
+  border-color:#27313d;
+  border-radius:8px;
+}
+.home-page #vehiculos .fleet-summary strong{font-size:23px}
+.home-page #vehiculos .fleet-tabs{margin:16px 0 12px}
+.home-page #vehiculos .fleet-tab{
+  border-color:#354252;
+  background:#10151d;
+  color:#aeb9c6;
+  transition:background .16s ease,border-color .16s ease,color .16s ease;
+}
+.home-page #vehiculos .fleet-tab.active{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#17100a;
+}
+.home-page #vehiculos .fleet-list,
+.home-page #vehiculos .fleet-group-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.home-page #vehiculos .fleet-card{
+  min-width:0;
+  min-height:0;
+  gap:11px;
+  padding:15px;
+  border-radius:9px;
+  border-color:#27313d;
+  background:linear-gradient(145deg,#111820,#0d1219);
+  transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.home-page #vehiculos .fleet-card:hover{
+  transform:translateY(-2px);
+  border-color:#596a7d;
+  background:#131c26;
+}
+.home-page #vehiculos .fleet-card .symbol{
+  flex-basis:34px;
+  width:34px;
+  height:34px;
+  border-radius:7px;
+  font-size:17px;
+  border-color:#65452e;
+  color:var(--accent);
+}
+.home-page #vehiculos .fleet-card h3{font-size:17px;margin:3px 0 5px}
+.home-page #vehiculos .fleet-card p:not(.eyebrow){
+  margin:5px 0;
+  font-size:11px;
+  line-height:1.45;
+}
+.home-page #vehiculos .fleet-card .eyebrow{font-size:8px;letter-spacing:.11em}
+.home-page #vehiculos .fleet-card .state{font-size:9px;padding:4px 7px;white-space:normal}
+.home-page #vehiculos .fleet-card .favorite-toggle{top:9px;right:9px;font-size:16px}
+.home-page #vehiculos .fleet-card details{font-size:11px}
+.home-page #vehiculos .fleet-card .btn{display:inline-block;padding:8px 10px;font-size:10px}
+.home-page #vehiculos .fleet-card>div:last-child{min-width:0}
+.home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-page .history-entry-link{
+  border-radius:9px;
+  border-color:#2b3744;
+  background:linear-gradient(115deg,#141c25,#0d131b);
+}
+.home-page .section .heading h2{letter-spacing:-.035em}
+.home-page .section .eyebrow{color:#a5b2c1}
+.home-page a:focus-visible,.home-page button:focus-visible,.home-page input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+@media(max-width:900px){
+  .home-page #vehiculos .fleet-list,
+  .home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .home-page .topbar{align-items:center;flex-direction:row;gap:10px}
+  .home-page .hero{padding-top:38px;padding-bottom:22px}
+  .home-page .hero h1{font-size:clamp(34px,10vw,48px)}
+  .home-page .launch-countdown{grid-template-columns:1fr;padding:18px}
+  .home-page .countdown-vehicles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-page .countdown-meta{font-size:8px}
+  .home-page .countdown-units{gap:8px}
+  .home-page .countdown-units div{min-width:42px}
+  .home-page .countdown-units strong{font-size:23px}
+  .home-page #vehiculos .fleet-list,
+  .home-page #vehiculos .fleet-group-list{grid-template-columns:1fr}
+  .home-page #vehiculos .fleet-card{padding:14px}
+  .home-page #vehiculos .fleet-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-page #vehiculos .fleet-summary article{padding:11px 9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page *, .home-page *:before, .home-page *:after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
