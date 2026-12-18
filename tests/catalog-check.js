@@ -51,6 +51,9 @@ assert.ok(compare.includes("new URLSearchParams(location.search)"), "comparison 
 assert.ok(compare.includes('fetch("./data/flights.json"') && !compare.includes("const flights = {"), "comparison must consume the shared flight catalogue");
 for (const flight of flights.flights.filter(item => item.id >= 12 && item.id <= 15)) assert.ok(flight.comparison && flight.comparison.timeline && flight.comparison.stats, "comparison details must live in shared flight catalogue");
 assert.ok(sw.includes('"./data/vehicles.json"') && sw.includes('"./data/flights.json"'), "PWA cache must include both shared catalogues");
+assert.ok(sw.includes('fetch(event.request,{cache:"no-store"})') && sw.includes("caches.match(event.request)"), "PWA must refresh same-origin resources online and fall back to cache offline");
+assert.ok(read("platforms.js").includes("platform-data-updated") && read("platforms.html").includes('id="platform-data-updated"'), "platform page must display catalogue review date");
+assert.ok(app.includes("fleet-catalogue-updated") && read("index.html").includes('id="fleet-catalogue-updated"'), "fleet inventory must display catalogue review date");
 assert.ok(alerts.includes('["infrastructure","sites"]'), "infrastructure alerts must respect the sites preference");
 assert.ok(quality.includes("#hero-feed-updated"), "home freshness label must use the latest feed timestamp");
 for (const htmlFile of ["index.html", "vehiculo.html", "historial.html", "mission.html", "compare.html", "platforms.html", "alertas.html", "intelligence.html"]) {

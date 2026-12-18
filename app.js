@@ -116,6 +116,12 @@ async function loadFleet() {
     if (!response.ok) throw new Error("Catálogo no disponible");
     const catalogue = await response.json();
     FLEET = (catalogue.vehicles || []).map(unit => ({...unit, verified:unit.evidence === "Confirmado por SpaceX"}));
+    const freshness=document.querySelector("#fleet-catalogue-updated");
+    if(freshness){
+      const date=String(catalogue.updated_at||"").match(/^\\d{4}-\\d{2}-\\d{2}$/);
+      const formatted=date?new Date(date[0]+"T00:00:00Z").toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}):"fecha no disponible";
+      freshness.textContent="Catálogo revisado: "+formatted+" · "+FLEET.length+" unidades · los números de serie se identifican como independientes cuando no hay confirmación oficial.";
+    }
     renderFleet(document.querySelector(".fleet-tab.active")?.dataset.filter || "all");
   } catch {
     if (fleetList) fleetList.innerHTML = '<article class="fleet-empty"><h3>Inventario temporalmente no disponible</h3><p>No se ha podido cargar el catálogo de vehículos. Inténtalo de nuevo cuando haya conexión.</p></article>';
