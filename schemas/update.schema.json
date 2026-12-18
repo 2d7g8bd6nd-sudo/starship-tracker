@@ -1,18 +1,19 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://2d7g8bd6nd-sudo.github.io/starship-tracker/schemas/update.schema.json",
-  "title": "STARSHIP TRACKER update record",
+  "title": "STARSHIP TRACKER official update record",
   "type": "object",
   "required": [
     "id",
     "category",
     "title",
     "summary",
-    "source_name",
+    "source",
     "source_type",
+    "level",
     "evidence_level",
     "url",
-    "published_at",
+    "date",
     "retrieved_at"
   ],
   "properties": {
@@ -40,77 +41,36 @@
     "summary": {
       "type": "string"
     },
-    "source_name": {
+    "source": {
       "type": "string",
       "minLength": 1
     },
     "source_type": {
       "enum": [
-        "official_primary",
-        "independent_specialist",
-        "internal_calculation"
+        "official_primary"
       ]
     },
+    "level": {
+      "const": "OFICIAL"
+    },
     "evidence_level": {
-      "enum": [
-        "official",
-        "documented",
-        "independent",
-        "estimate",
-        "simulation"
-      ]
+      "const": "official"
     },
     "url": {
       "type": "string",
       "format": "uri",
       "pattern": "^https://"
     },
-    "published_at": {
+    "date": {
       "type": [
         "string",
         "null"
       ],
-      "format": "date-time"
+      "description": "Fecha de publicación original; puede ser una fecha ISO o una fecha RSS."
     },
     "retrieved_at": {
       "type": "string",
       "format": "date-time"
-    },
-    "flight_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "vehicle_id": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "event_type": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "status": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "location": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "supersedes": {
-      "type": [
-        "string",
-        "null"
-      ]
     }
   },
   "additionalProperties": false
