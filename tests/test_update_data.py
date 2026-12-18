@@ -110,5 +110,23 @@ class UpdateDataTests(unittest.TestCase):
         self.assertNotIn("secret-test-key", str(raised.exception))
 
 
+    def test_update_schema_matches_generated_feed_record(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "update.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        item = MODULE.make_item(
+            "schema-test", "Starship schema test", "Official summary",
+            "https://example.gov/starship", "2026-12-18",
+            "Test authority", "documents"
+        )
+        self.assertEqual(set(schema["required"]), set(item.keys()))
+        self.assertEqual(set(schema["properties"]), set(item.keys()))
+        for key, value in item.items():
+            rule = schema["properties"][key]
+            if "const" in rule:
+                self.assertEqual(value, rule["const"])
+            if "enum" in rule:
+                self.assertIn(value, rule["enum"])
+
+
 if __name__ == "__main__":
     unittest.main()
