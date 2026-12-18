@@ -12,6 +12,11 @@ on:
       - "data/sources.json"
       - "schemas/update.schema.json"
       - "README.md"
+      - "tests/catalog-check.js"
+      - "data/vehicles.json"
+      - "data/flights.json"
+      - "data/platforms-index.json"
+      - "*.js"
 
 permissions:
   contents: write
@@ -36,11 +41,15 @@ jobs:
       - name: Run data pipeline tests
         run: python -m unittest discover -s tests -v
 
-      - name: Validate frontend JavaScript and JSON
+      - name: Validate frontend JavaScript, catalogues and JSON
         run: |
-          node --check alertas.js
-          python -m json.tool data/sources.json > /dev/null
-          python -m json.tool data/updates.json > /dev/null
+          for file in *.js tests/*.js scripts/*.js; do
+            [ -f "$file" ] && node --check "$file"
+          done
+          node tests/catalog-check.js
+          for file in data/*.json schemas/*.json; do
+            [ -f "$file" ] && python -m json.tool "$file" > /dev/null
+          done
 
       - name: Collect and validate official updates
         env:
