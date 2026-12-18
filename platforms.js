@@ -60,7 +60,7 @@ bindMapLayerButtons();render();initMap();
   const response=await fetch("./data/platforms-index.json",{cache:"no-cache"});
   if(!response.ok)throw new Error("Catálogo no disponible");
   const catalogue=await response.json();
-  const date=String(catalogue.updated_at||"").match(/^\\d{4}-\\d{2}-\\d{2}$/);
+  const date=String(catalogue.updated_at||"").match(/^\d{4}-\d{2}-\d{2}$/);
   target.textContent=date?"Catálogo revisado · "+new Date(date[0]+"T00:00:00Z").toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"}):"Fecha de revisión no disponible";
  }catch{target.textContent="No se pudo verificar la fecha del catálogo";}
 })();
