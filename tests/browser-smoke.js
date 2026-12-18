@@ -4,6 +4,7 @@ const server=http.createServer((req,res)=>{let pathname;try{pathname=decodeURICo
 (async()=>{await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));const browser=await chromium.launch({headless:true}),failures=[];
 async function device(label,options){const context=await browser.newContext(options),page=await context.newPage();page.on("pageerror",e=>failures.push(label+" JS error: "+e.message));const check=(ok,msg)=>{if(!ok)failures.push(label+": "+msg)};
 await page.goto("http://127.0.0.1:4173/index.html");await page.locator("#fleet-list .fleet-card").first().waitFor();
+const menuButton=page.locator(".menu-toggle");await menuButton.click();check(await menuButton.getAttribute("aria-expanded")==="true","shared navigation opens");await page.keyboard.press("Escape");check(await menuButton.getAttribute("aria-expanded")==="false","shared navigation closes with Escape");
 check(await page.locator("body").evaluate(el=>el.classList.contains("home-page")),"home page uses scoped redesign");
 check(await page.locator(".hero-photo").evaluate(el=>getComputedStyle(el).display==="none"),"home hero is uncluttered");
 check(await page.locator("#vehiculos .fleet-group-list").first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)===(options.viewport.width>900?3:1),"fleet grid adapts to desktop/mobile columns");
@@ -11,6 +12,8 @@ check(await page.locator("#fleet-list .fleet-card").count()===14,"14 vehicles re
 await page.locator("#global-search-input").fill("Booster 23");check(await page.locator("#global-search-results .search-result").count()>0,"global search finds Booster 23");
 await page.goto("http://127.0.0.1:4173/vehiculo.html?id=Ship%2043#test-ship-43-static-fire-one-engine-2026-12-05");await page.locator(".vehicle-detail-heading h1").waitFor();check(await page.locator(".vehicle-test-card").count()===2,"Ship 43 detail shows two tests");check(await page.locator(".vehicle-test-card").first().getAttribute("id")!==null,"test anchors render");
 await page.goto("http://127.0.0.1:4173/compare.html?a=12&b=15");await page.locator(".mission-column").first().waitFor();check(await page.locator(".mission-column").count()===2,"comparison renders both flights");check(await page.locator("#flight-a").inputValue()==="12"&&await page.locator("#flight-b").inputValue()==="15","comparison deep links select correct flights");
+await page.goto("http://127.0.0.1:4173/historial.html");await page.locator("#booster-history").waitFor();check(await page.locator(".history-page h1").innerText().then(t=>t.includes("Historial")),"stage history page renders");
+await page.goto("http://127.0.0.1:4173/intelligence.html");await page.locator("#intel-timeline").waitFor();check(await page.locator(".intel-hero h1").count()===1,"mission intelligence page renders");
 await page.goto("http://127.0.0.1:4173/mission.html");await page.locator(".orbital-map").waitFor();await page.locator('[data-orbital-stage="2"]').click();check((await page.locator("#orbital-play-status").innerText()).includes("Fase 3"),"Mission Control phase buttons work");
 await page.goto("http://127.0.0.1:4173/alertas.html");
 check(await page.locator("body").evaluate(el=>el.classList.contains("alerts-redesign")),"alerts page uses simplified redesign");
