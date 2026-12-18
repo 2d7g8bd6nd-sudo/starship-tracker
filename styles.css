@@ -741,3 +741,32 @@ body.alerts-redesign{
  .alerts-redesign .alerts-feed{padding:15px}
  .alerts-redesign .alerts-hero h1{font-size:36px}
 }
+
+/* Mission Control · sistema visual compartido para todas las secciones */
+:root{--bg:#090d13;--panel:#111821;--line:#2a3542;--muted:#9ba8b7;--text:#edf1f5;--accent:#f28b35;--blue:#8eb8ff}
+body:not(.home-page):not(.alerts-redesign){background:radial-gradient(ellipse at 82% -14%,rgba(55,78,101,.18),transparent 42%),#090d13;color:#edf1f5}
+body:not(.home-page):not(.alerts-redesign) .topbar{min-height:68px;height:auto;padding:12px clamp(18px,4vw,56px);background:rgba(8,12,18,.94);border-bottom:1px solid #26313d}
+body:not(.home-page):not(.alerts-redesign) .brand-mark{border-color:#8b512b;color:#f28b35;border-radius:8px}
+body:not(.home-page):not(.alerts-redesign) .brand b{color:#f28b35}
+body:not(.home-page):not(.alerts-redesign) .live i{background:#f28b35;box-shadow:0 0 10px rgba(242,139,53,.28)}
+body:not(.home-page):not(.alerts-redesign) .site-nav a{color:#aab6c4;transition:color .16s ease}
+body:not(.home-page):not(.alerts-redesign) .site-nav a:hover,body:not(.home-page):not(.alerts-redesign) .site-nav a[aria-current="page"]{color:#f28b35}
+.history-page,.compare-page,.platform-page,.intel-page,.vehicle-detail-page{color:#edf1f5}
+.history-page h1,.compare-hero h1,.platform-hero h1,.intel-hero h1,.vehicle-detail-hero h1{letter-spacing:-.045em}
+.history-page h1 span,.compare-hero h1 span,.platform-hero h1 span,.intel-hero h1 span,.vehicle-detail-hero h1 span{color:#f28b35}
+.history-page .section-lead,.compare-page .intro,.platform-page .intro,.intel-page .intel-hero>p:not(.eyebrow){color:#aab6c4}
+.history-page .history-group,.history-page .history-entry-link,.compare-page .compare-select-card,.compare-page .compare-method,.platform-page .platform-overview,.platform-page .platform-map-section,.platform-page .platform-card,.intel-page .intel-panel,.intel-page .intel-stat,.vehicle-detail-page .notice{border-color:#2a3542;background:linear-gradient(145deg,#131c27,#0e141c);border-radius:10px}
+.history-page .history-page-tab,.compare-page .compare-select-card select,.compare-page input,.platform-page .map-layer-button,.intel-page input,.intel-page select{border-color:#354252}
+.history-page a:focus-visible,.compare-page a:focus-visible,.compare-page button:focus-visible,.compare-page select:focus-visible,.platform-page a:focus-visible,.platform-page button:focus-visible,.intel-page a:focus-visible,.intel-page button:focus-visible,.intel-page input:focus-visible,.intel-page select:focus-visible,.vehicle-detail-page a:focus-visible,.mission-dashboard-body a:focus-visible,.mission-dashboard-body button:focus-visible{outline:2px solid #f28b35;outline-offset:3px}
+.history-page .history-page-tab:hover,.platform-page .map-layer-button:hover,.compare-page button:hover{border-color:#f28b35}
+.history-page .history-page-tab.active,.platform-page .map-layer-button.active{border-color:#f28b35;color:#f28b35}
+.intel-page .intel-hero{border-bottom-color:#2a3542}
+.intel-page .intel-stat strong{font-variant-numeric:tabular-nums}
+.intel-page .intel-panel-head .pill{border-color:#3a4654}
+.intel-page .intel-timeline .alert-feed-item,.intel-page .intel-rule{background:#0d141d;border-color:#2a3542}
+.vehicle-detail-page .vehicle-detail-hero{padding-top:48px}
+.mission-dashboard-body .mission-hero,.mission-dashboard-body .mission-console{border-color:#2a3542}
+.mission-dashboard-body .mission-status{border-color:#5a432f;color:#f4b477}
+footer{border-top-color:#26313d}
+@media(max-width:760px){body:not(.home-page):not(.alerts-redesign) .topbar{padding:10px 15px}body:not(.home-page):not(.alerts-redesign) .site-nav.open{background:#0c121a;border:1px solid #2a3542;box-shadow:0 18px 38px #0009}.history-page,.compare-page,.platform-page,.intel-page{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){body:not(.home-page):not(.alerts-redesign) *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
