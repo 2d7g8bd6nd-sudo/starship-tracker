@@ -6,9 +6,15 @@ Aplicación web progresiva (PWA) en español para seguir el programa Starship y 
 - Frontend estático y adaptable, publicado con GitHub Pages.
 - Datos públicos normalizados en JSON bajo `data/`.
 - Catálogo de fuentes oficiales en `data/sources.json`.
-- Contrato de novedades en `schemas/update.schema.json`.
+- Contrato de cada registro del feed en `schemas/update.schema.json`.
 - Arquitectura y reglas de verificación en `docs/ARCHITECTURE.md`.
 - La ingesta automática se desarrolla como pipeline independiente; la interfaz no contiene claves privadas.
+
+## Actualización automática
+- Un único workflow programado, `.github/workflows/update-data.yml`, ejecuta el recolector oficial cada tres horas.
+- El pipeline ejecuta pruebas, valida JSON y publica `data/updates.json` solo cuando hay cambios.
+- El workflow antiguo que ejecutaba `scripts/update_feed.py` se ha retirado para evitar que dos procesos escriban sobre el mismo feed.
+- Las fuentes bloqueadas o que requieren credenciales se muestran con su estado real; no se consideran consultadas correctamente ni se sustituyen por datos inventados.
 
 ## Módulos
 - Mission Control y mapa orbital conceptual.
