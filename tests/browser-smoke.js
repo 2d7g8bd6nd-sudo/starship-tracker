@@ -12,6 +12,13 @@ await page.locator("#global-search-input").fill("Booster 23");check(await page.l
 await page.goto("http://127.0.0.1:4173/vehiculo.html?id=Ship%2043#test-ship-43-static-fire-one-engine-2026-12-05");await page.locator(".vehicle-detail-heading h1").waitFor();check(await page.locator(".vehicle-test-card").count()===2,"Ship 43 detail shows two tests");check(await page.locator(".vehicle-test-card").first().getAttribute("id")!==null,"test anchors render");
 await page.goto("http://127.0.0.1:4173/compare.html?a=12&b=15");await page.locator(".mission-column").first().waitFor();check(await page.locator(".mission-column").count()===2,"comparison renders both flights");check(await page.locator("#flight-a").inputValue()==="12"&&await page.locator("#flight-b").inputValue()==="15","comparison deep links select correct flights");
 await page.goto("http://127.0.0.1:4173/mission.html");await page.locator(".orbital-map").waitFor();await page.locator('[data-orbital-stage="2"]').click();check((await page.locator("#orbital-play-status").innerText()).includes("Fase 3"),"Mission Control phase buttons work");
+await page.goto("http://127.0.0.1:4173/alertas.html");
+check(await page.locator("body").evaluate(el=>el.classList.contains("alerts-redesign")),"alerts page uses simplified redesign");
+check(await page.locator("#save-alert-prefs").count()===0,"alerts preferences do not require manual save");
+const alertPref=page.locator('[data-alert-pref="launches"]');await alertPref.uncheck();
+check(await page.locator("#alerts-selection-summary").innerText().then(t=>t.includes("4 de 5")),"alerts selection summary updates");
+await page.reload();check(await alertPref.isChecked()===false,"alerts preference persists automatically");
+await page.locator("#reset-alert-prefs").click();check(await alertPref.isChecked(),"alerts reset restores defaults");
 await page.goto("http://127.0.0.1:4173/platforms.html");await page.locator(".platform-card").first().waitFor();check(await page.locator(".platform-card").count()===5,"five platform cards render");await page.locator("#platform-data-updated").waitFor();check((await page.locator("#platform-data-updated").innerText()).includes("Catálogo revisado"),"platform catalogue freshness is displayed");await context.close()}
 try{await device("desktop",{viewport:{width:1440,height:1000}});await device("mobile",{viewport:{width:390,height:844},isMobile:true,hasTouch:true})}finally{await browser.close();await new Promise(resolve=>server.close(resolve))}
 if(failures.length){failures.forEach(x=>console.error("FAIL "+x));process.exitCode=1}else console.log("Browser smoke tests passed on desktop and mobile viewports.")})().catch(e=>{console.error(e);process.exitCode=1;server.close()});

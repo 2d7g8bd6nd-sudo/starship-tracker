@@ -9,6 +9,11 @@ function loadPrefs(){
 }
 function applyPrefs(prefs){controls.forEach(input=>{input.checked=Boolean(prefs[input.dataset.alertPref]);});}
 function currentPrefs(){return Object.fromEntries(controls.map(input=>[input.dataset.alertPref,input.checked]));}
+function updatePreferenceSummary(prefs=currentPrefs()){
+ const active=Object.values(prefs).filter(Boolean).length;
+ const summary=document.querySelector("#alerts-selection-summary");
+ if(summary)summary.textContent=active+" de "+controls.length+" temas activados · guardado en este dispositivo";
+}
 function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
 function formatDate(value){
  if(!value)return "Fecha no indicada por la fuente";
@@ -43,8 +48,8 @@ document.querySelector("#save-alert-prefs")?.addEventListener("click",()=>{
 });
 document.querySelector("#reset-alert-prefs")?.addEventListener("click",()=>{
  applyPrefs(defaults);
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(defaults));feedback.textContent="Preferencias restablecidas.";renderFeed();}
- catch{feedback.textContent="No se pudieron guardar los cambios.";}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(defaults));feedback.textContent="Selección inicial restaurada.";updatePreferenceSummary(defaults);renderFeed();}
+ catch{feedback.textContent="No se pudieron guardar los cambios.";updatePreferenceSummary(defaults);}
 });
 async function renderFeed(){
  const target=document.querySelector("#alerts-feed-list");
