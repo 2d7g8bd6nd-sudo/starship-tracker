@@ -74,11 +74,11 @@ assert.ok(home.includes('<body class="home-page">'), "home page must opt into th
 assert.ok(design.includes(".home-page .hero-photo{display:none}"), "home hero imagery must not crowd the initial viewport");
 assert.ok(design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}"), "fleet inventory must use a compact desktop grid");
 assert.ok(design.includes("@media(max-width:680px)") && design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:1fr}"), "fleet inventory must adapt to mobile");
-assert.ok(sw.includes("starship-tracker-v59"), "service worker cache version must change with the visual refresh");
+assert.ok(sw.includes("starship-tracker-v60"), "service worker cache version must change with the visual refresh");
 
 const alertsPage = read("alertas.html");
 const alertsScript = read("alertas.js");
 assert.ok(alertsPage.includes('<body class="alerts-redesign">'), "alerts page must opt into simplified redesign");
 assert.ok(alertsPage.includes("AUTO-GUARDADO") && !alertsPage.includes('id="save-alert-prefs"'), "alert preferences must auto-save without a redundant save button");
-assert.ok(alertsScript.includes('input.addEventListener("change"') && alertsScript.includes("updatePreferenceSummary"), "alert preferences must save and summarize selection on change");
+assert.ok(alertsScript.includes('input.addEventListener("change"') && alertsScript.includes("localStorage.setItem(STORAGE_KEY,JSON.stringify(prefs))") && alertsScript.includes("updatePreferenceSummary"), "alert preferences must auto-save and summarize selection on change");
 assert.ok(read("styles.css").includes(".alerts-redesign .alerts-grid{grid-template-columns:1.05fr .95fr}"), "alert center must use a clear desktop layout");

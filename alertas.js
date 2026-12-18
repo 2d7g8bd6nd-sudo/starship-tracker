@@ -41,15 +41,26 @@ function renderSources(sources=[]){
   return '<div class="feed-source-row"><div class="feed-source-copy"><b>'+escapeHTML(source.name)+'</b><small>'+escapeHTML(detail)+'</small></div><span class="source-state source-'+escapeHTML(status)+'">'+escapeHTML(statusLabel(status))+'</span><a href="'+escapeHTML(source.url)+'" target="_blank" rel="noopener" aria-label="Abrir fuente '+escapeHTML(source.name)+'">↗</a></div>';
  }).join("");
 }
+function savePrefs(prefs,message){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(prefs));if(feedback)feedback.textContent=message;return true;}
+ catch{if(feedback)feedback.textContent="No se pudieron guardar las preferencias en este navegador.";return false;}
+}
+function refreshPreferenceView(message){
+ const prefs=currentPrefs();
+ updatePreferenceSummary(prefs);
+ if(message&&feedback)feedback.textContent=message;
+ renderFeed();
+}
 applyPrefs(loadPrefs());
-document.querySelector("#save-alert-prefs")?.addEventListener("click",()=>{
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(currentPrefs()));feedback.textContent="Preferencias guardadas en este dispositivo.";renderFeed();}
- catch{feedback.textContent="No se pudieron guardar las preferencias en este navegador.";}
-});
+updatePreferenceSummary();
+controls.forEach(input=>input.addEventListener("change",()=>{
+ const prefs=currentPrefs();
+ if(savePrefs(prefs,"Preferencias guardadas automáticamente en este dispositivo."))refreshPreferenceView();
+}));
 document.querySelector("#reset-alert-prefs")?.addEventListener("click",()=>{
  applyPrefs(defaults);
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(defaults));feedback.textContent="Selección inicial restaurada.";updatePreferenceSummary(defaults);renderFeed();}
- catch{feedback.textContent="No se pudieron guardar los cambios.";updatePreferenceSummary(defaults);}
+ if(savePrefs(defaults,"Selección inicial restaurada."))refreshPreferenceView();
+ else updatePreferenceSummary(defaults);
 });
 async function renderFeed(){
  const target=document.querySelector("#alerts-feed-list");
