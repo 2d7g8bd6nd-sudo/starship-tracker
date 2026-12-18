@@ -81,4 +81,4 @@ const alertsScript = read("alertas.js");
 assert.ok(alertsPage.includes('<body class="alerts-redesign">'), "alerts page must opt into simplified redesign");
 assert.ok(alertsPage.includes("AUTO-GUARDADO") && !alertsPage.includes('id="save-alert-prefs"'), "alert preferences must auto-save without a redundant save button");
 assert.ok(alertsScript.includes('input.addEventListener("change"') && alertsScript.includes("localStorage.setItem(STORAGE_KEY,JSON.stringify(prefs))") && alertsScript.includes("updatePreferenceSummary"), "alert preferences must auto-save and summarize selection on change");
-assert.ok(read("styles.css").includes(".alerts-redesign .alerts-grid{grid-template-columns:1.05fr .95fr}"), "alert center must use a clear desktop layout");
+assert.ok(read("styles.css").includes(".alerts-redesign .alerts-grid{grid-template-columns:1.05fr .95fr;"), "alert center must use a clear desktop layout");
