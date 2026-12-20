@@ -1,13 +1,13 @@
 {
   "mission": "Starship Flight 16",
   "target_utc": "2026-12-20T21:00:00Z",
+  "countdown_target_utc": "2026-12-20T21:01:00Z",
   "target_central": "2026-12-20T15:00:00-06:00",
   "window_timezone": "America/Chicago",
   "source_url": "https://www.spacex.com/launches/starship-flight-16/",
   "source_data_url": "https://content.spacex.com/api/spacex-website/missions/starship-flight-16",
   "source": "SpaceX · página oficial de la misión",
-  "checked_at": "2026-12-20T16:35:03.303834Z",
+  "checked_at": "2026-12-20T16:49:28.121722Z",
   "status": "target_published",
-  "note": "La apertura de ventana publicada por SpaceX es 15:00 CT; el contador visible de SpaceX observado en la grabación llega a T-0 un minuto después. Calendario dinámico, no garantiza el despegue.",
-  "countdown_target_utc": "2026-12-20T21:01:00Z"
+  "note": "Objetivo y apertura de ventana publicados por SpaceX; el calendario puede cambiar y no garantiza el despegue."
 }
