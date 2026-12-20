@@ -11,6 +11,7 @@
   if (!ids.days || !ids.hours || !ids.minutes || !ids.seconds || !ids.status || !ids.window) return;
 
   let target = null;
+  let checkedAt = null;
   let refreshInProgress = false;
   const pad = value => String(value).padStart(2, "0");
   const formatWindow = value => new Intl.DateTimeFormat("es-ES", {
@@ -34,6 +35,11 @@
     ids.hours.textContent = pad(Math.floor((total % 86400) / 3600));
     ids.minutes.textContent = pad(Math.floor((total % 3600) / 60));
     ids.seconds.textContent = pad(total % 60);
+
+    const ageMinutes = checkedAt === null ? Infinity : (Date.now() - checkedAt) / 60000;
+    if (ageMinutes > 15) {
+      ids.status.textContent = "DATOS OFICIALES DESACTUALIZADOS · ÚLTIMA COMPROBACIÓN HACE " + Math.floor(ageMinutes) + " MIN";
+    }
   }
 
   async function refresh() {
@@ -44,11 +50,13 @@
       if (!response.ok) throw new Error("No se pudo consultar el dato publicado");
       const data = await response.json();
       const parsed = Date.parse(data.target_utc);
-      if (!Number.isFinite(parsed) || data.status !== "target_published" || !data.source_url) {
+      const checked = Date.parse(data.checked_at);
+      if (!Number.isFinite(parsed) || !Number.isFinite(checked) || data.status !== "target_published" || !data.source_url) {
         throw new Error("El dato oficial no tiene un formato válido");
       }
       const changed = target !== parsed;
       target = parsed;
+      checkedAt = checked;
       ids.window.textContent = "Ventana: " + formatWindow(new Date(target)) + " (España)";
       ids.status.textContent = changed ? "CONTADOR SINCRONIZADO CON SPACEX" : "OBJETIVO PUBLICADO POR SPACEX";
       render();
@@ -65,6 +73,6 @@
 
   refresh();
   window.setInterval(render, 1000);
-  // Comprueba el feed publicado cada 10 segundos; el servidor lo sincroniza con SpaceX cada 5 minutos.
+  // El navegador lee el feed publicado con frecuencia; el origen se verifica desde GitHub Actions.
   window.setInterval(refresh, 10 * 1000);
 })();
