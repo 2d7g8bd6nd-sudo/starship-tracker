@@ -44,7 +44,7 @@
       const response = await fetch("./data/countdown.json?ts=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("No se pudo consultar el dato publicado");
       const data = await response.json();
-      const parsed = Date.parse(data.countdown_target_utc || data.target_utc);
+      const parsed = Date.parse(data.target_utc);
       const checked = Date.parse(data.checked_at);
       if (!Number.isFinite(parsed) || !Number.isFinite(checked) || data.status !== "target_published" || !data.source_url) {
         throw new Error("El dato oficial no tiene un formato válido");
