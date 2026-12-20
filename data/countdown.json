@@ -8,5 +8,6 @@
   "source": "SpaceX · página oficial de la misión",
   "checked_at": "2026-12-20T16:35:03.303834Z",
   "status": "target_published",
-  "note": "Objetivo y apertura de ventana publicados por SpaceX; el calendario puede cambiar y no garantiza el despegue."
+  "note": "La apertura de ventana publicada por SpaceX es 15:00 CT; el contador visible de SpaceX observado en la grabación llega a T-0 un minuto después. Calendario dinámico, no garantiza el despegue.",
+  "countdown_target_utc": "2026-12-20T21:01:00Z"
 }
