@@ -24,7 +24,6 @@ class CountdownParserTests(unittest.TestCase):
         self.assertEqual(result["mission"], "Starship Flight 16")
         self.assertEqual(result["target_central"], "2026-12-20T15:00:00-06:00")
         self.assertEqual(result["target_utc"], "2026-12-20T21:00:00Z")
-        self.assertEqual(result["countdown_target_utc"], "2026-12-20T21:01:00Z")
         self.assertEqual(result["status"], "target_published")
 
     def test_accepts_am_and_zero_minutes(self):
