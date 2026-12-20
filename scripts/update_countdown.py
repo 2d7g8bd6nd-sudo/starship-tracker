@@ -54,17 +54,49 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
     if not time_match:
         raise ValueError("No se pudo identificar la hora de apertura de ventana en la página oficial")
     current = now or datetime.now(timezone.utc)
-    year = int(date_match.group(3) or current.astimezone(ZoneInfo("America/Chicago")).year)
+    chicago = ZoneInfo("America/Chicago")
+    current_local = current.astimezone(chicago)
+    year = int(date_match.group(3) or current_local.year)
     month = next(i for i, name in enumerate(MONTHS, 1) if name.lower() == date_match.group(1).lower())
     day = int(date_match.group(2))
     hour = int(time_match.group(1)) % 12
     if time_match.group(3).lower().startswith("p"):
         hour += 12
     minute = int(time_match.group(2) or 0)
-    chicago = ZoneInfo("America/Chicago")
-    target_local = datetime(year, month, day, hour, minute, tzinfo=chicago)
-    if not date_match.group(3) and target_local < current.astimezone(chicago).replace(hour=0, minute=0, second=0, microsecond=0):
-        target_local = target_local.replace(year=year + 1)
+
+    # SpaceX can publish several retry dates on the mission page. Once an
+    # attempt is scrubbed, choose the next future date instead of the expired
+    # first date.
+    candidates = [(year, month, day)]
+    attempts = re.search(
+        r"launch attempts on\\s+(" + MONTH_PATTERN + r")\\s+(\\d{1,2})"
+        r"((?:,\\s*\\d{1,2})*(?:,?\\s*and\\s*\\d{1,2})?)",
+        text, re.IGNORECASE,
+    )
+    if attempts:
+        attempt_month = next(i for i, name in enumerate(MONTHS, 1)
+                             if name.lower() == attempts.group(1).lower())
+        attempt_days = [int(value) for value in re.findall(r"\\d{1,2}", attempts.group(2) + attempts.group(3))]
+        candidates.extend((year, attempt_month, attempt_day) for attempt_day in attempt_days)
+    resume = re.search(r"resume launch attempts on\\s+(" + MONTH_PATTERN + r")\\s+(\\d{1,2})", text, re.IGNORECASE)
+    if resume:
+        resume_month = next(i for i, name in enumerate(MONTHS, 1)
+                            if name.lower() == resume.group(1).lower())
+        resume_day = int(resume.group(2))
+        resume_year = year + (1 if (resume_month, resume_day) <= (current_local.month, current_local.day) else 0)
+        candidates.append((resume_year, resume_month, resume_day))
+
+    future_targets = []
+    for candidate_year, candidate_month, candidate_day in set(candidates):
+        if not date_match.group(3) and (candidate_month, candidate_day) < (current_local.month, current_local.day):
+            candidate_year += 1
+        candidate = datetime(candidate_year, candidate_month, candidate_day, hour, minute, tzinfo=chicago)
+        if candidate > current_local:
+            future_targets.append(candidate)
+    if future_targets:
+        target_local = min(future_targets)
+    else:
+        target_local = datetime(year + 1, month, day, hour, minute, tzinfo=chicago)
     mission_match = re.search(r"Starship\s+Flight\s+(\d+)", text, re.IGNORECASE)
     mission = f"Starship Flight {mission_match.group(1)}" if mission_match else "Starship"
     return {
