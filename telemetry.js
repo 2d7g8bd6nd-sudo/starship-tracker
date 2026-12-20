@@ -3,8 +3,8 @@
    No predicted trajectory is ever treated as a measured vehicle position. */
 (() => {
   "use strict";
-  const OFFICIAL = "https://content.spacex.com/cms-assets/starship_tracker_public.json";
-  const OFFICIAL_CDN = "https://sxcontent9668.blob.core.usgovcloudapi.net/cms-assets/starship_tracker_public.json";
+  const OFFICIAL = "https://sxcontent9668.blob.core.usgovcloudapi.net/cms-assets/starship_tracker_public.json";
+  const OFFICIAL_CDN = "https://content.spacex.com/cms-assets/starship_tracker_public.json";
   const MIRROR = "https://stardash.live/api/feed";
   const GPS_EPOCH_MS = Date.UTC(1980, 0, 6);
   const GPS_UTC_LEAP_S = 18;
@@ -114,17 +114,23 @@
       { name: "SpaceX · CDN oficial", url: OFFICIAL_CDN },
       { name: "StarDash · espejo del feed SpaceX", url: MIRROR }
     ];
-    let emptyDoc = null, errors = [];
+    let emptyDoc = null, staleDoc = null, errors = [];
     for (const source of sources) {
       try {
         const doc = await fetchJson(source.url);
         const rows = parseDocument(doc);
-        if (rows.length) return { rows, source: source.name, url: source.url };
+        if (rows.length) {
+          const freshRows = rows.filter(v => ageSeconds(v.gps) <= 120);
+          if (freshRows.length) return { rows: freshRows, source: source.name, url: source.url };
+          staleDoc = { rows, source: source.name, url: source.url };
+          continue;
+        }
         emptyDoc = { rows: [], source: source.name, url: source.url };
       } catch (error) {
         errors.push(source.name + ": " + (error?.message || "sin respuesta"));
       }
     }
+    if (staleDoc) return staleDoc;
     if (emptyDoc) return emptyDoc;
     throw new Error(errors.join(" · ") || "No hay respuesta de las fuentes");
   }
