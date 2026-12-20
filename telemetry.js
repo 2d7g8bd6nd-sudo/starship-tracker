@@ -176,7 +176,7 @@
     const recovery = $(prefix + "-telemetry-recovery");
     if (state) state.textContent = statusText(v) + " · " + v.name.toUpperCase();
     if (pos) pos.textContent = fmt(v.lat, 4) + "°, " + fmt(v.lon, 4) + "°";
-    if (recovery) recovery.textContent = v.stale ? "Última posición recibida" : "Sin resultado de recuperación confirmado";
+    if (recovery) recovery.textContent = v.stale ? "Última posición recibida" : "Sin resultado de recuperación confirmado";\n    const altitude = $(prefix + "-telemetry-altitude");\n    const speed = $(prefix + "-telemetry-speed");\n    if (altitude) altitude.textContent = fmt(v.alt / 1000, 2) + " km";\n    if (speed) speed.textContent = v.speed == null ? "Calculando…" : fmt(v.speed / 1000, 3) + " km/s";
   }
   function render(rows, source, url) {
     const ship = rows.find(v => v.kind === "ship");
