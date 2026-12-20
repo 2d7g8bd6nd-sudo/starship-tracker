@@ -69,16 +69,16 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
     # first date.
     candidates = [(year, month, day)]
     attempts = re.search(
-        r"launch attempts on\\s+(" + MONTH_PATTERN + r")\\s+(\\d{1,2})"
-        r"((?:,\\s*\\d{1,2})*(?:,?\\s*and\\s*\\d{1,2})?)",
+        r"launch attempts on\s+(" + MONTH_PATTERN + r")\s+(\d{1,2})"
+        r"((?:,\s*\d{1,2})*(?:,?\s*and\s*\d{1,2})?)",
         text, re.IGNORECASE,
     )
     if attempts:
         attempt_month = next(i for i, name in enumerate(MONTHS, 1)
                              if name.lower() == attempts.group(1).lower())
-        attempt_days = [int(value) for value in re.findall(r"\\d{1,2}", attempts.group(2) + attempts.group(3))]
+        attempt_days = [int(value) for value in re.findall(r"\d{1,2}", attempts.group(2) + attempts.group(3))]
         candidates.extend((year, attempt_month, attempt_day) for attempt_day in attempt_days)
-    resume = re.search(r"resume launch attempts on\\s+(" + MONTH_PATTERN + r")\\s+(\\d{1,2})", text, re.IGNORECASE)
+    resume = re.search(r"resume launch attempts on\s+(" + MONTH_PATTERN + r")\s+(\d{1,2})", text, re.IGNORECASE)
     if resume:
         resume_month = next(i for i, name in enumerate(MONTHS, 1)
                             if name.lower() == resume.group(1).lower())
