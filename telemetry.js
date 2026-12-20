@@ -270,7 +270,10 @@
       activeSource = result.source;
       lastFeedAt = Date.now();
       failures = 0;
-      if (result.rows.length) result.rows.forEach(v => lastGood.set(v.key, v));
+      if (result.rows.length) result.rows.forEach(v => {
+        const previous = lastGood.get(v.key);
+        if (!previous || v.gps > previous.gps) lastGood.set(v.key, v);
+      });
       const now = Date.now();
       for (const [key, value] of lastGood) {
         if (ageSeconds(value.gps) > 48 * 3600) lastGood.delete(key);
