@@ -2,12 +2,14 @@ name: Update official Starship data
 
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    # GitHub Actions no admite intervalos programados inferiores a 5 minutos.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     paths:
       - ".github/workflows/update-data.yml"
       - "scripts/update_data.py"
+      - "scripts/update_countdown.py"
       - "tests/test_update_data.py"
       - "tests/test_update_countdown.py"
       - "data/sources.json"
@@ -52,37 +54,40 @@ jobs:
             [ -f "$file" ] && python -m json.tool "$file" > /dev/null
           done
 
+      - name: Refresh launch countdown directly from SpaceX
+        run: python scripts/update_countdown.py
+
       - name: Collect and validate official updates
         env:
           FCC_ECFS_API_KEY: ${{ secrets.FCC_ECFS_API_KEY }}
           FCC_ECFS_DOCKETS: ${{ vars.FCC_ECFS_DOCKETS }}
         run: python scripts/update_data.py
 
-      - name: Commit changed feed
+      - name: Commit changed public data
         run: |
-          if git diff --quiet -- data/updates.json; then
-            echo "No feed changes to commit."
+          if git diff --quiet -- data/updates.json data/countdown.json; then
+            echo "No public data changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp data/updates.json /tmp/updates.json
+          cp data/countdown.json /tmp/countdown.json
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
             cp /tmp/updates.json data/updates.json
-            if git diff --quiet -- data/updates.json; then
-              echo "No feed changes remain after refreshing main."
+            cp /tmp/countdown.json data/countdown.json
+            if git diff --quiet -- data/updates.json data/countdown.json; then
+              echo "No public data changes remain after refreshing main."
               exit 0
             fi
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/updates.json
-            git commit -m "Update official Starship feed"
+            git add data/updates.json data/countdown.json
+            git commit -m "Refresh official Starship data and countdown"
             if git push origin HEAD:main; then
               exit 0
             fi
             echo "Concurrent commit detected; retrying against latest main (attempt $attempt)."
           done
-          echo "Could not publish the official feed after three attempts."
+          echo "Could not publish official data after three attempts."
           exit 1
