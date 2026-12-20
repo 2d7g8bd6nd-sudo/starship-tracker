@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: spacex-countdown-sync
-  cancel-in-progress: true
+  group: starship-publish-main
+  cancel-in-progress: false
 
 jobs:
   sync-countdown:
