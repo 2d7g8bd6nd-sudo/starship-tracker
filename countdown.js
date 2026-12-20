@@ -11,7 +11,6 @@
   if (!ids.days || !ids.hours || !ids.minutes || !ids.seconds || !ids.status || !ids.window) return;
 
   let target = null;
-  let checkedAt = null;
   let refreshInProgress = false;
   const pad = value => String(value).padStart(2, "0");
   const formatWindow = value => new Intl.DateTimeFormat("es-ES", {
@@ -36,10 +35,6 @@
     ids.minutes.textContent = pad(Math.floor((total % 3600) / 60));
     ids.seconds.textContent = pad(total % 60);
 
-    const ageMinutes = checkedAt === null ? Infinity : (Date.now() - checkedAt) / 60000;
-    if (ageMinutes > 7) {
-      ids.status.textContent = "DATOS OFICIALES DESACTUALIZADOS · ÚLTIMA COMPROBACIÓN HACE " + Math.floor(ageMinutes) + " MIN · REVISIÓN AUTOMÁTICA CADA 5 MIN";
-    }
   }
 
   async function refresh() {
@@ -49,18 +44,17 @@
       const response = await fetch("./data/countdown.json?ts=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("No se pudo consultar el dato publicado");
       const data = await response.json();
-      const parsed = Date.parse(data.target_utc);
+      const parsed = Date.parse(data.countdown_target_utc || data.target_utc);
       const checked = Date.parse(data.checked_at);
       if (!Number.isFinite(parsed) || !Number.isFinite(checked) || data.status !== "target_published" || !data.source_url) {
         throw new Error("El dato oficial no tiene un formato válido");
       }
       const changed = target !== parsed;
       target = parsed;
-      checkedAt = checked;
-      ids.window.textContent = "Ventana: " + formatWindow(new Date(target)) + " (España)";
+      ids.window.textContent = "Ventana: " + formatWindow(new Date(Date.parse(data.target_utc))) + " (España)";
       ids.status.textContent = changed
         ? "CAMBIO DETECTADO · CONTADOR SINCRONIZADO CON SPACEX"
-        : "FUENTE OFICIAL VERIFICADA · REVISIÓN AUTOMÁTICA CADA 5 MIN";
+        : "OBJETIVO DE CUENTA ATRÁS SINCRONIZADO · SPACEX";
       render();
     } catch (error) {
       ids.status.textContent = target === null
