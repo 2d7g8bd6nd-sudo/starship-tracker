@@ -83,8 +83,7 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
         resume_month = next(i for i, name in enumerate(MONTHS, 1)
                             if name.lower() == resume.group(1).lower())
         resume_day = int(resume.group(2))
-        resume_year = year + (1 if (resume_month, resume_day) <= (current_local.month, current_local.day) else 0)
-        candidates.append((resume_year, resume_month, resume_day))
+        candidates.append((year, resume_month, resume_day))
 
     future_targets = []
     for candidate_year, candidate_month, candidate_day in set(candidates):
