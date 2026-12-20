@@ -44,7 +44,7 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
     ]
     date_match = next((m for pattern in date_patterns if (m := re.search(pattern, text, re.IGNORECASE))), None)
     if not date_match:
-        raise ValueError("No se pudo identificar la fecha objetivo en el contenido recibido de la página oficial de SpaceX")
+        raise ValueError("No se pudo identificar la fecha objetivo en la página oficial. Texto recibido (primeros 1200 caracteres): " + text[:1200])
     time_match = re.search(
         r"window\s+will\s+open\s+at\s+(\d{1,2})(?::(\d{2}))?\s*"
         r"(a\.?m\.?|p\.?m\.?)\s*(?:CT|Central Time)",
