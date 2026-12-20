@@ -142,7 +142,7 @@
     const id = vehicle.kind + "-live-trail";
     let line = $(id);
     if (!line) {
-      line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      line = document.createElementNS("http://www.w3.org/2000/svg", "path");
       line.id = id;
       line.setAttribute("fill", "none");
       line.setAttribute("stroke", vehicle.kind === "ship" ? "#70d7c1" : "#e8bd6c");
@@ -154,8 +154,14 @@
       const marker = $(vehicle.kind === "ship" ? "ship-marker" : "booster-marker");
       if (svg && marker) svg.insertBefore(line, marker);
     }
-    const points = (trails.get(vehicle.key) || []).map(p => project(p.lat, p.lon)).filter(Boolean);
-    line.setAttribute("points", points.map(p => p.x.toFixed(1)+","+p.y.toFixed(1)).join(" "));
+    let pathData = "", drawing = false;
+    for (const sample of (trails.get(vehicle.key) || [])) {
+      const point = project(sample.lat, sample.lon);
+      if (!point) { drawing = false; continue; }
+      pathData += (drawing ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1) + " ";
+      drawing = true;
+    }
+    line.setAttribute("d", pathData.trim());
   }
   function setMarker(vehicle) {
     const marker = $(vehicle.kind === "ship" ? "ship-marker" : "booster-marker");
