@@ -9,13 +9,14 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "countdown.json"
 MISSION_URL = "https://www.spacex.com/launches/starship-flight-16/"
+MISSION_API_URL = "https://content.spacex.com/api/spacex-website/missions/starship-flight-16"
 TIMEOUT = 25
 USER_AGENT = "STARSHIP-TRACKER/1.3 (+https://github.com/2d7g8bd6nd-sudo/starship-tracker)"
 MONTHS = "January February March April May June July August September October November December".split()
 MONTH_PATTERN = "|".join(MONTHS)
 
 def fetch_official_page() -> str:
-    request = urllib.request.Request(MISSION_URL, headers={
+    request = urllib.request.Request(MISSION_API_URL, headers={
         "User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,application/json",
         "Accept-Language": "en-US,en;q=0.9",
@@ -71,7 +72,7 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
         "target_utc": target_local.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
         "target_central": target_local.isoformat(),
         "window_timezone": "America/Chicago",
-        "source_url": MISSION_URL,
+        "source_url": MISSION_URL,\n        "source_data_url": MISSION_API_URL,
         "source": "SpaceX · página oficial de la misión",
         "checked_at": current.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
         "status": "target_published",
