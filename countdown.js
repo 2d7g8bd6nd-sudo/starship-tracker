@@ -11,8 +11,7 @@
   if (!ids.days || !ids.hours || !ids.minutes || !ids.seconds || !ids.status || !ids.window) return;
 
   let target = null;
-  let lastChecked = null;
-  let timer = null;
+  let refreshInProgress = false;
   const pad = value => String(value).padStart(2, "0");
   const formatWindow = value => new Intl.DateTimeFormat("es-ES", {
     timeZone: "Europe/Madrid", weekday: "short", day: "2-digit",
@@ -38,36 +37,34 @@
   }
 
   async function refresh() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
     try {
-      const response = await fetch("./data/countdown.json", { cache: "no-store" });
+      const response = await fetch("./data/countdown.json?ts=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("No se pudo consultar el dato publicado");
       const data = await response.json();
       const parsed = Date.parse(data.target_utc);
       if (!Number.isFinite(parsed) || data.status !== "target_published" || !data.source_url) {
         throw new Error("El dato oficial no tiene un formato válido");
       }
+      const changed = target !== parsed;
       target = parsed;
-      lastChecked = data.checked_at ? new Date(data.checked_at) : null;
       ids.window.textContent = "Ventana: " + formatWindow(new Date(target)) + " (España)";
-      ids.status.textContent = "OBJETIVO PUBLICADO POR SPACEX";
-      if (lastChecked && !Number.isNaN(lastChecked.getTime())) {
-        ids.status.textContent += " · verificado " + new Intl.DateTimeFormat("es-ES", {
-          timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit"
-        }).format(lastChecked);
-      }
+      ids.status.textContent = changed ? "CONTADOR SINCRONIZADO CON SPACEX" : "OBJETIVO PUBLICADO POR SPACEX";
       render();
     } catch (error) {
-      if (target === null) {
-        ids.status.textContent = "SIN VERIFICACIÓN · ESPERANDO DATOS OFICIALES";
-        ids.window.textContent = "Ventana oficial no disponible";
-      } else {
-        ids.status.textContent = "NO SE PUDO ACTUALIZAR · SE CONSERVA EL ÚLTIMO DATO";
-      }
+      ids.status.textContent = target === null
+        ? "SIN VERIFICACIÓN · ESPERANDO DATOS OFICIALES"
+        : "SIN CONEXIÓN · SE CONSERVA EL ÚLTIMO DATO";
+      if (target === null) ids.window.textContent = "Ventana oficial no disponible";
       render();
+    } finally {
+      refreshInProgress = false;
     }
   }
 
   refresh();
-  timer = window.setInterval(render, 1000);
-  window.setInterval(refresh, 5 * 60 * 1000);
+  window.setInterval(render, 1000);
+  // Comprueba el feed publicado cada 10 segundos; el servidor lo sincroniza con SpaceX cada 5 minutos.
+  window.setInterval(refresh, 10 * 1000);
 })();
