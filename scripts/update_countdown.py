@@ -2,7 +2,7 @@
 """Read the official SpaceX Starship mission page and publish its launch-window target."""
 from __future__ import annotations
 import html, json, re, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -71,7 +71,7 @@ def parse_countdown_page(page: str, now: datetime | None = None) -> dict:
         "mission": mission,
         "target_utc": target_local.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
         # SpaceX website timer in the screen recording reaches T-0 one minute after window opening.
-        "countdown_target_utc": (target_local + __import__("datetime").timedelta(seconds=60)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "countdown_target_utc": (target_local + timedelta(seconds=60)).astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
         "target_central": target_local.isoformat(),
         "window_timezone": "America/Chicago",
         "source_url": MISSION_URL,
