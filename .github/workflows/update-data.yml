@@ -2,7 +2,7 @@ name: Update official Starship data
 
 on:
   schedule:
-    # GitHub Actions no admite intervalos programados inferiores a 5 minutos.
+    # GitHub Actions no admite intervalos programados inferiores a 5 minutos; se selecciona el siguiente intento oficial futuro.
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
