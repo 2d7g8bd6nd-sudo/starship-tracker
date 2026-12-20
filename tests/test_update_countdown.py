@@ -10,15 +10,16 @@ SPEC.loader.exec_module(MODULE)
 
 
 class CountdownParserTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
+
     def test_extracts_official_date_and_central_time(self):
         page = """
         <h1>Starship Flight 16</h1>
         Flight 16 is preparing to launch as soon as Sunday, December 20.
         The 75-minute launch window will open at 3:00 p.m. CT.
         """
-        result = MODULE.parse_countdown_page(
-            page, now=datetime(2026, 12, 19, 12, tzinfo=timezone.utc)
-        )
+        result = MODULE.parse_countdown_page(page, now=self.now)
         self.assertEqual(result["mission"], "Starship Flight 16")
         self.assertEqual(result["target_central"], "2026-12-20T15:00:00-06:00")
         self.assertEqual(result["target_utc"], "2026-12-20T21:00:00Z")
@@ -26,14 +27,17 @@ class CountdownParserTests(unittest.TestCase):
 
     def test_accepts_am_and_zero_minutes(self):
         page = "Starship Flight 17. as soon as Monday, January 4. Window will open at 9 a.m. CT."
-        result = MODULE.parse_countdown_page(
-            page, now=datetime(2027, 1, 1, tzinfo=timezone.utc)
-        )
+        result = MODULE.parse_countdown_page(page, now=datetime(2027, 1, 1, tzinfo=timezone.utc))
         self.assertEqual(result["target_central"], "2027-01-04T09:00:00-06:00")
+
+    def test_decodes_serialized_html_text(self):
+        page = r'<script type="application/json">{"copy":"Flight 16 is preparing to launch as soon as Sunday, December 20. The launch window will open at 3:00 p.m. CT."}</script>'
+        result = MODULE.parse_countdown_page(page, now=self.now)
+        self.assertEqual(result["target_utc"], "2026-12-20T21:00:00Z")
 
     def test_fails_closed_when_date_or_time_is_missing(self):
         with self.assertRaises(ValueError):
-            MODULE.parse_countdown_page("Starship Flight 16, launch window soon")
+            MODULE.parse_countdown_page("Starship Flight 16, launch window soon", now=self.now)
 
 
 if __name__ == "__main__":
