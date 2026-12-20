@@ -1,4 +1,4 @@
-import importlib.util
+import importlib.util\nimport json
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +29,18 @@ class CountdownParserTests(unittest.TestCase):
         page = "Starship Flight 17. as soon as Monday, January 4. Window will open at 9 a.m. CT."
         result = MODULE.parse_countdown_page(page, now=datetime(2027, 1, 1, tzinfo=timezone.utc))
         self.assertEqual(result["target_central"], "2027-01-04T09:00:00-06:00")
+
+    def test_reads_official_spacex_cms_json(self):
+        payload = {
+            "title": "Starship Flight 16",
+            "paragraphs": [
+                {"content": "Flight 16 of Starship is preparing to launch as soon as Sunday, December 20."},
+                {"content": "The 75-minute launch window will open at 3:00 p.m. CT."},
+            ],
+        }
+        result = MODULE.parse_countdown_page(json.dumps(payload), now=self.now)
+        self.assertEqual(result["mission"], "Starship Flight 16")
+        self.assertEqual(result["target_utc"], "2026-12-20T21:00:00Z")
 
     def test_decodes_serialized_html_text(self):
         page = r'<script type="application/json">{"copy":"Flight 16 is preparing to launch as soon as Sunday, December 20. The launch window will open at 3:00 p.m. CT."}</script>'
