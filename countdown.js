@@ -37,8 +37,8 @@
     ids.seconds.textContent = pad(total % 60);
 
     const ageMinutes = checkedAt === null ? Infinity : (Date.now() - checkedAt) / 60000;
-    if (ageMinutes > 15) {
-      ids.status.textContent = "DATOS OFICIALES DESACTUALIZADOS · ÚLTIMA COMPROBACIÓN HACE " + Math.floor(ageMinutes) + " MIN";
+    if (ageMinutes > 7) {
+      ids.status.textContent = "DATOS OFICIALES DESACTUALIZADOS · ÚLTIMA COMPROBACIÓN HACE " + Math.floor(ageMinutes) + " MIN · REVISIÓN AUTOMÁTICA CADA 5 MIN";
     }
   }
 
@@ -58,7 +58,9 @@
       target = parsed;
       checkedAt = checked;
       ids.window.textContent = "Ventana: " + formatWindow(new Date(target)) + " (España)";
-      ids.status.textContent = changed ? "CONTADOR SINCRONIZADO CON SPACEX" : "OBJETIVO PUBLICADO POR SPACEX";
+      ids.status.textContent = changed
+        ? "CAMBIO DETECTADO · CONTADOR SINCRONIZADO CON SPACEX"
+        : "FUENTE OFICIAL VERIFICADA · REVISIÓN AUTOMÁTICA CADA 5 MIN";
       render();
     } catch (error) {
       ids.status.textContent = target === null
