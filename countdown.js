@@ -53,8 +53,8 @@
       target = parsed;
       ids.window.textContent = "Ventana: " + formatWindow(new Date(Date.parse(data.target_utc))) + " (España)";
       ids.status.textContent = changed
-        ? "CAMBIO DETECTADO · CONTADOR SINCRONIZADO CON SPACEX"
-        : "OBJETIVO DE CUENTA ATRÁS SINCRONIZADO · SPACEX";
+        ? "CAMBIO DETECTADO · OBJETIVO OFICIAL ACTUALIZADO"
+        : "OBJETIVO OFICIAL PUBLICADO · APERTURA DE VENTANA";
       render();
     } catch (error) {
       ids.status.textContent = target === null
