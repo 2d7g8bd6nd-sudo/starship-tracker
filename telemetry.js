@@ -21,6 +21,7 @@
 
   const $ = (id) => document.getElementById(id);
   const num = (v) => {
+    if (v === null || v === undefined || v === "") return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   };
@@ -240,6 +241,10 @@
   }
   function markFailure() {
     failures++;
+    if (lastGood.size) {
+      render([...lastGood.values()].map(v => ({...v, age: ageSeconds(v.gps), stale: true})),
+        activeSource || "Última fuente disponible", "");
+    }
     const tag = $("telemetry-connection");
     if (tag) tag.textContent = lastGood.size ? "ÚLTIMO DATO · SIN ACTUALIZAR" : "FUENTE NO DISPONIBLE";
     const foot = document.querySelector(".telemetry-footnote");
@@ -253,12 +258,15 @@
       activeSource = result.source;
       lastFeedAt = Date.now();
       failures = 0;
-      if (result.rows.length) {
-        result.rows.forEach(v => lastGood.set(v.key, v));
-        render(result.rows, result.source, result.url);
-      } else {
-        render([], result.source, result.url);
+      if (result.rows.length) result.rows.forEach(v => lastGood.set(v.key, v));
+      const now = Date.now();
+      for (const [key, value] of lastGood) {
+        if (ageSeconds(value.gps) > 48 * 3600) lastGood.delete(key);
       }
+      const combined = [...lastGood.values()].map(v => ({
+        ...v, age: ageSeconds(v.gps), stale: ageSeconds(v.gps) > 120
+      }));
+      render(combined, result.source, result.url);
     } catch (error) {
       markFailure();
       console.warn("[Starship telemetry]", error);
