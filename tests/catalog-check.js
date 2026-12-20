@@ -74,7 +74,7 @@ assert.ok(home.includes('<body class="home-page">'), "home page must opt into th
 assert.ok(design.includes(".home-page .hero-photo{display:none}"), "home hero imagery must not crowd the initial viewport");
 assert.ok(design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}"), "fleet inventory must use a compact desktop grid");
 assert.ok(design.includes("@media(max-width:680px)") && design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:1fr}"), "fleet inventory must adapt to mobile");
-assert.ok(sw.includes("starship-tracker-v60"), "service worker cache version must change with the visual refresh");
+assert.ok(/starship-tracker-v\\d+/.test(sw) && !sw.includes("starship-tracker-v60"), "service worker cache version must be current after the visual refresh");
 
 const alertsPage = read("alertas.html");
 const alertsScript = read("alertas.js");
