@@ -3,8 +3,11 @@
    No predicted trajectory is ever treated as a measured vehicle position. */
 (() => {
   "use strict";
-  const OFFICIAL = "https://sxcontent9668.azureedge.us/cms-assets/starship_tracker_public.json";
-  const OFFICIAL_CDN = "https://content.spacex.com/cms-assets/starship_tracker_public.json";
+  // SpaceX's vehicle-tracker host is primary; Azure Edge is its official fallback.
+  const OFFICIAL = "https://content.spacex.com/cms-assets/starship_tracker_public.json";
+  const OFFICIAL_CDN = "https://sxcontent9668.azureedge.us/cms-assets/starship_tracker_public.json";
+  // Community mirrors are fallbacks only; official SpaceX data always wins.
+  const BEYOND_STAGE_ZERO = "https://starship.beyondstagezero.com/api/tracker";
   const MIRROR = "https://stardash.live/api/feed";
   const GPS_EPOCH_MS = Date.UTC(1980, 0, 6);
   const GPS_UTC_LEAP_S = 18;
@@ -52,39 +55,57 @@
     return Math.hypot(bx-a[0], by-a[1], bz-a[2]) / dt;
   }
   function parseDocument(doc) {
+    // Support the raw SpaceX document and common mirror/proxy wrappers.
     if (doc && doc.data && typeof doc.data === "object") doc = doc.data;
     if (doc && doc.vehicles && !Array.isArray(doc.vehicles) && typeof doc.vehicles === "object") doc = doc.vehicles;
-    if (!doc || typeof doc !== "object" || Array.isArray(doc)) throw new Error("Formato de telemetría no reconocido");
+    if (Array.isArray(doc)) {
+      doc = Object.fromEntries(doc.map((item, index) => [
+        item?.key || item?.id || item?.name || ("vehicle" + index), item
+      ]));
+    }
+    if (!doc || typeof doc !== "object") throw new Error("Formato JSON no reconocido");
+
     const rows = [];
     for (const [key, slot] of Object.entries(doc)) {
-      if (!slot || typeof slot !== "object" || !slot.current) continue;
-      const match = /^(ship|booster)(\d+)$/i.exec(key);
+      if (!slot || typeof slot !== "object" || key === "metadata") continue;
+      const match = /^(ship|booster)[\s_-]?(\d+)$/i.exec(key) ||
+        /^(ship|booster)[\s_-]?(\d+)$/i.exec(String(slot.key || slot.name || slot.id || ""));
       if (!match) continue;
-      const c = slot.current;
-      const lat = num(c.latitude ?? c.lat), lon = num(c.longitude ?? c.lon);
-      const alt = num(c.altitude ?? c.alt_m ?? c.altitude_m);
-      const gps = num(c.gps_time ?? c.gps ?? c.time);
+      const c = slot.current || slot.latest || slot.position || slot;
+      if (!c || typeof c !== "object") continue;
+
+      // Raw SpaceX fields: latitude, longitude, altitude, time, speed.
+      // Also accept normalized aliases used by mirrors and proxy adapters.
+      const lat = num(c.latitude ?? c.lat);
+      const lon = num(c.longitude ?? c.lon);
+      const alt = num(c.altitude ?? c.alt_m ?? c.altitude_m ?? c.alt);
+      const gps = num(c.time ?? c.gps_time ?? c.gps_s ?? c.gps);
       if (lat == null || lon == null || alt == null || gps == null) continue;
       if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || alt < -10000 || alt > 2000000) continue;
+
       const ecefRaw = c.r_ecef || c.ecef;
       const ecef = Array.isArray(ecefRaw) && ecefRaw.length >= 3 && ecefRaw.slice(0,3).every(v => num(v) != null)
         ? ecefRaw.slice(0,3).map(Number) : ecefFrom(lat, lon, alt);
+      const kind = match[1].toLowerCase();
       const vehicle = {
-        key, kind: match[1].toLowerCase(), number: match[2],
-        name: (match[1].toLowerCase() === "ship" ? "Ship " : "Booster ") + match[2],
-        lat, lon, alt, gps, mission: num(c.mission_time ?? c.met),
-        rawSpeed: num(c.speed ?? c.speed_mps), ecef
+        key: String(key === "metadata" ? slot.key : key),
+        kind, number: match[2],
+        name: (kind === "ship" ? "Ship " : "Booster ") + match[2],
+        lat, lon, alt, gps,
+        mission: num(c.mission_time ?? c.mission_time_s ?? c.met),
+        rawSpeed: num(c.speed ?? c.speed_mps),
+        ecef
       };
-      const previous = lastSamples.get(key);
+      const previous = lastSamples.get(vehicle.key);
       vehicle.speed = vehicle.rawSpeed != null && vehicle.rawSpeed > 0
         ? vehicle.rawSpeed : derivedSpeed(previous, vehicle);
       if (!previous || gps > previous.gps) {
-        lastSamples.set(key, vehicle);
-        const trail = trails.get(key) || [];
+        lastSamples.set(vehicle.key, vehicle);
+        const trail = trails.get(vehicle.key) || [];
         if (!trail.length || gps > trail[trail.length-1].gps) {
           trail.push({gps, lat, lon});
           if (trail.length > 1200) trail.splice(0, trail.length - 1200);
-          trails.set(key, trail);
+          trails.set(vehicle.key, trail);
         }
       }
       vehicle.age = ageSeconds(gps);
@@ -93,7 +114,6 @@
     }
     return rows;
   }
-
   async function fetchJson(url, timeoutMs = 5500) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -113,27 +133,30 @@
     const sources = [
       { name: "SpaceX · oficial", url: OFFICIAL },
       { name: "SpaceX · CDN oficial", url: OFFICIAL_CDN },
-      { name: "StarDash · espejo del feed SpaceX", url: MIRROR }
+      { name: "Beyond Stage Zero · espejo", url: BEYOND_STAGE_ZERO },
+      { name: "StarDash · espejo", url: MIRROR }
     ];
-    let emptyDoc = null, staleDoc = null, errors = [];
+    let emptyDoc = null, staleDoc = null;
+    const diagnostics = [];
     for (const source of sources) {
       try {
         const doc = await fetchJson(source.url);
         const rows = parseDocument(doc);
+        diagnostics.push(source.name + ": JSON correcto, " + rows.length + " vehículos");
         if (rows.length) {
           const freshRows = rows.filter(v => ageSeconds(v.gps) <= 120);
-          if (freshRows.length) return { rows: freshRows, source: source.name, url: source.url };
-          staleDoc = { rows, source: source.name, url: source.url };
+          if (freshRows.length) return { rows: freshRows, source: source.name, url: source.url, diagnostics };
+          staleDoc = { rows, source: source.name + " · datos antiguos", url: source.url, diagnostics };
           continue;
         }
-        emptyDoc = { rows: [], source: source.name, url: source.url };
+        if (!emptyDoc) emptyDoc = { rows: [], source: source.name + " · sin muestras", url: source.url, diagnostics };
       } catch (error) {
-        errors.push(source.name + ": " + (error?.message || "sin respuesta"));
+        diagnostics.push(source.name + ": " + (error?.message || "sin respuesta"));
       }
     }
-    if (staleDoc) return staleDoc;
-    if (emptyDoc) return emptyDoc;
-    throw new Error(errors.join(" · ") || "No hay respuesta de las fuentes");
+    if (staleDoc) return {...staleDoc, diagnostics};
+    if (emptyDoc) return {...emptyDoc, diagnostics};
+    throw new Error(diagnostics.join(" | ") || "No hay respuesta de las fuentes");
   }
 
   function project(lat, lon) {
@@ -196,7 +219,8 @@
     if (altitude) altitude.textContent = fmt(v.alt / 1000, 2) + " km";
     if (speed) speed.textContent = v.speed == null ? "Calculando…" : fmt(v.speed / 1000, 3) + " km/s";
   }
-  function render(rows, source, url) {
+  function render(rows, source, url, diagnostics = []) {
+    window.__telemetryDiagnostics = diagnostics.join(" | ");
     const displayRows = rows.filter(v => !v.stale);
     const ship = displayRows.find(v => v.kind === "ship");
     const booster = displayRows.find(v => v.kind === "booster");
@@ -211,7 +235,7 @@
     if (mapTag) mapTag.textContent = any ? "POSICIONES GPS RECIENTES · PROYECCIÓN ORTOGRÁFICA" : "MODELO SIMULADO · ESPERANDO GPS RECIENTE";
     if (tag) {
       tag.textContent = any ? (fullLive ? "TELEMETRÍA GPS · AMBAS ETAPAS" : "TELEMETRÍA GPS · PARCIAL") : "ESPERANDO GPS DE VUELO";
-      tag.title = source + " · " + url;
+      tag.title = source + " · " + url + (window.__telemetryDiagnostics ? " · " + window.__telemetryDiagnostics : "");
     }
     if (alert) {
       alert.innerHTML = any
@@ -296,7 +320,7 @@
       const combined = [...lastGood.values()].map(v => ({
         ...v, age: ageSeconds(v.gps), stale: ageSeconds(v.gps) > 120
       }));
-      render(combined, result.source, result.url);
+      render(combined, result.source, result.url, result.diagnostics || []);
     } catch (error) {
       markFailure();
       console.warn("[Starship telemetry]", error);
