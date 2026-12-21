@@ -5,8 +5,8 @@
 const $=id=>document.getElementById(id), clock=$("mission-clock");
 function tick(){if(clock)clock.textContent=new Intl.DateTimeFormat("es-ES",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())+" UTC";}
 tick();if(clock)setInterval(tick,1000);
-const svg=document.querySelector(".orbital-map"),buttons=[...document.querySelectorAll("[data-orbital-stage]")],bMark=$("booster-marker"),sMark=$("ship-marker"),play=$("orbital-play"),status=$("orbital-play-status");
-if(!svg||!buttons.length||!bMark||!sMark||!play)return;
+const svg=document.querySelector(".orbital-map"),buttons=[...document.querySelectorAll("[data-orbital-stage]")],bMark=$("booster-marker"),sMark=$("ship-marker"),stackMark=$("stack-marker"),play=$("orbital-play"),status=$("orbital-play-status");
+if(!svg||!buttons.length||!bMark||!sMark||!stackMark||!play)return;
 const center={x:465,y:235,r:177,lat:25.997,lon:-97.156},rad=Math.PI/180;
 const phases=[
 ["FASE 01 · ASCENSO","Ascenso con etapas acopladas","Super Heavy y Starship comparten exactamente la misma posición hasta completar el hot staging.","CONJUNTO ACOPLADO","CONJUNTO ACOPLADO"],
@@ -29,7 +29,7 @@ ensurePath("model-booster-route",profile.booster,"#e8bd6c");ensurePath("model-sh
 function state(t){const stack=interp(profile.stack,Math.min(1,t));return {b:t<=1?stack:interp(profile.booster,t),s:t<=1?stack:interp(profile.ship,t)};}
 const fmt=(n,d=1)=>new Intl.NumberFormat("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
 function rangeKm(lat,lon){const p1=25.997*rad,p2=lat*rad,dp=(lat-25.997)*rad,dl=(lon+97.156)*rad,a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-function render(t){const idx=Math.min(5,Math.floor(t)),p=phases[idx],v=state(t);move(bMark,project(v.b.lat,v.b.lon,v.b.alt));move(sMark,project(v.s.lat,v.s.lon,v.s.alt));
+function render(t){const idx=Math.min(5,Math.floor(t)),p=phases[idx],v=state(t),together=t<=1;move(stackMark,together?project(v.s.lat,v.s.lon,v.s.alt):null);move(bMark,together?null:project(v.b.lat,v.b.lon,v.b.alt));move(sMark,together?null:project(v.s.lat,v.s.lon,v.s.alt));
 $("orbital-phase-label").textContent=p[0];$("orbital-phase-title").textContent=p[1];$("orbital-phase-description").textContent=p[2];$("booster-position").textContent=p[3];$("ship-position").textContent=p[4];
 $("sim-ship-altitude").textContent=fmt(v.s.alt)+" km · SIM";$("sim-ship-speed").textContent=fmt(v.s.v,2)+" km/s · SIM";$("sim-booster-altitude").textContent=fmt(v.b.alt)+" km · SIM";$("sim-booster-speed").textContent=fmt(v.b.v,2)+" km/s · SIM";$("sim-ship-distance").textContent=fmt(rangeKm(v.s.lat,v.s.lon),0)+" km · SIM";$("sim-booster-distance").textContent=fmt(rangeKm(v.b.lat,v.b.lon),0)+" km · SIM";$("sim-mission-time").textContent="T+"+String(Math.round(t*600)).padStart(4,"0")+" s · SIM";$("sim-ship-coords").textContent=fmt(v.s.lat,3)+"°, "+fmt(v.s.lon,3)+"°";$("sim-booster-coords").textContent=fmt(v.b.lat,3)+"°, "+fmt(v.b.lon,3)+"°";
 buttons.forEach((el,i)=>{el.classList.toggle("active",i===idx);el.setAttribute("aria-pressed",String(i===idx));});
@@ -41,7 +41,7 @@ if($("model-booster-route"))$("model-booster-route").style.display="";if($("mode
 if(status)status.textContent="Fase "+(idx+1)+" de 6 · magnitudes y posiciones simuladas";}
 let t=0,raf=0,playing=false,last=0;
 function stop(msg){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;play.innerHTML='<span aria-hidden="true">▶</span> Reproducir secuencia';if(msg&&status)status.textContent=msg;}
-function frame(now){if(!playing)return;if(!last)last=now;t+=Math.min(80,now-last)/12000;last=now;if(t>=5){t=5;render(t);stop("Secuencia simulada finalizada · resultado no predicho");return;}render(t);raf=requestAnimationFrame(frame);}
+function frame(now){if(!playing)return;if(!last)last=now;t+=Math.min(80,now-last)/4000;last=now;if(t>=5){t=5;render(t);stop("Secuencia simulada finalizada · resultado no predicho");return;}render(t);raf=requestAnimationFrame(frame);}
 buttons.forEach(el=>el.addEventListener("click",()=>{stop("");t=Number(el.dataset.orbitalStage);render(t);}));
 play.addEventListener("click",()=>{if(playing){stop("Secuencia pausada");return;}if(t>=5)t=0;playing=true;last=0;play.innerHTML='<span aria-hidden="true">Ⅱ</span> Pausar secuencia';status.textContent="Modelo cinemático en reproducción · no es telemetría";raf=requestAnimationFrame(frame);});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop("Secuencia pausada al cambiar de pestaña");});
