@@ -32,6 +32,10 @@
       return;
     }
     const now = Date.now(), elapsed = Math.floor((now-t0)/1000);
+    const dateNode=document.getElementById("mission-target-date");
+    const timeNode=document.getElementById("mission-target-window");
+    if(dateNode) dateNode.textContent=new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"short",year:"numeric"}).format(new Date(t0)).toUpperCase();
+    if(timeNode) timeNode.textContent=clock(t0)+" · HORA PENINSULAR ESPAÑOLA";
     const current = milestones.filter(m=>elapsed>=m.t).length;
     const active = milestones.find(m=>elapsed<m.t);
     const phase = elapsed < -3000 ? "A la espera de autorización para carga"
