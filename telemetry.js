@@ -196,16 +196,17 @@
     if (speed) speed.textContent = v.speed == null ? "Calculando…" : fmt(v.speed / 1000, 3) + " km/s";
   }
   function render(rows, source, url) {
-    const ship = rows.find(v => v.kind === "ship");
-    const booster = rows.find(v => v.kind === "booster");
-    const any = rows.length > 0;
+    const ship = displayRows.find(v => v.kind === "ship");
+    const booster = displayRows.find(v => v.kind === "booster");
+    const displayRows = rows.filter(v => !v.stale);
+    const any = displayRows.length > 0;
     document.body.classList.toggle("has-live-telemetry", any);
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
     const badge = document.querySelector(".simulation-badge");
-    if (badge && any) badge.innerHTML = '<i></i> POSICIONES REALES';
-    if (mapTag) mapTag.textContent = any ? "POSICIONES GPS · PROYECCIÓN ORTOGRÁFICA" : "ESPERANDO PRIMERA POSICIÓN DEL VEHÍCULO";
+    if (badge && any) badge.innerHTML = '<i></i> POSICIONES GPS REALES';
+    if (mapTag) mapTag.textContent = any ? "POSICIONES GPS RECIENTES · PROYECCIÓN ORTOGRÁFICA" : "MODELO SIMULADO · ESPERANDO GPS RECIENTE";
     if (tag) {
       tag.textContent = any ? (rows.some(v=>v.stale) ? "DATOS ANTIGUOS" : "TELEMETRÍA RECIBIDA") : "SIN POSICIONES";
       tag.title = source + " · " + url;
@@ -221,7 +222,7 @@
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
     if (any) {
       document.querySelectorAll(".orbital-stage-controls, .orbital-playback").forEach(el => el.style.display = "none");
-      ["stack-route","ship-route","booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
+      ["stack-route","ship-route","booster-route","model-ship-route","model-booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
       const watermark = document.querySelector(".map-watermark");
       if (watermark) watermark.textContent = "DATOS GPS PUBLICADOS · NO ES UNA PREDICCIÓN";
       const desc = $("orbital-svg-desc");
