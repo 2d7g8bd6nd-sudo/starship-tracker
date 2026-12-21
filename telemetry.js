@@ -235,8 +235,8 @@
         liveMode = false;
         document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "");
         ["ship-live-trail","booster-live-trail"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
+        if (window.StarshipSimulation) window.StarshipSimulation.render(0);
       }
-      if (window.StarshipSimulation) window.StarshipSimulation.render(0);
     }
     if (ship) {
       setMarker(ship); updateVehicleBlock(ship);
