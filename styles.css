@@ -784,3 +784,13 @@ footer{border-top-color:#26313d}
 .simulation-metrics span{display:block;color:var(--muted);font:800 9px monospace;letter-spacing:.08em}
 .simulation-metrics strong{display:block;margin-top:5px;color:#dcebf7;font:750 12px monospace;overflow-wrap:anywhere}
 @media(max-width:620px){.simulation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.simulation-metrics strong{font-size:11px}}
+
+/* Vehicle silhouettes and propulsion cues for the mission sequence */
+.vehicle-marker{overflow:visible;filter:drop-shadow(0 2px 5px #000b);transition:transform .18s linear}
+.vehicle-marker .vehicle-flame{transform-box:fill-box;transform-origin:50% 0%;animation:vehicleFlame .16s ease-in-out infinite alternate}
+.stack-marker .vehicle-flame{transform-origin:50% 0%}
+@keyframes vehicleFlame{from{opacity:.55;transform:scaleY(.72)}to{opacity:1;transform:scaleY(1.25)}}
+.has-live-telemetry .vehicle-marker .vehicle-flame{display:none}
+.orbital-map-wrap{position:relative;overflow:hidden}
+.orbital-map{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.vehicle-marker .vehicle-flame{animation:none}}
