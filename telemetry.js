@@ -202,7 +202,7 @@
     const booster = displayRows.find(v => v.kind === "booster");
     const any = displayRows.length > 0;
     const fullLive = !!ship && !!booster;
-    document.body.classList.toggle("has-live-telemetry", fullLive);
+    document.body.classList.toggle("has-live-telemetry", any);
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
@@ -210,19 +210,19 @@
     if (badge) badge.innerHTML = any ? '<i></i> POSICIONES GPS REALES' : '<i></i> SIMULACIÓN · SIN GPS RECIENTE';
     if (mapTag) mapTag.textContent = any ? "POSICIONES GPS RECIENTES · PROYECCIÓN ORTOGRÁFICA" : "MODELO SIMULADO · ESPERANDO GPS RECIENTE";
     if (tag) {
-      tag.textContent = any ? "TELEMETRÍA GPS RECIENTE" : "SIN GPS RECIENTE";
+      tag.textContent = any ? (fullLive ? "TELEMETRÍA GPS · AMBAS ETAPAS" : "TELEMETRÍA GPS · PARCIAL") : "ESPERANDO GPS DE VUELO";
       tag.title = source + " · " + url;
     }
     if (alert) {
       alert.innerHTML = any
         ? '<b><span>●</span> TELEMETRÍA GPS RECIENTE</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX; la interfaz consulta cada 10 segundos. Las velocidades derivadas se calculan entre muestras GPS.</p>'
-        : '<b><span>!</span> MODO SIMULACIÓN · SIN GPS RECIENTE</b><p>No hay una posición GPS reciente disponible. Se muestra el modelo educativo, claramente diferenciado de los datos reales.</p>';
+        : '<b><span>!</span> TELEMETRÍA DE VUELO AÚN NO DISPONIBLE</b><p>El feed público todavía no ha proporcionado posiciones GPS recientes. Durante la preparación y la carga no se inventan altitud, velocidad ni coordenadas; el seguimiento aparecerá cuando SpaceX publique muestras válidas.</p>';
     }
     const network = document.querySelector(".sidebar-bottom small");
     if (network) network.textContent = any ? source : "Fuente consultada · sin GPS reciente";
     const sourceMetric = document.querySelector(".dashboard-metrics article:nth-child(3) strong");
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
-    if (fullLive) {
+    if (any) {
       liveMode = true;
       document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "none");
       ["stack-route","ship-route","booster-route","model-ship-route","model-booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
@@ -238,7 +238,7 @@
         if (window.StarshipSimulation) window.StarshipSimulation.render(0);
       }
     }
-    if (fullLive && ship) {
+    if (ship) {
       setMarker(ship); updateVehicleBlock(ship);
       if ($("ship-altitude")) $("ship-altitude").textContent = fmt(ship.alt/1000, 2);
       if ($("ship-speed")) $("ship-speed").textContent = ship.speed == null ? "Calculando…" : fmt(ship.speed/1000, 3);
@@ -249,16 +249,16 @@
       if ($("orbital-phase-description")) $("orbital-phase-description").textContent = "Altitud y coordenadas procedentes de la muestra GPS recibida. La velocidad se calcula a partir de dos muestras cuando SpaceX publica 0.";
       if ($("ship-position")) $("ship-position").textContent = fmt(ship.lat,4)+"°, "+fmt(ship.lon,4)+"°";
     }
-    if (fullLive && booster) {
+    if (booster) {
       setMarker(booster); updateVehicleBlock(booster);
       if ($("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
     }
     if (ship && booster && $("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
     const elapsed = ship?.mission ?? booster?.mission;
-    if ($("mission-state")) $("mission-state").textContent = any ? (displayRows.some(v=>v.alt>1000) ? "VUELO · DATOS GPS" : "DATOS GPS RECIBIDOS") : "ESPERANDO TELEMETRÍA";
+    if ($("mission-state")) $("mission-state").textContent = any ? (displayRows.some(v=>v.alt>1000) ? "VUELO · DATOS GPS" : "DATOS GPS RECIBIDOS") : "PRELANZAMIENTO · SIN GPS";
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
-    if (foot) foot.textContent = "Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Las velocidades se derivan de las muestras GPS cuando el campo speed llega a cero.";
+    if (foot) foot.textContent = any ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Las velocidades se derivan de muestras GPS cuando el campo speed llega a cero.") : "El feed de trayectoria se consulta cada 10 segundos. Todavía no hay muestras GPS de vuelo publicadas; no se muestran datos simulados como telemetría real.";
   }
   function formatMission(seconds) {
     const sign = seconds < 0 ? "T−" : "T+";
