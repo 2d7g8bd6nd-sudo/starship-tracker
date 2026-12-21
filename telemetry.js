@@ -18,6 +18,7 @@
   let pollBusy = false;
   let lastFeedAt = 0;
   let failures = 0;
+  let liveMode = false;
 
   const $ = (id) => document.getElementById(id);
   const num = (v) => {
@@ -221,12 +222,17 @@
     const sourceMetric = document.querySelector(".dashboard-metrics article:nth-child(3) strong");
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
     if (any) {
+      liveMode = true;
       document.querySelectorAll(".orbital-stage-controls, .orbital-playback").forEach(el => el.style.display = "none");
       ["stack-route","ship-route","booster-route","model-ship-route","model-booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
       const watermark = document.querySelector(".map-watermark");
       if (watermark) watermark.textContent = "DATOS GPS PUBLICADOS · NO ES UNA PREDICCIÓN";
       const desc = $("orbital-svg-desc");
-      if (desc) desc.textContent = "Posiciones GPS de las etapas recibidas desde el feed público de seguimiento.";
+      if (desc) desc.textContent = "Posiciones GPS recientes de las etapas recibidas desde el feed público.";
+    } else if (liveMode) {
+      liveMode = false;
+      document.querySelectorAll(".orbital-stage-controls, .orbital-playback").forEach(el => el.style.display = "");
+      if (window.StarshipSimulation) window.StarshipSimulation.render(0);
     }
     if (ship) {
       setMarker(ship); updateVehicleBlock(ship);
