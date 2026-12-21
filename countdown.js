@@ -1,4 +1,4 @@
-// STARSHIP TRACKER · sincronización directa con el CMS oficial de SpaceX
+// STARSHIP TRACKER · T-0 sincronizado con el feed de cuenta atrás de SpaceX
 (() => {
   const ids = {
     days: document.querySelector("#count-days"),
@@ -10,73 +10,45 @@
   };
   if (Object.values(ids).some(node => !node)) return;
 
-  const API = "https://content.spacex.com/api/spacex-website/missions/starship-flight-16";
+  // Este identificador es el correlationId de Flight 16 publicado por el CMS oficial.
+  const FLIGHT_ID = "93654B454B7BC1EEA6739E8CA279D028A9F2650C4F3E8843ABC47FC5A8893300";
+  const API = "https://content.spacex.com/cms-assets/future_missions.json";
   const FALLBACK = "./data/countdown.json";
-  const ZONE = "America/Chicago";
   let target = null;
   let refreshing = false;
   let lastVerified = null;
+  let lastPaused = null;
 
   const pad = n => String(n).padStart(2, "0");
-  const monthNumber = name => new Date(Date.parse(name + " 1, 2000")).getMonth() + 1;
 
-  // Convierte una hora civil de una zona IANA a un instante UTC, incluidos DST.
-  function zonedInstant(year, month, day, hour, minute) {
-    const wanted = Date.UTC(year, month - 1, day, hour, minute, 0);
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-    });
-    let guess = wanted;
-    for (let i = 0; i < 3; i++) {
-      const parts = Object.fromEntries(fmt.formatToParts(new Date(guess)).map(p => [p.type, p.value]));
-      const represented = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
-      guess += wanted - represented;
-    }
-    return guess;
+  function unixSeconds(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+    if (value && typeof value === "object" && Number.isFinite(Number(value.Seconds))) return Number(value.Seconds);
+    return null;
   }
 
-  function parseOfficial(data) {
-    const text = (data.paragraphs || []).map(p => p.content || "").join(" ").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
-    const dateMatch = text.match(/preparing to launch on (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),?\s+([A-Z][a-z]+)\s+(\d{1,2})/i)
-      || text.match(/launch on ([A-Z][a-z]+)\s+(\d{1,2})/i);
-    const timeMatch = text.match(/window will open at\s+(\d{1,2})(?::(\d{2}))?\s*(a\.m\.|p\.m\.)\s*CT/i);
-    if (!dateMatch || !timeMatch) throw new Error("La API oficial no publica una fecha y hora de ventana reconocibles.");
+  function extractOfficialTarget(data) {
+    // SpaceX's future_missions feed is keyed by correlation ID. Also accept
+    // the newer array shape, should SpaceX migrate the feed format.
+    const mission = Array.isArray(data)
+      ? data.find(item => item && (item.correlationId === FLIGHT_ID || item.correlationID === FLIGHT_ID))
+      : data && data[FLIGHT_ID];
 
-    const now = new Date();
-    const chicagoNow = new Intl.DateTimeFormat("en-US", {
-      timeZone: ZONE, year: "numeric", month: "numeric", day: "numeric"
-    }).formatToParts(now);
-    const local = Object.fromEntries(chicagoNow.map(p => [p.type, p.value]));
-    const currentYear = +local.year;
-    const baseMonth = monthNumber(dateMatch[1]);
-    const baseDay = +dateMatch[2];
-    let hour = (+timeMatch[1] % 12) + (timeMatch[3].toLowerCase().startsWith("p") ? 12 : 0);
-    const minute = +(timeMatch[2] || 0);
-
-    const dates = [{ month: baseMonth, day: baseDay }];
-    const attempts = text.match(/launch attempts on\s+([A-Z][a-z]+)\s+(\d{1,2})\s+and\s+(\d{1,2})/i);
-    if (attempts) {
-      const m = monthNumber(attempts[1]);
-      dates.push({ month: m, day: +attempts[2] }, { month: m, day: +attempts[3] });
+    if (!mission) throw new Error("Flight 16 no aparece en future_missions.json.");
+    const seconds = unixSeconds(mission.TZeroLaunchDate) ?? unixSeconds(mission.PrimaryLaunchDate);
+    if (!seconds || seconds < 1_700_000_000) {
+      throw new Error("SpaceX no ha publicado un T-0 válido para Flight 16.");
     }
-    const resume = text.match(/resume launch attempts on\s+([A-Z][a-z]+)\s+(\d{1,2})/i);
-    if (resume) dates.push({ month: monthNumber(resume[1]), day: +resume[2] });
-
-    const candidates = dates.map(d => {
-      let year = currentYear;
-      if (d.month < +local.month || (d.month === +local.month && d.day < +local.day)) year++;
-      return zonedInstant(year, d.month, d.day, hour, minute);
-    }).filter(t => t > Date.now()).sort((a, b) => a - b);
-    if (!candidates.length) throw new Error("No hay una próxima ventana futura identificable en el contenido oficial.");
-    return { target: candidates[0], mission: data.title || "Starship Flight 16" };
+    return { target: seconds * 1000, paused: typeof mission.TZeroPaused === "boolean" ? mission.TZeroPaused : null };
   }
 
-  function formatWindow(date) {
+  function formatTarget(timestamp) {
     return new Intl.DateTimeFormat("es-ES", {
       timeZone: "Europe/Madrid", weekday: "short", day: "2-digit",
-      month: "short", hour: "2-digit", minute: "2-digit", hour12: false
-    }).format(date).replace(",", " ·");
+      month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
+      hour12: false
+    }).format(new Date(timestamp)).replace(",", " ·");
   }
 
   function render() {
@@ -90,7 +62,7 @@
     ids.hours.textContent = pad(Math.floor((total % 86400) / 3600));
     ids.minutes.textContent = pad(Math.floor((total % 3600) / 60));
     ids.seconds.textContent = pad(total % 60);
-    if (remaining <= 0) ids.status.textContent = "VENTANA ALCANZADA · COMPROBAR ESTADO OFICIAL";
+    if (remaining <= 0) ids.status.textContent = "T-0 ALCANZADO · COMPROBAR ESTADO OFICIAL";
   }
 
   async function fetchJson(url) {
@@ -103,37 +75,38 @@
     if (refreshing) return;
     refreshing = true;
     try {
-      // La fuente primaria se consulta desde el navegador; no se espera al ciclo
-      // de GitHub Actions ni al archivo JSON estático publicado.
-      const official = await fetchJson(API + "?_=" + Date.now());
-      const parsed = parseOfficial(official);
-      const changed = target !== parsed.target;
-      target = parsed.target;
+      const data = await fetchJson(API + "?_=" + Date.now());
+      const official = extractOfficialTarget(data);
+      const changed = target !== official.target;
+      target = official.target;
+      lastPaused = official.paused;
       lastVerified = Date.now();
-      ids.window.textContent = "Ventana: " + formatWindow(new Date(target)) + " (España)";
-      ids.status.textContent = changed
-        ? "CAMBIO DETECTADO · SINCRONIZADO DIRECTAMENTE CON SPACEX"
-        : "FUENTE OFICIAL SPACEX · VERIFICADA DIRECTAMENTE";
+      ids.window.textContent = "T-0 oficial SpaceX: " + formatTarget(target) + " (España)";
+      ids.status.textContent = lastPaused === true
+        ? "CUENTA ATRÁS OFICIAL EN PAUSA · SPACE X"
+        : changed
+          ? "CAMBIO DE T-0 DETECTADO · SINCRONIZADO CON SPACEX"
+          : "T-0 OFICIAL SPACEX · FEED DIRECTO VERIFICADO";
       render();
     } catch (officialError) {
-      // Fallback informativo: nunca se etiqueta como sincronización en directo.
       try {
         const data = await fetchJson(FALLBACK + "?_=" + Date.now());
-        const parsed = Date.parse(data.target_utc);
+        const timestamp = Date.parse(data.target_utc);
         const checkedAt = Date.parse(data.checked_at);
         const age = Date.now() - checkedAt;
-        if (!Number.isFinite(parsed) || !Number.isFinite(checkedAt) || age < -60000 || age > 6 * 60 * 1000) {
-          throw new Error("El último dato publicado está obsoleto; no se mostrará como si estuviera sincronizado.");
+        if (!Number.isFinite(timestamp) || !Number.isFinite(checkedAt) || age < -60000 || age > 6 * 60 * 1000) {
+          throw new Error("El último T-0 publicado está obsoleto.");
         }
-        target = parsed;
-        ids.status.textContent = "API DIRECTA NO DISPONIBLE · FEED OFICIAL REVISADO HACE " + Math.max(0, Math.floor(age / 60000)) + " MIN";
-        ids.window.textContent = "Última comprobación: " + formatWindow(new Date(target)) + " (España)";
+        target = timestamp;
+        ids.status.textContent = "FEED DIRECTO DE SPACEX NO DISPONIBLE · DATO EN CACHÉ";
+        ids.window.textContent = "Último T-0 oficial recibido: " + formatTarget(target);
       } catch (_) {
-        ids.status.textContent = "SIN CONEXIÓN CON SPACEX · HORA NO VERIFICADA";
-        ids.window.textContent = "Ventana oficial no verificada";
+        target = null;
+        ids.status.textContent = "SIN CONEXIÓN CON EL FEED T-0 DE SPACEX · CUENTA ATRÁS NO VERIFICADA";
+        ids.window.textContent = "T-0 oficial no disponible";
       }
       render();
-      console.warn("No se pudo consultar directamente el CMS oficial de SpaceX:", officialError);
+      console.warn("No se pudo consultar future_missions.json de SpaceX:", officialError);
     } finally {
       refreshing = false;
     }
@@ -141,7 +114,7 @@
 
   refresh();
   window.setInterval(render, 1000);
-  window.setInterval(refresh, 15 * 1000);
+  window.setInterval(refresh, 5000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refresh();
   });
