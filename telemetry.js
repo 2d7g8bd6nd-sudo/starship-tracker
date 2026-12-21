@@ -197,28 +197,28 @@
     if (speed) speed.textContent = v.speed == null ? "Calculando…" : fmt(v.speed / 1000, 3) + " km/s";
   }
   function render(rows, source, url) {
+    const displayRows = rows.filter(v => !v.stale);
     const ship = displayRows.find(v => v.kind === "ship");
     const booster = displayRows.find(v => v.kind === "booster");
-    const displayRows = rows.filter(v => !v.stale);
     const any = displayRows.length > 0;
     document.body.classList.toggle("has-live-telemetry", any);
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
     const badge = document.querySelector(".simulation-badge");
-    if (badge && any) badge.innerHTML = '<i></i> POSICIONES GPS REALES';
+    if (badge) badge.innerHTML = any ? '<i></i> POSICIONES GPS REALES' : '<i></i> SIMULACIÓN · SIN GPS RECIENTE';
     if (mapTag) mapTag.textContent = any ? "POSICIONES GPS RECIENTES · PROYECCIÓN ORTOGRÁFICA" : "MODELO SIMULADO · ESPERANDO GPS RECIENTE";
     if (tag) {
-      tag.textContent = any ? (rows.some(v=>v.stale) ? "DATOS ANTIGUOS" : "TELEMETRÍA RECIBIDA") : "SIN POSICIONES";
+      tag.textContent = any ? "TELEMETRÍA GPS RECIENTE" : "SIN GPS RECIENTE";
       tag.title = source + " · " + url;
     }
     if (alert) {
       alert.innerHTML = any
-        ? '<b><span>●</span> TELEMETRÍA RECIBIDA</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX (habitualmente decenas de segundos); la interfaz consulta cada 10 segundos. Las velocidades derivadas se calculan entre muestras GPS.</p>'
-        : '<b><span>!</span> CONECTADO · ESPERANDO DATOS DE VUELO</b><p>La fuente responde, pero todavía no publica una posición de Ship o Booster. No se muestran posiciones simuladas como si fueran reales.</p>';
+        ? '<b><span>●</span> TELEMETRÍA GPS RECIENTE</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX; la interfaz consulta cada 10 segundos. Las velocidades derivadas se calculan entre muestras GPS.</p>'
+        : '<b><span>!</span> MODO SIMULACIÓN · SIN GPS RECIENTE</b><p>No hay una posición GPS reciente disponible. Se muestra el modelo educativo, claramente diferenciado de los datos reales.</p>';
     }
     const network = document.querySelector(".sidebar-bottom small");
-    if (network) network.textContent = any ? source : "Fuente consultada · esperando posición";
+    if (network) network.textContent = any ? source : "Fuente consultada · sin GPS reciente";
     const sourceMetric = document.querySelector(".dashboard-metrics article:nth-child(3) strong");
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
     if (any) {
@@ -229,10 +229,12 @@
       if (watermark) watermark.textContent = "DATOS GPS PUBLICADOS · NO ES UNA PREDICCIÓN";
       const desc = $("orbital-svg-desc");
       if (desc) desc.textContent = "Posiciones GPS recientes de las etapas recibidas desde el feed público.";
-    } else if (liveMode) {
-      liveMode = false;
-      document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "");
-      ["ship-live-trail","booster-live-trail"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
+    } else {
+      if (liveMode) {
+        liveMode = false;
+        document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "");
+        ["ship-live-trail","booster-live-trail"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
+      }
       if (window.StarshipSimulation) window.StarshipSimulation.render(0);
     }
     if (ship) {
