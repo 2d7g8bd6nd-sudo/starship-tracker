@@ -201,7 +201,8 @@
     const ship = displayRows.find(v => v.kind === "ship");
     const booster = displayRows.find(v => v.kind === "booster");
     const any = displayRows.length > 0;
-    document.body.classList.toggle("has-live-telemetry", any);
+    const fullLive = !!ship && !!booster;
+    document.body.classList.toggle("has-live-telemetry", fullLive);
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
@@ -221,7 +222,7 @@
     if (network) network.textContent = any ? source : "Fuente consultada · sin GPS reciente";
     const sourceMetric = document.querySelector(".dashboard-metrics article:nth-child(3) strong");
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
-    if (any) {
+    if (fullLive) {
       liveMode = true;
       document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "none");
       ["stack-route","ship-route","booster-route","model-ship-route","model-booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
