@@ -770,3 +770,10 @@ body:not(.home-page):not(.alerts-redesign) .site-nav a:hover,body:not(.home-page
 footer{border-top-color:#26313d}
 @media(max-width:760px){body:not(.home-page):not(.alerts-redesign) .topbar{padding:10px 15px}body:not(.home-page):not(.alerts-redesign) .site-nav.open{background:#0c121a;border:1px solid #2a3542;box-shadow:0 18px 38px #0009}.history-page,.compare-page,.platform-page,.intel-page{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){body:not(.home-page):not(.alerts-redesign) *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Mission Control · métricas cinemáticas de simulación */
+.simulation-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.simulation-metrics>div{min-width:0;padding:10px 12px;border:1px solid #2b4056;border-radius:8px;background:#071321aa}
+.simulation-metrics span{display:block;color:var(--muted);font:800 9px monospace;letter-spacing:.08em}
+.simulation-metrics strong{display:block;margin-top:5px;color:#dcebf7;font:750 12px monospace;overflow-wrap:anywhere}
+@media(max-width:620px){.simulation-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.simulation-metrics strong{font-size:11px}}
