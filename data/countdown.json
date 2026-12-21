@@ -1,12 +1,12 @@
 {
   "mission": "Starship Flight 16",
-  "target_utc": "2026-12-21T21:00:00Z",
-  "target_central": "2026-12-21T15:00:00-06:00",
-  "window_timezone": "America/Chicago",
+  "target_utc": "2026-12-21T21:10:35Z",
+  "target_unix": 1797887435,
   "source_url": "https://www.spacex.com/launches/starship-flight-16/",
-  "source_data_url": "https://content.spacex.com/api/spacex-website/missions/starship-flight-16",
-  "source": "SpaceX · página oficial de la misión",
-  "checked_at": "2026-12-21T18:30:23.048112Z",
-  "status": "target_published",
-  "note": "Objetivo y apertura de ventana publicados por SpaceX; el calendario puede cambiar y no garantiza el despegue."
+  "source_data_url": "https://content.spacex.com/cms-assets/future_missions.json",
+  "source": "SpaceX · future_missions.json · TZeroLaunchDate",
+  "checked_at": "2026-12-21T19:03:08.912095Z",
+  "status": "official_t0",
+  "tzero_paused": false,
+  "note": "T-0 leído del feed de cuenta atrás de SpaceX; no se calcula a partir de la apertura de ventana."
 }
