@@ -120,10 +120,14 @@
       try {
         const data = await fetchJson(FALLBACK + "?_=" + Date.now());
         const parsed = Date.parse(data.target_utc);
-        if (!Number.isFinite(parsed)) throw new Error("Feed alternativo no válido");
-        if (target === null) target = parsed;
-        ids.status.textContent = "FUENTE OFICIAL NO ACCESIBLE · MOSTRANDO ÚLTIMO DATO PUBLICADO";
-        ids.window.textContent = "Último dato: " + formatWindow(new Date(target)) + " (España)";
+        const checkedAt = Date.parse(data.checked_at);
+        const age = Date.now() - checkedAt;
+        if (!Number.isFinite(parsed) || !Number.isFinite(checkedAt) || age < -60000 || age > 6 * 60 * 1000) {
+          throw new Error("El último dato publicado está obsoleto; no se mostrará como si estuviera sincronizado.");
+        }
+        target = parsed;
+        ids.status.textContent = "API DIRECTA NO DISPONIBLE · FEED OFICIAL REVISADO HACE " + Math.max(0, Math.floor(age / 60000)) + " MIN";
+        ids.window.textContent = "Última comprobación: " + formatWindow(new Date(target)) + " (España)";
       } catch (_) {
         ids.status.textContent = "SIN CONEXIÓN CON SPACEX · HORA NO VERIFICADA";
         ids.window.textContent = "Ventana oficial no verificada";
