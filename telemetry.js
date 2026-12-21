@@ -238,7 +238,7 @@
         if (window.StarshipSimulation) window.StarshipSimulation.render(0);
       }
     }
-    if (ship) {
+    if (fullLive && ship) {
       setMarker(ship); updateVehicleBlock(ship);
       if ($("ship-altitude")) $("ship-altitude").textContent = fmt(ship.alt/1000, 2);
       if ($("ship-speed")) $("ship-speed").textContent = ship.speed == null ? "Calculando…" : fmt(ship.speed/1000, 3);
@@ -248,11 +248,11 @@
       if ($("orbital-phase-label")) $("orbital-phase-label").textContent = "ÚLTIMA MUESTRA GPS · " + gpsDate(ship.gps).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC";
       if ($("orbital-phase-description")) $("orbital-phase-description").textContent = "Altitud y coordenadas procedentes de la muestra GPS recibida. La velocidad se calcula a partir de dos muestras cuando SpaceX publica 0.";
       if ($("ship-position")) $("ship-position").textContent = fmt(ship.lat,4)+"°, "+fmt(ship.lon,4)+"°";
-    } else if (any) { const marker=$("ship-marker"); if(marker) marker.style.display="none"; }
-    if (booster) {
+    }
+    if (fullLive && booster) {
       setMarker(booster); updateVehicleBlock(booster);
       if ($("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
-    } else if (any) { const marker=$("booster-marker"); if(marker) marker.style.display="none"; }
+    }
     if (ship && booster && $("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
     const elapsed = ship?.mission ?? booster?.mission;
     if ($("mission-state")) $("mission-state").textContent = any ? (displayRows.some(v=>v.alt>1000) ? "VUELO · DATOS GPS" : "DATOS GPS RECIBIDOS") : "ESPERANDO TELEMETRÍA";
