@@ -282,7 +282,9 @@
     if ($("mission-state")) $("mission-state").textContent = any ? (displayRows.some(v=>v.alt>1000) ? "VUELO · DATOS GPS" : "DATOS GPS RECIBIDOS") : "PRELANZAMIENTO · SIN GPS";
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
-    if (foot) foot.textContent = any ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Las velocidades se derivan de muestras GPS cuando el campo speed llega a cero.") : "El feed de trayectoria se consulta cada 10 segundos. Todavía no hay muestras GPS de vuelo publicadas; no se muestran datos simulados como telemetría real.";
+    if (foot) foot.textContent = any
+      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Las velocidades se derivan de muestras GPS cuando el campo speed llega a cero.")
+      : ("Sin muestras GPS recientes. " + (diagnostics.length ? "Diagnóstico de fuentes: " + diagnostics.join(" · ") + ". " : "") + "El sistema seguirá consultando automáticamente; no se muestran datos simulados como telemetría real.");
   }
   function formatMission(seconds) {
     const sign = seconds < 0 ? "T−" : "T+";
