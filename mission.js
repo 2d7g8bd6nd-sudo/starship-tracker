@@ -1,207 +1,50 @@
-/* Simulación conceptual de misión para STARSHIP TRACKER.
-   No genera telemetría ni predicciones. Las posiciones son puntos ilustrativos
-   dentro del globo esquemático y se separan únicamente tras el hot staging. */
+/* Modelo cinemático didáctico. No es un simulador aeroespacial validado.
+   Las coordenadas y magnitudes son SIMULADAS; solo GPS fresco activa REAL. */
 (() => {
-  "use strict";
-
-  const clock = document.querySelector("#mission-clock");
-  function updateClock() {
-    if (clock) clock.textContent = new Intl.DateTimeFormat("es-ES", {
-      timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
-    }).format(new Date()) + " UTC";
-  }
-  updateClock();
-  if (clock) window.setInterval(updateClock, 1000);
-
-  const svg = document.querySelector(".orbital-map");
-  const buttons = [...document.querySelectorAll("[data-orbital-stage]")];
-  const booster = document.querySelector("#booster-marker");
-  const ship = document.querySelector("#ship-marker");
-  const stackPath = svg?.querySelector("#stack-route");
-  const boosterPath = svg?.querySelector("#booster-route");
-  const shipPath = svg?.querySelector("#ship-route");
-  const title = document.querySelector("#orbital-phase-title");
-  const label = document.querySelector("#orbital-phase-label");
-  const desc = document.querySelector("#orbital-phase-description");
-  const boosterReadout = document.querySelector("#booster-position");
-  const shipReadout = document.querySelector("#ship-position");
-  const play = document.querySelector("#orbital-play");
-  const status = document.querySelector("#orbital-play-status");
-
-  if (!svg || !buttons.length || !booster || !ship || !stackPath || !boosterPath || !shipPath || !play) return;
-
-  const phases = [
-    {
-      label: "FASE 01 · ASCENSO CONJUNTO",
-      title: "Ascenso con etapas acopladas",
-      desc: "Super Heavy y Starship ascienden como un único conjunto. Los dos marcadores permanecen superpuestos durante toda esta fase.",
-      booster: "CONJUNTO ACOPLADO", ship: "CONJUNTO ACOPLADO",
-      route: "stack", stack: 0.72
-    },
-    {
-      label: "FASE 02 · HOT STAGING",
-      title: "Encendido y separación de etapas",
-      desc: "Starship enciende sus motores mientras sigue acoplada. Después se separa del Super Heavy: este es el punto a partir del cual comienzan las trayectorias independientes.",
-      booster: "SEPARACIÓN · BOOSTER", ship: "SEPARACIÓN · SHIP",
-      route: "split", stack: 1
-    },
-    {
-      label: "FASE 03 · RETORNO BOOSTER",
-      title: "Regreso del Super Heavy",
-      desc: "El Booster sigue su recorrido ilustrativo de regreso. Starship continúa por su propia trayectoria; ninguna de las dos posiciones representa datos reales.",
-      booster: "MANIOBRA DE REGRESO", ship: "ASCENSO ESPACIAL",
-      route: "independent", b: 0.56, s: 0.28
-    },
-    {
-      label: "FASE 04 · VUELO SHIP",
-      title: "Trayectoria independiente de Starship",
-      desc: "La Ship continúa su fase espacial mientras el recorrido del Booster se muestra por separado. El dibujo no representa una órbita calculada ni una trayectoria publicada.",
-      booster: "TRAYECTORIA DE RETORNO", ship: "VUELO ESPACIAL",
-      route: "independent", b: 0.82, s: 0.62
-    },
-    {
-      label: "FASE 05 · REENTRADA",
-      title: "Reentrada atmosférica",
-      desc: "La Ship avanza por un tramo esquemático de reentrada hacia una zona de llegada ilustrativa. El resultado del Booster permanece independiente.",
-      booster: "TRAYECTORIA DE RETORNO", ship: "REENTRADA",
-      route: "independent", b: 1, s: 0.88
-    },
-    {
-      label: "FASE 06 · RECUPERACIÓN",
-      title: "Resultado de la misión",
-      desc: "La secuencia termina con ambas etapas separadas. No se presupone amerizaje, aterrizaje ni captura: el resultado real dependerá del perfil de vuelo y de lo que se confirme.",
-      booster: "RESULTADO POR CONFIRMAR", ship: "RESULTADO POR CONFIRMAR",
-      route: "independent", b: 1, s: 1
-    }
-  ];
-
-  let current = 0;
-  let raf = 0;
-  let playing = false;
-  let lastFrame = 0;
-  let progress = 0;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const point = (path, fraction) => path.getPointAtLength(
-    Math.max(0, Math.min(1, fraction)) * path.getTotalLength()
-  );
-  const move = (node, p) => node.setAttribute("transform",
-    `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
-  const smooth = t => t * t * (3 - 2 * t);
-  const positionFor = phase => {
-    if (phase.route === "stack" || phase.route === "split") {
-      const p = point(stackPath, phase.stack);
-      return [p, p];
-    }
-    return [point(boosterPath, phase.b), point(shipPath, phase.s)];
-  };
-
-  function render(index) {
-    current = Math.max(0, Math.min(phases.length - 1, index));
-    const phase = phases[current];
-    const [b, s] = positionFor(phase);
-    move(booster, b);
-    move(ship, s);
-    title.textContent = phase.title;
-    label.textContent = phase.label;
-    desc.textContent = phase.desc;
-    boosterReadout.textContent = phase.booster;
-    shipReadout.textContent = phase.ship;
-    buttons.forEach((button, i) => {
-      const active = i === current;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    status.textContent = `Fase ${current + 1} de 6 · simulación conceptual, sin telemetría`;
-  }
-
-  function stop(message = "Secuencia pausada") {
-    playing = false;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    lastFrame = 0;
-    play.innerHTML = '<span aria-hidden="true">▶</span> Reproducir secuencia';
-    if (message) status.textContent = message;
-  }
-
-  function interpolate(from, to, t) {
-    const a = positionFor(from);
-    const b = positionFor(to);
-    return [
-      { x: a[0].x + (b[0].x - a[0].x) * t, y: a[0].y + (b[0].y - a[0].y) * t },
-      { x: a[1].x + (b[1].x - a[1].x) * t, y: a[1].y + (b[1].y - a[1].y) * t }
-    ];
-  }
-
-  function frame(now) {
-    if (!playing) return;
-    if (!lastFrame) lastFrame = now;
-    progress += Math.min(80, now - lastFrame) / (reducedMotion.matches ? 900 : 3600);
-    lastFrame = now;
-
-    if (progress >= 1) {
-      progress = 0;
-      current += 1;
-      if (current >= phases.length) {
-        render(phases.length - 1);
-        stop("Secuencia conceptual finalizada");
-        return;
-      }
-      render(current);
-    } else {
-      const t = smooth(progress);
-      const [b, s] = interpolate(phases[current], phases[current + 1], t);
-      move(booster, b);
-      move(ship, s);
-    }
-    raf = requestAnimationFrame(frame);
-  }
-
-  buttons.forEach(button => button.addEventListener("click", () => {
-    stop("");
-    render(Number(button.dataset.orbitalStage));
-  }));
-
-  play.addEventListener("click", () => {
-    if (playing) {
-      stop();
-      return;
-    }
-    if (current === phases.length - 1) render(0);
-    playing = true;
-    progress = 0;
-    lastFrame = 0;
-    play.innerHTML = '<span aria-hidden="true">Ⅱ</span> Pausar secuencia';
-    status.textContent = "Reproduciendo fases simuladas · no es telemetría";
-    raf = requestAnimationFrame(frame);
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && playing) stop("Secuencia pausada al cambiar de pestaña");
-  });
-
-  const timelinePhase = [0, 0, 0, 1, 2, 2, 3, 4, 5];
-  document.querySelectorAll("#mission-timeline .mission-event").forEach((event, index) => {
-    const target = timelinePhase[index] ?? 0;
-    event.tabIndex = 0;
-    event.setAttribute("role", "button");
-    event.setAttribute("aria-label", "Mostrar en el mapa: " +
-      (event.querySelector("h3")?.textContent || "fase de misión"));
-    const activate = () => {
-      stop("");
-      render(target);
-      document.querySelector("#orbital-title")?.scrollIntoView({
-        behavior: reducedMotion.matches ? "auto" : "smooth",
-        block: "start"
-      });
-    };
-    event.addEventListener("click", activate);
-    event.addEventListener("keydown", eventKey => {
-      if (eventKey.key === "Enter" || eventKey.key === " ") {
-        eventKey.preventDefault();
-        activate();
-      }
-    });
-  });
-
-  render(0);
+"use strict";
+const $=id=>document.getElementById(id), clock=$("mission-clock");
+function tick(){if(clock)clock.textContent=new Intl.DateTimeFormat("es-ES",{timeZone:"UTC",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())+" UTC";}
+tick();if(clock)setInterval(tick,1000);
+const svg=document.querySelector(".orbital-map"),buttons=[...document.querySelectorAll("[data-orbital-stage]")],bMark=$("booster-marker"),sMark=$("ship-marker"),play=$("orbital-play"),status=$("orbital-play-status");
+if(!svg||!buttons.length||!bMark||!sMark||!play)return;
+const center={x:465,y:235,r:177,lat:25.997,lon:-97.156},rad=Math.PI/180;
+const phases=[
+["FASE 01 · ASCENSO","Ascenso con etapas acopladas","Super Heavy y Starship comparten exactamente la misma posición hasta completar el hot staging.","CONJUNTO ACOPLADO","CONJUNTO ACOPLADO"],
+["FASE 02 · HOT STAGING","Encendido y separación","La Ship enciende sus motores mientras sigue acoplada. Solo después se separan y comienzan las rutas independientes.","SEPARACIÓN · BOOSTER","SEPARACIÓN · SHIP"],
+["FASE 03 · RETORNO BOOSTER","Maniobra de retorno del Booster","El Booster sigue un retorno modelado hacia el área de Starbase. No se presupone captura ni éxito de recuperación.","RETORNO MODELADO","ASCENSO ESPACIAL"],
+["FASE 04 · VUELO SHIP","Vuelo espacial de Starship","La Ship continúa su trayectoria independiente. El recorrido es educativo y no una órbita calculada.","RESULTADO PENDIENTE","VUELO ESPACIAL"],
+["FASE 05 · REENTRADA","Reentrada atmosférica","La Ship desciende por un corredor genérico. No se fija destino ni método de recuperación sin perfil oficial confirmado.","POR CONFIRMAR","REENTRADA MODELADA"],
+["FASE 06 · RECUPERACIÓN","Resultado de misión pendiente","La simulación termina sin declarar captura, aterrizaje o amerizaje. El resultado requiere evidencia verificable.","POR CONFIRMAR","POR CONFIRMAR"]];
+const profile={
+stack:[{t:0,lat:25.997,lon:-97.156,alt:0,v:0},{t:.35,lat:26.8,lon:-96.7,alt:18,v:.65},{t:.7,lat:28.2,lon:-95.8,alt:55,v:1.55},{t:1,lat:30,lon:-94.6,alt:75,v:2.1}],
+booster:[{t:1,lat:30,lon:-94.6,alt:75,v:2.1},{t:1.35,lat:29,lon:-95.7,alt:48,v:1.5},{t:1.75,lat:27.3,lon:-96.7,alt:18,v:.55},{t:2.1,lat:26.2,lon:-97,alt:2,v:.12},{t:2.5,lat:25.997,lon:-97.156,alt:0,v:0}],
+ship:[{t:1,lat:30,lon:-94.6,alt:75,v:2.1},{t:1.8,lat:34,lon:-88,alt:180,v:4.2},{t:2.7,lat:39,lon:-77,alt:260,v:5.8},{t:3.5,lat:42,lon:-63,alt:180,v:6.7},{t:4.2,lat:38,lon:-50,alt:95,v:5.4},{t:5,lat:29,lon:-42,alt:35,v:2.1}]};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x);
+function interp(keys,t){if(t<=keys[0].t)return {...keys[0]};if(t>=keys[keys.length-1].t)return {...keys[keys.length-1]};let i=0;while(keys[i+1].t<t)i++;const a=keys[i],z=keys[i+1],f=ease((t-a.t)/(z.t-a.t));return {t,lat:a.lat+(z.lat-a.lat)*f,lon:a.lon+(z.lon-a.lon)*f,alt:a.alt+(z.alt-a.alt)*f,v:a.v+(z.v-a.v)*f};}
+function project(lat,lon,alt){const p=lat*rad,p0=center.lat*rad,dl=(lon-center.lon)*rad,visible=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(dl);if(visible<-.02)return null;const r=center.r*(1+clamp(alt,0,350)/6371);return {x:center.x+r*Math.cos(p)*Math.sin(dl),y:center.y-r*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(dl))};}
+function move(node,p){node.style.display=p?"":"none";if(p)node.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")");}
+function path(keys){return keys.map((k,i)=>{const p=project(k.lat,k.lon,k.alt);return p?(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1):""}).filter(Boolean).join(" ");}
+function ensurePath(id,keys,color){let el=$(id);if(!el){el=document.createElementNS("http://www.w3.org/2000/svg","path");el.id=id;el.setAttribute("fill","none");el.setAttribute("stroke",color);el.setAttribute("stroke-width","2.7");el.setAttribute("stroke-dasharray","5 7");el.setAttribute("opacity",".95");svg.insertBefore(el,svg.querySelector(".map-legend"));}el.setAttribute("d",path(keys));}
+ensurePath("model-booster-route",profile.booster,"#e8bd6c");ensurePath("model-ship-route",profile.ship,"#70d7c1");
+function state(t){const stack=interp(profile.stack,Math.min(1,t));return {b:t<=1?stack:interp(profile.booster,t),s:t<=1?stack:interp(profile.ship,t)};}
+const fmt=(n,d=1)=>new Intl.NumberFormat("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+function render(t){const idx=Math.min(5,Math.floor(t)),p=phases[idx],v=state(t);move(bMark,project(v.b.lat,v.b.lon,v.b.alt));move(sMark,project(v.s.lat,v.s.lon,v.s.alt));
+$("orbital-phase-label").textContent=p[0];$("orbital-phase-title").textContent=p[1];$("orbital-phase-description").textContent=p[2];$("booster-position").textContent=p[3];$("ship-position").textContent=p[4];
+$("sim-ship-altitude").textContent=fmt(v.s.alt)+" km · SIM";$("sim-ship-speed").textContent=fmt(v.s.v,2)+" km/s · SIM";$("sim-booster-altitude").textContent=fmt(v.b.alt)+" km · SIM";$("sim-mission-time").textContent="T+"+String(Math.round(t*600)).padStart(4,"0")+" s · SIM";$("sim-ship-coords").textContent=fmt(v.s.lat,3)+"°, "+fmt(v.s.lon,3)+"°";$("sim-booster-coords").textContent=fmt(v.b.lat,3)+"°, "+fmt(v.b.lon,3)+"°";
+buttons.forEach((el,i)=>{el.classList.toggle("active",i===idx);el.setAttribute("aria-pressed",String(i===idx));});
+const head=document.querySelector(".orbital-map-head span:last-child");if(head)head.textContent="COORDENADAS Y MAGNITUDES SIMULADAS · NO GPS";
+const badge=document.querySelector(".simulation-badge");if(badge)badge.innerHTML="<i></i> MODELO SIMULADO";
+const d=$("orbital-svg-desc");if(d)d.textContent="Globo ortográfico con coordenadas modeladas; no son posiciones GPS.";
+document.body.classList.remove("has-live-telemetry");["stack-route","booster-route","ship-route"].forEach(id=>{if($(id))$(id).style.display="none";});
+if($("model-booster-route"))$("model-booster-route").style.display="";if($("model-ship-route"))$("model-ship-route").style.display="";
+if(status)status.textContent="Fase "+(idx+1)+" de 6 · magnitudes y posiciones simuladas";}
+let t=0,raf=0,playing=false,last=0;
+function stop(msg){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;last=0;play.innerHTML='<span aria-hidden="true">▶</span> Reproducir secuencia';if(msg&&status)status.textContent=msg;}
+function frame(now){if(!playing)return;if(!last)last=now;t+=Math.min(80,now-last)/12000;last=now;if(t>=5){t=5;render(t);stop("Secuencia simulada finalizada · resultado no predicho");return;}render(t);raf=requestAnimationFrame(frame);}
+buttons.forEach(el=>el.addEventListener("click",()=>{stop("");t=Number(el.dataset.orbitalStage);render(t);}));
+play.addEventListener("click",()=>{if(playing){stop("Secuencia pausada");return;}if(t>=5)t=0;playing=true;last=0;play.innerHTML='<span aria-hidden="true">Ⅱ</span> Pausar secuencia';status.textContent="Modelo cinemático en reproducción · no es telemetría";raf=requestAnimationFrame(frame);});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop("Secuencia pausada al cambiar de pestaña");});
+const reduced=matchMedia("(prefers-reduced-motion: reduce)"),timelinePhase=[0,0,0,1,2,2,3,4,5];
+document.querySelectorAll("#mission-timeline .mission-event").forEach((el,i)=>{const target=timelinePhase[i]??0;el.tabIndex=0;el.setAttribute("role","button");const activate=()=>{stop("");t=target;render(t);$("orbital-title")?.scrollIntoView({behavior:reduced.matches?"auto":"smooth",block:"start"});};el.addEventListener("click",activate);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});});
+window.StarshipSimulation={render,stop,isPlaying:()=>playing};render(0);
 })();
