@@ -1,12 +1,12 @@
 {
   "mission": "Starship Flight 16",
-  "target_utc": "2026-12-21T21:10:35Z",
-  "target_unix": 1797887435,
+  "target_utc": "2026-12-21T21:10:40Z",
+  "target_unix": 1797887440,
   "source_url": "https://www.spacex.com/launches/starship-flight-16/",
   "source_data_url": "https://content.spacex.com/cms-assets/future_missions.json",
   "source": "SpaceX · future_missions.json · TZeroLaunchDate",
-  "checked_at": "2026-12-21T20:25:08.607625Z",
+  "checked_at": "2026-12-21T21:10:23.533629Z",
   "status": "official_t0",
-  "tzero_paused": false,
+  "tzero_paused": true,
   "note": "T-0 leído del feed de cuenta atrás de SpaceX; no se calcula a partir de la apertura de ventana."
 }
