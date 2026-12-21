@@ -3,7 +3,7 @@
    No predicted trajectory is ever treated as a measured vehicle position. */
 (() => {
   "use strict";
-  const OFFICIAL = "https://sxcontent9668.blob.core.usgovcloudapi.net/cms-assets/starship_tracker_public.json";
+  const OFFICIAL = "https://sxcontent9668.azureedge.us/cms-assets/starship_tracker_public.json";
   const OFFICIAL_CDN = "https://content.spacex.com/cms-assets/starship_tracker_public.json";
   const MIRROR = "https://stardash.live/api/feed";
   const GPS_EPOCH_MS = Date.UTC(1980, 0, 6);
