@@ -18,7 +18,7 @@ Esta pasarela es el siguiente paso de infraestructura para Starship Tracker. Per
 3. Configurar la variable de entorno `ALLOWED_ORIGIN` con el origen exacto de GitHub Pages (por ejemplo, `https://<usuario>.github.io`). No añadir rutas ni barra final.
 4. Publicar el Worker.
 5. Comprobar `https://<nombre-del-worker>.<cuenta>.workers.dev/health` y después `/telemetry`.
-6. Configurar la URL publicada como endpoint preferente en el cliente de telemetría.
+6. Copiar la URL publicada terminada en `/telemetry` en `window.STARSHIP_TELEMETRY_GATEWAY_URL`, dentro de `telemetry-config.js`, y dejarla vacía si aún no se ha desplegado.
 
 No se necesita una clave de SpaceX. El Worker no usa secretos ni accede a datos privados.
 
