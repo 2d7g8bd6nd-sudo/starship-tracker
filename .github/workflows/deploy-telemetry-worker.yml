@@ -1,0 +1,42 @@
+name: Deploy Starship telemetry gateway
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "worker/**"
+      - ".github/workflows/deploy-telemetry-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-telemetry-worker
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Validate and deploy Cloudflare Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate Worker JavaScript
+        run: node --check telemetry-gateway.js
+        working-directory: worker
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy --var "ALLOWED_ORIGIN:${{ vars.STARSHIP_TRACKER_ORIGIN }}"
