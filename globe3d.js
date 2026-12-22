@@ -13,7 +13,10 @@
   const simulatedTrails={ship:[],booster:[]};
   const simulatedTrailEntities={ship:null,booster:null};
   let lastSimulationTime=null;
-  let viewer=null,mode="simulation";
+  let viewer=null,mode="simulation",pendingSimulation=null;
+  const pendingVehicles=new Map();
+  const CESIUM_BASE_URL="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
+  window.CESIUM_BASE_URL=CESIUM_BASE_URL;
   const starbase={lat:25.997,lon:-97.156};
   const colors={ship:"#65e4c5",booster:"#f1bd70"};
   const color=kind=>Cesium.Color.fromCssColorString(colors[kind]);
@@ -31,7 +34,6 @@
   }
   function setStatus(text){if(status)status.textContent=text;}
   function init(){
-    if(!window.Cesium){setStatus("GLOBO 3D NO DISPONIBLE · VISTA ALTERNATIVA ACTIVA");return;}
     try{
       viewer=new Cesium.Viewer(host,{
         animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,
@@ -63,7 +65,9 @@
     }catch(error){console.warn("[Starship Globe]",error);setStatus("GLOBO 3D NO DISPONIBLE · VISTA ALTERNATIVA ACTIVA");}
   }
   function updateVehicle(v){
-    if(!viewer||!v||!Number.isFinite(Number(v.lat))||!Number.isFinite(Number(v.lon)))return;
+    if(!v)return;
+    if(!viewer){pendingVehicles.set(v.kind,v);return;}
+    if(!Number.isFinite(Number(v.lat))||!Number.isFinite(Number(v.lon)))return;
     const kind=v.kind==="ship"?"ship":"booster";
     const entity=ensureMarker(liveEntities,kind,v.name||kind.toUpperCase());
     entity.position=position(v);entity.show=mode==="live";
@@ -79,7 +83,9 @@
     setStatus("GPS PUBLICADO · "+(kind==="ship"?"SHIP":"BOOSTER")+" · MUESTRA "+gpsDate(v.gps).toISOString().slice(11,19)+" UTC");
   }
   function updateSimulation(data){
-    if(!viewer||!data)return;
+    if(!data)return;
+    pendingSimulation=data;
+    if(!viewer)return;
     const time=Number(data.time);
     if(Number.isFinite(time)&&lastSimulationTime!==null&&time<lastSimulationTime){
       for(const kind of ["ship","booster"]){simulatedTrails[kind]=[];if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].polyline.positions=[];}
@@ -106,6 +112,30 @@
     }
     if(mode==="simulation")setStatus("GLOBO 3D ACTIVO · MODELO SIMULADO");
   }
-  init();
+  async function start(){
+    setStatus("CARGANDO GLOBO TERRESTRE 3D…");
+    try{
+      if(!window.Cesium){
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src=CESIUM_BASE_URL+"Cesium.js";
+          script.async=true;
+          script.onload=resolve;
+          script.onerror=()=>reject(new Error("No se pudo cargar CesiumJS desde el CDN"));
+          document.head.appendChild(script);
+        });
+      }
+      init();
+      if(viewer){
+        if(pendingSimulation)updateSimulation(pendingSimulation);
+        for(const vehicle of pendingVehicles.values())updateVehicle(vehicle);
+        pendingVehicles.clear();
+      }
+    }catch(error){
+      console.warn("[Starship Globe]",error);
+      setStatus("GLOBO 3D NO DISPONIBLE · VISTA SVG ALTERNATIVA ACTIVA");
+    }
+  }
   window.StarshipGlobe={updateVehicle,updateSimulation,setMode,viewer:()=>viewer};
+  start();
 })();
