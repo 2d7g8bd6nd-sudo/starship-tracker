@@ -54,64 +54,101 @@
     const bx = b[0] * c - b[1] * s, by = b[0] * s + b[1] * c, bz = b[2];
     return Math.hypot(bx-a[0], by-a[1], bz-a[2]) / dt;
   }
-  function parseDocument(doc) {
-    // Support the raw SpaceX document and common mirror/proxy wrappers.
-    if (doc && doc.data && typeof doc.data === "object") doc = doc.data;
-    if (doc && doc.vehicles && !Array.isArray(doc.vehicles) && typeof doc.vehicles === "object") doc = doc.vehicles;
-    if (Array.isArray(doc)) {
-      doc = Object.fromEntries(doc.map((item, index) => [
-        item?.key || item?.id || item?.name || ("vehicle" + index), item
-      ]));
-    }
-    if (!doc || typeof doc !== "object") throw new Error("Formato JSON no reconocido");
-
-    const rows = [];
-    for (const [key, slot] of Object.entries(doc)) {
-      if (!slot || typeof slot !== "object" || key === "metadata") continue;
-      const match = /^(ship|booster)[\s_-]?(\d+)$/i.exec(key) ||
-        /^(ship|booster)[\s_-]?(\d+)$/i.exec(String(slot.key || slot.name || slot.id || ""));
-      if (!match) continue;
-      const c = slot.current || slot.latest || slot.position || slot;
-      if (!c || typeof c !== "object") continue;
-
-      // Raw SpaceX fields: latitude, longitude, altitude, time, speed.
-      // Also accept normalized aliases used by mirrors and proxy adapters.
-      const lat = num(c.latitude ?? c.lat);
-      const lon = num(c.longitude ?? c.lon);
-      const alt = num(c.altitude ?? c.alt_m ?? c.altitude_m ?? c.alt);
-      const gps = num(c.time ?? c.gps_time ?? c.gps_s ?? c.gps);
-      if (lat == null || lon == null || alt == null || gps == null) continue;
-      if (Math.abs(lat) > 90 || Math.abs(lon) > 180 || alt < -10000 || alt > 2000000) continue;
-
-      const ecefRaw = c.r_ecef || c.ecef;
-      const ecef = Array.isArray(ecefRaw) && ecefRaw.length >= 3 && ecefRaw.slice(0,3).every(v => num(v) != null)
-        ? ecefRaw.slice(0,3).map(Number) : ecefFrom(lat, lon, alt);
-      const kind = match[1].toLowerCase();
-      const vehicle = {
-        key: String(key === "metadata" ? slot.key : key),
-        kind, number: match[2],
-        name: (kind === "ship" ? "Ship " : "Booster ") + match[2],
-        lat, lon, alt, gps,
-        mission: num(c.mission_time ?? c.mission_time_s ?? c.met),
-        rawSpeed: num(c.speed ?? c.speed_mps),
-        ecef
-      };
-      const previous = lastSamples.get(vehicle.key);
-      vehicle.speed = vehicle.rawSpeed != null && vehicle.rawSpeed > 0
-        ? vehicle.rawSpeed : derivedSpeed(previous, vehicle);
-      if (!previous || gps > previous.gps) {
-        lastSamples.set(vehicle.key, vehicle);
-        const trail = trails.get(vehicle.key) || [];
-        if (!trail.length || gps > trail[trail.length-1].gps) {
-          trail.push({gps, lat, lon});
-          if (trail.length > 1200) trail.splice(0, trail.length - 1200);
-          trails.set(vehicle.key, trail);
+  function parseDocument(document) {
+    // SpaceX may return an empty object outside flight operations. Mirrors can
+    // wrap the same payload in data/result/feed or expose vehicles as arrays.
+    const unwrap = value => {
+      let doc = value;
+      for (let i=0; i<5 && doc && typeof doc==="object" && !Array.isArray(doc); i++) {
+        const wrapper = ["data","result","feed","payload","tracker"].find(k =>
+          Object.prototype.hasOwnProperty.call(doc,k) && doc[k] && typeof doc[k]==="object");
+        if (!wrapper) break;
+        doc = doc[wrapper];
+      }
+      return doc;
+    };
+    const root = unwrap(document);
+    if (!root || typeof root !== "object") throw new Error("Formato JSON no reconocido");
+    const rows = [], seen = new Set();
+    const typeFrom = (key, slot, inherited) => {
+      const labels = [key, slot?.key, slot?.name, slot?.id, slot?.vehicle,
+        slot?.vehicle_name, slot?.type, slot?.kind, inherited].filter(Boolean).join(" ");
+      const match = /\b(ship|starship|booster|super\s*heavy)\b[\s_-]*(\d+)?/i.exec(labels);
+      if (!match) return null;
+      const word = match[1].toLowerCase();
+      return {kind: word==="booster" || word.startsWith("super") ? "booster" : "ship",
+        number: match[2] || String(slot?.serial || slot?.serial_number || "")};
+    };
+    const timestampToGps = value => {
+      if (value == null || value === "") return null;
+      if (typeof value === "string" && !/^\d+(\.\d+)?$/.test(value)) {
+        const ms = Date.parse(value);
+        return Number.isFinite(ms) ? (ms-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S : null;
+      }
+      const n = num(value);
+      if (n == null) return null;
+      if (n > 1e12) return (n-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix ms
+      if (n > 1e9) return (n*1000-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix seconds
+      return n; // GPS seconds
+    };
+    const visit = (node, key="", inherited="", depth=0) => {
+      if (!node || typeof node!=="object" || depth>6) return;
+      if (Array.isArray(node)) {
+        node.forEach((item,index)=>visit(item, item?.key || item?.name || item?.id || key+"_"+index, inherited, depth+1));
+        return;
+      }
+      const identity = typeFrom(key,node,inherited);
+      const candidate = node.current || node.latest || node.position || node.telemetry || node.state || node;
+      if (identity && candidate && typeof candidate==="object") {
+        const lat = num(candidate.latitude ?? candidate.lat ?? candidate.latitude_deg);
+        const lon = num(candidate.longitude ?? candidate.lon ?? candidate.longitude_deg);
+        let alt = num(candidate.altitude_m ?? candidate.alt_m ?? candidate.altitude ?? candidate.alt);
+        if (alt == null && num(candidate.alt_km) != null) alt = num(candidate.alt_km)*1000;
+        const rawTime = candidate.gps_time ?? candidate.gps_s ?? candidate.gps ?? candidate.timestamp ?? candidate.utc ?? candidate.time ?? candidate.ts;
+        const gps = timestampToGps(rawTime);
+        if (lat != null && lon != null && alt != null && gps != null &&
+            Math.abs(lat)<=90 && Math.abs(lon)<=180 && alt>=-10000 && alt<=2000000) {
+          const number = identity.number || "unknown";
+          const kind = identity.kind;
+          const name = (kind==="ship" ? "Ship " : "Booster ")+number;
+          const vehicleKey = kind+number;
+          const signature = vehicleKey+":"+gps;
+          if (!seen.has(signature)) {
+            seen.add(signature);
+            const ecefRaw = candidate.r_ecef || candidate.ecef;
+            const ecef = Array.isArray(ecefRaw) && ecefRaw.length>=3 && ecefRaw.slice(0,3).every(v=>num(v)!=null)
+              ? ecefRaw.slice(0,3).map(Number) : ecefFrom(lat,lon,alt);
+            const speedKmh = num(candidate.speed_kmh ?? candidate.speed_km_h);
+            const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.speed ?? candidate.velocity);
+            const vehicle = {key:vehicleKey,kind,number,name,lat,lon,alt,gps,
+              mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
+              rawSpeed,ecef};
+            const previous=lastSamples.get(vehicle.key);
+            vehicle.speed=rawSpeed!=null && rawSpeed>=0 ? rawSpeed : derivedSpeed(previous,vehicle);
+            if(!previous || gps>previous.gps) {
+              lastSamples.set(vehicle.key,vehicle);
+              const trail=trails.get(vehicle.key)||[];
+              if(!trail.length || gps>trail[trail.length-1].gps) {
+                trail.push({gps,lat,lon});
+                if(trail.length>1200) trail.splice(0,trail.length-1200);
+                trails.set(vehicle.key,trail);
+              }
+            }
+            vehicle.age=ageSeconds(gps);
+            vehicle.stale=vehicle.age>120;
+            rows.push(vehicle);
+          }
         }
       }
-      vehicle.age = ageSeconds(gps);
-      vehicle.stale = vehicle.age > 120;
-      rows.push(vehicle);
-    }
+      // Walk nested vehicle collections and wrappers without treating scalar
+      // metadata or arbitrary predicted paths as measured positions.
+      for (const [childKey,child] of Object.entries(node)) {
+        if (child && typeof child==="object" && !["current","latest","position","telemetry","state"].includes(childKey)) {
+          visit(child,childKey,identity ? (identity.kind==="ship"?"ship":"booster") : inherited,depth+1);
+        }
+      }
+    };
+    visit(root);
     return rows;
   }
   async function fetchJson(url, timeoutMs = 5500) {
