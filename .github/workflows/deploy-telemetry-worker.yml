@@ -56,3 +56,19 @@ jobs:
           wranglerVersion: "4"
           workingDirectory: worker
           command: deploy --var "ALLOWED_ORIGIN:${{ steps.origin.outputs.value }}"
+
+      - name: Smoke-test deployed telemetry endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev"
+          echo "Checking /health..."
+          curl --retry 3 --retry-delay 3 --retry-all-errors -fsS "$base/health" | tee /tmp/health.json
+          echo
+          echo "Checking /telemetry..."
+          curl --retry 3 --retry-delay 3 --retry-all-errors -sS -D /tmp/telemetry.headers "$base/telemetry" -o /tmp/telemetry.json
+          head -c 2500 /tmp/telemetry.json
+          echo
+          echo "Gateway response headers:"
+          grep -iE '^(HTTP/|x-tracker-source:|x-tracker-status:|x-tracker-retrieved-at:|x-tracker-diagnostics:)' /tmp/telemetry.headers || true
+          echo "Payload size: $(wc -c < /tmp/telemetry.json) bytes"
