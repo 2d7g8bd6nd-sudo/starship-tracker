@@ -114,6 +114,7 @@
   }
   async function start(){
     setStatus("CARGANDO GLOBO TERRESTRE 3D…");
+    const css=document.createElement("link");css.rel="stylesheet";css.href=CESIUM_BASE_URL+"Widgets/widgets.css";css.dataset.cesiumWidgets="true";document.head.appendChild(css);
     try{
       if(!window.Cesium){
         await new Promise((resolve,reject)=>{
