@@ -322,8 +322,17 @@
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
     if (foot) foot.textContent = any
-      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Antigüedad de la muestra: " + fmt(Math.max(...displayRows.map(v=>v.age)),0) + " s. Consulta automática cada 10 s; las velocidades se derivan entre muestras cuando SpaceX no publica una velocidad positiva.")
-      : ("Sin muestras GPS recientes. " + (diagnostics.length ? "Diagnóstico de fuentes: " + diagnostics.join(" · ") + ". " : "") + "El sistema seguirá consultando automáticamente; no se muestran datos simulados como telemetría real.");
+      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Antigüedad de la muestra: " + fmt(Math.max(...displayRows.map(v => v.age)),0) + " s. Consulta automática cada 10 s; las velocidades se derivan entre muestras cuando SpaceX no publica una velocidad positiva.")
+      : ("Sin muestras GPS recientes. " + (diagnostics.length ? "Se han consultado " + diagnostics.length + " fuentes. " : "") + "Abre «Diagnóstico de conexión» para ver el resultado de cada intento.");
+    const diagnosticOutput = $("telemetry-diagnostics-output");
+    if (diagnosticOutput) diagnosticOutput.textContent = [
+      "Estado: " + (any ? "muestras recientes recibidas" : "sin posiciones GPS recientes"),
+      "Fuente seleccionada: " + (source || "ninguna"),
+      "Hora local de consulta: " + new Date().toLocaleString("es-ES"),
+      "Frecuencia de consulta: 10 segundos",
+      "",
+      ...(diagnostics.length ? diagnostics : ["No hay información adicional de diagnóstico."])
+    ].join("\\n");
   }
   function formatMission(seconds) {
     const sign = seconds < 0 ? "T−" : "T+";
@@ -331,7 +340,7 @@
     const h = Math.floor(n/3600), m = Math.floor((n%3600)/60), s=n%60;
     return sign + String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
   }
-  function markFailure() {
+  function markFailure(error) {
     failures++;
     if (lastGood.size) {
       render([...lastGood.values()].map(v => ({...v, age: ageSeconds(v.gps), stale: true})),
@@ -339,8 +348,12 @@
     }
     const tag = $("telemetry-connection");
     if (tag) tag.textContent = lastGood.size ? "ÚLTIMO DATO · SIN ACTUALIZAR" : "FUENTE NO DISPONIBLE";
+    const detail = error?.message || "Error desconocido al consultar las fuentes";
+    window.__telemetryDiagnostics = detail;
+    const output = $("telemetry-diagnostics-output");
+    if (output) output.textContent = detail + "\\nIntentos fallidos consecutivos: " + failures + "\\nÚltima consulta: " + new Date().toISOString();
     const foot = document.querySelector(".telemetry-footnote");
-    if (foot) foot.textContent = "No se ha podido obtener una muestra nueva. " + (lastGood.size ? "Se conserva la última posición recibida; no se interpola ni se inventa una nueva." : "Se seguirá intentando la conexión automáticamente.");
+    if (foot) foot.textContent = "No se ha podido obtener una muestra nueva. " + (lastGood.size ? "Se conserva la última posición recibida; no se interpola ni se inventa una nueva. " : "") + "Abre «Diagnóstico de conexión» para ver qué fuente falla. " + detail;
   }
   async function poll() {
     if (pollBusy || document.visibilityState === "hidden") return;
@@ -363,7 +376,7 @@
       }));
       render(combined, result.source, result.url, result.diagnostics || []);
     } catch (error) {
-      markFailure();
+      markFailure(error);
       console.warn("[Starship telemetry]", error);
     } finally {
       pollBusy = false;
