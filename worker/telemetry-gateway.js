@@ -38,6 +38,38 @@ function hasPayload(value) {
   if (Array.isArray(value)) return value.length > 0;
   return Object.keys(value).length > 0;
 }
+function gpsTimestampToMs(value) {
+  if (value == null || value === "") return null;
+  if (typeof value === "string" && !/^\d+(\.\d+)?$/.test(value)) {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  if (n > 1e12) return n;                 // Unix milliseconds
+  if (n > 1.65e9) return n * 1000;        // Unix seconds
+  return Date.UTC(1980, 0, 6) + (n - 18) * 1000; // GPS seconds
+}
+function telemetryFreshness(payload) {
+  const found = [];
+  const walk = (node, depth = 0) => {
+    if (!node || typeof node !== "object" || depth > 8) return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item, depth + 1);
+      return;
+    }
+    const lat = Number(node.lat ?? node.latitude);
+    const lon = Number(node.lon ?? node.lng ?? node.longitude);
+    const time = gpsTimestampToMs(node.gps_time ?? node.gps_s ?? node.gps ?? node.timestamp ?? node.utc ?? node.time ?? node.ts);
+    if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && time != null) {
+      found.push({ ageSeconds: Math.max(0, (Date.now() - time) / 1000), veh: node.veh ?? node.vehicle ?? node.name ?? "vehículo" });
+    }
+    for (const value of Object.values(node)) if (value && typeof value === "object") walk(value, depth + 1);
+  };
+  walk(payload);
+  const fresh = found.filter(item => item.ageSeconds <= 120);
+  return { count: found.length, freshCount: fresh.length, oldestAge: found.length ? Math.max(...found.map(item => item.ageSeconds)) : null, newestAge: found.length ? Math.min(...found.map(item => item.ageSeconds)) : null };
+}
 async function readSource(source) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6500);
@@ -83,10 +115,17 @@ export default {
       try { return { ok: true, ...(await readSource(source)) }; }
       catch (error) { return { ok: false, source, error: error?.name === "AbortError" ? "Timeout" : String(error?.message || error) }; }
     }));
-    const diagnostics = results.map(result => result.ok
-      ? result.source.name + ": JSON correcto" + (hasPayload(result.data) ? "" : " · vacío")
-      : result.source.name + ": " + result.error);
-    const selected = results.find(result => result.ok && hasPayload(result.data));
+    const assessed = results.map(result => result.ok && hasPayload(result.data)
+      ? { ...result, freshness: telemetryFreshness(result.data) } : result);
+    const diagnostics = assessed.map(result => {
+      if (!result.ok) return result.source.name + ": " + result.error;
+      if (!hasPayload(result.data)) return result.source.name + ": JSON correcto · vacío";
+      if (!result.freshness?.count) return result.source.name + ": JSON correcto · sin muestras GPS identificables";
+      return result.source.name + ": " + result.freshness.freshCount + "/" + result.freshness.count +
+        " muestras GPS recientes · edad más nueva " + Math.round(result.freshness.newestAge) + " s";
+    });
+    const selected = assessed.find(result => result.ok && hasPayload(result.data) && result.freshness?.freshCount > 0);
+    const stale = assessed.find(result => result.ok && hasPayload(result.data) && result.freshness?.count > 0);
 
     if (selected) {
       const retrievedAt = new Date().toISOString();
@@ -104,6 +143,16 @@ export default {
         headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + CACHE_TTL_SECONDS }
       })));
       return response;
+    }
+    if (stale) {
+      return jsonResponse(stale.data, 200, {
+        ...cors,
+        "X-Tracker-Source": stale.source.name,
+        "X-Tracker-Status": "stale",
+        "X-Tracker-Retrieved-At": new Date().toISOString(),
+        "X-Tracker-Diagnostics": diagnostics.join(" | ").slice(0, 1800),
+        "Cache-Control": "no-store"
+      });
     }
 
     const previous = await cache.match(cacheRequest);
