@@ -88,8 +88,8 @@
       const n = num(value);
       if (n == null) return null;
       if (n > 1e12) return (n-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix ms
-      if (n > 1e9) return (n*1000-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix seconds
-      return n; // GPS seconds
+      if (n > 1.65e9) return (n*1000-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix seconds (2022+)
+      return n; // GPS seconds (including current-era values around 1.4–1.6 billion)
     };
     const visit = (node, key="", inherited="", depth=0) => {
       if (!node || typeof node!=="object" || depth>6) return;
@@ -124,7 +124,7 @@
               mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
               rawSpeed,ecef};
             const previous=lastSamples.get(vehicle.key);
-            vehicle.speed=rawSpeed!=null && rawSpeed>=0 ? rawSpeed : derivedSpeed(previous,vehicle);
+            vehicle.speed=rawSpeed!=null && rawSpeed>0 ? rawSpeed : derivedSpeed(previous,vehicle);
             if(!previous || gps>previous.gps) {
               lastSamples.set(vehicle.key,vehicle);
               const trail=trails.get(vehicle.key)||[];
@@ -322,7 +322,7 @@
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
     if (foot) foot.textContent = any
-      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Las velocidades se derivan de muestras GPS cuando el campo speed llega a cero.")
+      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Antigüedad de la muestra: " + fmt(Math.max(...displayRows.map(v=>v.age)),0) + " s. Consulta automática cada 10 s; las velocidades se derivan entre muestras cuando SpaceX no publica una velocidad positiva.")
       : ("Sin muestras GPS recientes. " + (diagnostics.length ? "Diagnóstico de fuentes: " + diagnostics.join(" · ") + ". " : "") + "El sistema seguirá consultando automáticamente; no se muestran datos simulados como telemetría real.");
   }
   function formatMission(seconds) {
