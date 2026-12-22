@@ -65,7 +65,7 @@ La aplicación está alojada en GitHub Pages. Los datos se sirven como JSON est�
 
 
 ## Globo terrestre 3D y capas de seguimiento (22-12-2026)
-- **CesiumJS:** renderizado 3D del globo, cámara interactiva, atmósfera y controles de navegación. Se carga desde CDN; si falla, se conserva el mapa SVG existente como alternativa.
+- **CesiumJS:** renderizado 3D del globo, cámara interactiva, atmósfera y controles de navegación. La biblioteca y sus estilos se cargan de forma asíncrona para no bloquear Mission Control; mientras carga o si falla el CDN, se conserva el mapa SVG como alternativa.
 - **Esri World Imagery:** mosaicos de imágenes satelitales con atribución visible a Esri, Maxar, Earthstar Geographics y colaboradores. El globo usa el elipsoide WGS84; no se afirma disponer de elevación/terreno 3D de alta resolución.
 - **Telemetría Starship:** el feed público de SpaceX sigue siendo la fuente primaria. Las muestras GPS recibidas se proyectan como entidades 3D independientes para Ship y Booster, con trazas construidas solo a partir de muestras recibidas.
 - **Modelo simulado:** el perfil cinemático preexistente se refleja en el globo como SIM; nunca se mezcla con posiciones GPS.
