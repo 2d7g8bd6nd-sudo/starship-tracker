@@ -10,6 +10,9 @@
   const simEntities={ship:null,booster:null};
   const trails={ship:[],booster:[]};
   const trailEntities={ship:null,booster:null};
+  const simulatedTrails={ship:[],booster:[]};
+  const simulatedTrailEntities={ship:null,booster:null};
+  let lastSimulationTime=null;
   let viewer=null,mode="simulation";
   const starbase={lat:25.997,lon:-97.156};
   const colors={ship:"#65e4c5",booster:"#f1bd70"};
@@ -77,11 +80,19 @@
   }
   function updateSimulation(data){
     if(!viewer||!data)return;
+    const time=Number(data.time);
+    if(Number.isFinite(time)&&lastSimulationTime!==null&&time<lastSimulationTime){
+      for(const kind of ["ship","booster"]){simulatedTrails[kind]=[];if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].polyline.positions=[];}
+    }
+    if(Number.isFinite(time))lastSimulationTime=time;
     for(const kind of ["ship","booster"]){
       const v=data[kind];if(!v)continue;
       const entity=ensureMarker(simEntities,kind,kind==="ship"?"SHIP · SIMULACIÓN":"BOOSTER · SIMULACIÓN");
       entity.position=position(v,Number(v.alt)*1000);entity.show=mode!=="live";
       entity.point=pointStyle(kind);entity.label={...labelStyle(kind),text:(kind==="ship"?"SHIP":"BOOSTER")+" · SIM"};
+      const history=simulatedTrails[kind],last=history[history.length-1];
+      if(!last||Math.abs(last.lat-Number(v.lat))>0.0005||Math.abs(last.lon-Number(v.lon))>0.0005||Math.abs(last.alt-(Number(v.alt)||0))>0.5){history.push({lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(history.length>500)history.shift();}
+      if(history.length>1){const points=history.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat,Math.max(0,p.alt)*1000));if(!simulatedTrailEntities[kind])simulatedTrailEntities[kind]=viewer.entities.add({polyline:{positions:points,width:2,material:color(kind).withAlpha(0.55),clampToGround:false}});else simulatedTrailEntities[kind].polyline.positions=points;simulatedTrailEntities[kind].show=mode!=="live";}
     }
     if(mode!=="live")setStatus("MODELO DE VUELO SIMULADO · NO ES TELEMETRÍA");
   }
@@ -91,6 +102,7 @@
       if(liveEntities[kind])liveEntities[kind].show=mode==="live";
       if(trailEntities[kind])trailEntities[kind].show=mode==="live";
       if(simEntities[kind])simEntities[kind].show=mode!=="live";
+      if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].show=mode!=="live";
     }
     if(mode==="simulation")setStatus("GLOBO 3D ACTIVO · MODELO SIMULADO");
   }
