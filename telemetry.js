@@ -194,6 +194,7 @@
     line.setAttribute("d", pathData.trim());
   }
   function setMarker(vehicle) {
+    if (window.StarshipGlobe) window.StarshipGlobe.updateVehicle(vehicle);
     const marker = $(vehicle.kind === "ship" ? "ship-marker" : "booster-marker");
     if (!marker) return;
     const point = project(vehicle.lat, vehicle.lon);
@@ -226,7 +227,8 @@
     const booster = displayRows.find(v => v.kind === "booster");
     const any = displayRows.length > 0;
     const fullLive = !!ship && !!booster;
-    document.body.classList.toggle("has-live-telemetry", any);\n    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");
+    document.body.classList.toggle("has-live-telemetry", any);
+    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");\n    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
