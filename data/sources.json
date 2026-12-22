@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-22",
   "policy": "Priorizar fuentes primarias. El seguimiento independiente nunca se etiqueta como oficial.",
   "sources": [
     {
@@ -160,6 +160,45 @@
       "url": "https://docs.fcc.gov/public/attachments/DA-26-511A1.pdf",
       "format": "documents",
       "coverage": "Documentos oficiales de referencia sobre la solicitud SAT-LOA-20241218-00288 para operar sistemas espaciales a bordo de Starship. ICFS gestiona licencias espaciales; no confundir con ECFS ni con una licencia de lanzamiento FAA."
+    },
+    {
+      "id": "celestrak_gp",
+      "name": "CelesTrak — General Perturbations",
+      "organization": "CelesTrak",
+      "source_type": "public_orbital_data",
+      "category": [
+        "orbital_data",
+        "satellites"
+      ],
+      "url": "https://celestrak.org/NORAD/documentation/gp-data-formats.php",
+      "format": "api",
+      "coverage": "Elementos orbitales GP/OMM para objetos catalogados; se pueden propagar con SGP4. Fuente complementaria para satélites catalogados; no proporciona telemetría ni posiciones de Starship."
+    },
+    {
+      "id": "launch_library_2",
+      "name": "The Space Devs — Launch Library 2",
+      "organization": "The Space Devs",
+      "source_type": "independent_public_data",
+      "category": [
+        "launches",
+        "events"
+      ],
+      "url": "https://ll.thespacedevs.com/docs",
+      "format": "api",
+      "coverage": "Catálogo independiente de lanzamientos y eventos. Límite público documentado de 15 solicitudes por hora sin clave; no sustituye a SpaceX para ventanas ni cuenta atrás oficial."
+    },
+    {
+      "id": "esri_world_imagery",
+      "name": "Esri — World Imagery",
+      "organization": "Esri",
+      "source_type": "imagery_provider",
+      "category": [
+        "imagery",
+        "geospatial"
+      ],
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+      "format": "map_tiles",
+      "coverage": "Mosaico de imágenes satelitales para el globo 3D. Mostrar atribución a Esri y a los proveedores de imágenes indicados por el servicio."
     }
   ]
 }
