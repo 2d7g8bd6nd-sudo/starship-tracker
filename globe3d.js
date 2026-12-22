@@ -14,11 +14,12 @@
   const starbase={lat:25.997,lon:-97.156};
   const colors={ship:"#65e4c5",booster:"#f1bd70"};
   const color=kind=>Cesium.Color.fromCssColorString(colors[kind]);
-  const position=(v)=>Cesium.Cartesian3.fromDegrees(Number(v.lon),Number(v.lat),Math.max(0,Number(v.alt)||0));
+  const position=(v,altitudeMeters)=>Cesium.Cartesian3.fromDegrees(Number(v.lon),Number(v.lat),Math.max(0,Number(altitudeMeters??v.alt)||0));
+  const gpsDate=(gps)=>new Date(Date.UTC(1980,0,6)+(Number(gps)-18)*1000);
   const pointStyle=(kind)=>({pixelSize:kind==="ship"?13:12,color:color(kind),outlineColor:Cesium.Color.WHITE,outlineWidth:2});
   const labelStyle=(kind)=>({text:kind==="ship"?"STARSHIP · SHIP":"SUPER HEAVY · BOOSTER",font:"bold 12px sans-serif",fillColor:color(kind),outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY});
-  function addSite(lon,lat,name,description){
-    viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(lon,lat,0),point:{pixelSize:8,color:Cesium.Color.fromCssColorString("#ff9d54"),outlineColor:Cesium.Color.WHITE,outlineWidth:1},label:{text:name,font:"bold 11px sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-16),distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,18000000)},description});
+  function addSite(lon,lat,name,description,maxLabelDistance=18000000){
+    viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(lon,lat,0),point:{pixelSize:8,color:Cesium.Color.fromCssColorString("#ff9d54"),outlineColor:Cesium.Color.WHITE,outlineWidth:1},label:{text:name,font:"bold 11px sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-16),distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,maxLabelDistance)},description});
   }
   function ensureMarker(bucket,kind,name){
     if(bucket[kind])return bucket[kind];
@@ -49,7 +50,7 @@
       viewer.scene.screenSpaceCameraController.minimumZoomDistance=90000;
       viewer.scene.screenSpaceCameraController.maximumZoomDistance=50000000;
       addSite(starbase.lon,starbase.lat,"STARBASE · TEXAS","Complejo de lanzamiento Starship en Boca Chica, Texas.");
-      addSite(-97.155,25.996,"PAD 2","Ubicación aproximada del complejo de lanzamiento Starship.");
+      addSite(-97.155,25.996,"PAD 2","Ubicación aproximada del complejo de lanzamiento Starship.",1200000);
       viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-97.156,25.997,14500000),orientation:{heading:0,pitch:-Cesium.Math.PI_OVER_TWO,roll:0}});
       wrap.classList.add("cesium-ready");
       setStatus("GLOBO 3D ACTIVO · IMAGEN SATELITAL · STARBASE");
@@ -72,14 +73,14 @@
       else trailEntities[kind].polyline.positions=pts;
       trailEntities[kind].show=mode==="live";
     }
-    setStatus("GPS PUBLICADO · "+(kind==="ship"?"SHIP":"BOOSTER")+" · MUESTRA "+new Date(Number(v.gps)*1000).toISOString().slice(11,19)+" UTC");
+    setStatus("GPS PUBLICADO · "+(kind==="ship"?"SHIP":"BOOSTER")+" · MUESTRA "+gpsDate(v.gps).toISOString().slice(11,19)+" UTC");
   }
   function updateSimulation(data){
     if(!viewer||!data)return;
     for(const kind of ["ship","booster"]){
       const v=data[kind];if(!v)continue;
       const entity=ensureMarker(simEntities,kind,kind==="ship"?"SHIP · SIMULACIÓN":"BOOSTER · SIMULACIÓN");
-      entity.position=position(v);entity.show=mode!=="live";
+      entity.position=position(v,Number(v.alt)*1000);entity.show=mode!=="live";
       entity.point=pointStyle(kind);entity.label={...labelStyle(kind),text:(kind==="ship"?"SHIP":"BOOSTER")+" · SIM"};
     }
     if(mode!=="live")setStatus("MODELO DE VUELO SIMULADO · NO ES TELEMETRÍA");
