@@ -39,6 +39,15 @@ jobs:
         env:
           STARSHIP_TRACKER_ORIGIN: ${{ vars.STARSHIP_TRACKER_ORIGIN }}
 
+      - name: Normalize allowed web origin
+        id: origin
+        shell: bash
+        env:
+          STARSHIP_TRACKER_ORIGIN: ${{ vars.STARSHIP_TRACKER_ORIGIN }}
+        run: |
+          origin="${STARSHIP_TRACKER_ORIGIN%/}"
+          echo "value=$origin" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v4
         with:
@@ -46,4 +55,4 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
           workingDirectory: worker
-          command: deploy --var "ALLOWED_ORIGIN:${{ vars.STARSHIP_TRACKER_ORIGIN }}"
+          command: deploy --var "ALLOWED_ORIGIN:${{ steps.origin.outputs.value }}"
