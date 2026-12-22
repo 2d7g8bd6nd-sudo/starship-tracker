@@ -794,3 +794,18 @@ footer{border-top-color:#26313d}
 .orbital-map-wrap{position:relative;overflow:hidden}
 .orbital-map{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vehicle-marker .vehicle-flame{animation:none}}
+
+
+/* STARSHIP TRACKER · globo terrestre 3D CesiumJS */
+.cesium-globe-wrap{position:relative;min-height:clamp(360px,55vw,650px);background:#050b14;isolation:isolate}
+.cesium-globe{position:absolute;inset:0;width:100%;height:100%;min-height:inherit;overflow:hidden}
+.cesium-globe-wrap .orbital-map{transition:opacity .25s ease}
+.cesium-globe-wrap.cesium-ready .orbital-map{display:none}
+.cesium-globe-wrap .cesium-viewer,.cesium-globe-wrap .cesium-widget,.cesium-globe-wrap .cesium-widget canvas{width:100%;height:100%}
+.cesium-globe-wrap .cesium-viewer{position:absolute;inset:0}
+.cesium-globe-wrap .cesium-viewer-bottom{left:10px;right:auto;bottom:32px}.cesium-globe-wrap .cesium-widget-credits{color:#eaf4ff;font-size:9px;text-shadow:0 1px 4px #000}
+.globe-overlay{position:absolute;z-index:5;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;color:#d9e8f4;font:700 9px/1.4 ui-monospace,monospace;letter-spacing:.07em;text-shadow:0 1px 5px #000;background:linear-gradient(90deg,#06101dcc,#06101d66);padding:7px 10px;border:1px solid #ffffff20;border-radius:6px}
+.globe-overlay span:first-child{color:#8ce4ce}
+.cesium-globe-wrap .cesium-viewer-toolbar{top:12px;right:12px}
+.cesium-globe-wrap .cesium-button{background:#101d2bdc;border:1px solid #52677b;color:#eaf4ff}
+@media(max-width:620px){.cesium-globe-wrap{min-height:390px}.globe-overlay{font-size:8px;left:7px;right:7px;bottom:7px}.cesium-globe-wrap .cesium-viewer-toolbar{transform:scale(.85);transform-origin:top right}}
