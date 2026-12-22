@@ -71,13 +71,16 @@
     if (!root || typeof root !== "object") throw new Error("Formato JSON no reconocido");
     const rows = [], seen = new Set();
     const typeFrom = (key, slot, inherited) => {
-      const labels = [key, slot?.key, slot?.name, slot?.id, slot?.vehicle,
-        slot?.vehicle_name, slot?.type, slot?.kind, inherited].filter(Boolean).join(" ");
+      const labels = [slot?.veh, slot?.vehicle_id, slot?.vehicleId, slot?.serial,
+        slot?.key, key, slot?.id, slot?.vehicle, slot?.vehicle_name,
+        slot?.name, slot?.type, slot?.kind, inherited].filter(Boolean).join(" ");
       const match = /\b(ship|starship|booster|super\s*heavy)\b[\s_-]*(\d+)?/i.exec(labels);
       if (!match) return null;
       const word = match[1].toLowerCase();
+      const embedded = /\b(?:ship|booster)[_-]?(\d+)\b/i.exec(String(slot?.veh || slot?.vehicle_id || slot?.vehicleId || ""));
+      const flight = /\bflight\s*(\d+)\b/i.exec(String(slot?.name || ""));
       return {kind: word==="booster" || word.startsWith("super") ? "booster" : "ship",
-        number: match[2] || String(slot?.serial || slot?.serial_number || "")};
+        number: embedded?.[1] || match[2] || String(slot?.serial || slot?.serial_number || "") || flight?.[1] || ""};
     };
     const timestampToGps = value => {
       if (value == null || value === "") return null;
@@ -119,7 +122,7 @@
             const ecef = Array.isArray(ecefRaw) && ecefRaw.length>=3 && ecefRaw.slice(0,3).every(v=>num(v)!=null)
               ? ecefRaw.slice(0,3).map(Number) : ecefFrom(lat,lon,alt);
             const speedKmh = num(candidate.speed_kmh ?? candidate.speed_km_h);
-            const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.speed ?? candidate.velocity);
+            const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.spd ?? candidate.speed ?? candidate.velocity);
             const vehicle = {key:vehicleKey,kind,number,name,lat,lon,alt,gps,
               mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
               rawSpeed,ecef};
