@@ -5,7 +5,7 @@
   "source_url": "https://www.spacex.com/launches/starship-flight-16/",
   "source_data_url": "https://content.spacex.com/cms-assets/future_missions.json",
   "source": "SpaceX · future_missions.json · TZeroLaunchDate",
-  "checked_at": "2026-12-22T01:34:37.601572Z",
+  "checked_at": "2026-12-22T02:28:28.904077Z",
   "status": "official_t0",
   "tzero_paused": false,
   "note": "T-0 leído del feed de cuenta atrás de SpaceX; no se calcula a partir de la apertura de ventana."
