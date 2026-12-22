@@ -1,0 +1,8 @@
+name = "starship-tracker-telemetry"
+main = "telemetry-gateway.js"
+compatibility_date = "2026-12-22"
+workers_dev = true
+
+[vars]
+# Replace with the exact origin serving the tracker, without a trailing slash.
+ALLOWED_ORIGIN = "https://TU-USUARIO.github.io"
