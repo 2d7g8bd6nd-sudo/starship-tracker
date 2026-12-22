@@ -228,7 +228,7 @@
     const any = displayRows.length > 0;
     const fullLive = !!ship && !!booster;
     document.body.classList.toggle("has-live-telemetry", any);
-    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");\n    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");
+    if (window.StarshipGlobe) window.StarshipGlobe.setMode(any ? "live" : "simulation");
     const tag = $("telemetry-connection");
     const alert = document.querySelector(".mission-alert");
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
