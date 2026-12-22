@@ -167,7 +167,12 @@
   }
 
   async function readFeed() {
+    // Optional edge gateway: configure window.STARSHIP_TELEMETRY_GATEWAY_URL
+    // before this script is loaded. The gateway itself prioritizes SpaceX feeds.
+    const gatewayUrl = typeof window.STARSHIP_TELEMETRY_GATEWAY_URL === "string"
+      ? window.STARSHIP_TELEMETRY_GATEWAY_URL.trim() : "";
     const sources = [
+      ...(gatewayUrl.startsWith("https://") ? [{ name: "Pasarela propia · fuentes priorizadas", url: gatewayUrl }] : []),
       { name: "SpaceX · oficial", url: OFFICIAL },
       { name: "SpaceX · CDN oficial", url: OFFICIAL_CDN },
       { name: "Beyond Stage Zero · espejo", url: BEYOND_STAGE_ZERO },
