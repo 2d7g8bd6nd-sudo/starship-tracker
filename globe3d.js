@@ -64,13 +64,19 @@
       viewer.scene.screenSpaceCameraController.minimumZoomDistance=90000;
       viewer.scene.screenSpaceCameraController.maximumZoomDistance=50000000;
       centerButton.hidden=false;
-      viewer.scene.renderError.addEventListener(()=>{
+      const fallback=()=>{
+        if(!viewer)return;
         wrap.classList.remove("cesium-ready");
         centerButton.hidden=true;
         viewer.useDefaultRenderLoop=false;
+        const failed=viewer;
         viewer=null;
         setStatus("Vista 2D · longitud y latitud");
-      });
+        setTimeout(()=>{if(!failed.isDestroyed())failed.destroy();},0);
+      };
+      viewer.scene.renderError.addEventListener(fallback);
+      viewer.scene.canvas.addEventListener("webglcontextlost",fallback,{once:true});
+      viewer.resolutionScale=Math.min(1,1.5/(window.devicePixelRatio||1));
       viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-97.156,25.997,14500000),orientation:{heading:0,pitch:-Cesium.Math.PI_OVER_TWO,roll:0}});
       wrap.classList.add("cesium-ready");
       setStatus("GLOBO 3D ACTIVO · IMAGEN SATELITAL · STARBASE");

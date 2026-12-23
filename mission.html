@@ -79,7 +79,7 @@
     </div>
     <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="recenter" type="button" hidden>Recentrar</button></div>
     <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
-    <div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
     <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
       <button type="button" class="orbital-stage active" data-orbital-stage="0">Ascenso</button>
       <button type="button" class="orbital-stage" data-orbital-stage="1">Separación</button>

@@ -1,6 +1,11 @@
 const CACHE="starship-tracker-v200";
 const ASSETS=["./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
-self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
+  // Los fallos de descarga de una foto no bloquean la instalación de la aplicación.
+  const optional=asset=>asset.startsWith("./photos/")||asset.startsWith("./data/");
+  await cache.addAll(ASSETS.filter(asset=>!optional(asset)));
+  await Promise.allSettled(ASSETS.filter(optional).map(asset=>cache.add(asset)));
+}).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("starship-tracker-v")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return;
@@ -24,7 +29,7 @@ self.addEventListener("fetch",event=>{
   }catch(error){
    const cached=await caches.match(event.request);
    if(cached)return cached;
-   if(url.search && /\.(js|css)$/.test(url.pathname)){
+   if(url.search && /\.(js|css|html|json)$/.test(url.pathname)){
     const asset=await caches.match(new URL(url.pathname,url.origin).href);
     if(asset)return asset;
    }

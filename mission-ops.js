@@ -92,7 +92,8 @@
     }
     t0=s.target;
     sourceState=s.label;
-    if(t0)render();
+    if(t0 && flight===16)render();
+    else if(t0)root.textContent="Flight "+flight+" · Carga sin confirmar. No hay un perfil de propelentes verificado para este vuelo.";
     else root.textContent=archive?"Operaciones finalizadas. "+s.label+".":s.label+" · Secuencia nominal detenida.";
   }
   window.addEventListener("missionclock",update);

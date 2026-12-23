@@ -1,8 +1,812 @@
 {
   "schema_version": 1,
   "updated_at": "2026-12-23",
-  "disclaimer": "Los resúmenes de misión enlazan a las páginas de SpaceX. Las asignaciones de números de serie no se muestran cuando no están publicadas. Las interpretaciones o datos no concluyentes se identifican como tales.",
+  "disclaimer": "F1–11 · fechas de NASA OIG y resumen histórico por etapas. F12–16 · fichas de SpaceX. Las fechas sin hora indican hitos sin tiempo exacto.",
   "flights": [
+    {
+      "id": 1,
+      "name": "Flight 1",
+      "date": "20 abr 2023",
+      "summary": "Probar el conjunto integrado",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida del conjunto sin separación",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida del conjunto sin separación",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Probar el conjunto integrado"
+          ],
+          [
+            "Separación",
+            "No"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "20 abr 2023",
+            "Pérdida del conjunto sin separación",
+            "ambas"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida del conjunto sin separación",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida del conjunto sin separación",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Flight 2",
+      "date": "18 nov 2023",
+      "summary": "Ensayar la separación en caliente",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Ensayar la separación en caliente"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "18 nov 2023",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "18 nov 2023",
+            "Pérdida durante el retorno",
+            "booster"
+          ],
+          [
+            "18 nov 2023",
+            "Pérdida durante el ascenso",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Flight 3",
+      "date": "14 mar 2024",
+      "summary": "Demostrar la transferencia interna de propelentes",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante la reentrada",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Demostrar la transferencia interna de propelentes"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "14 mar 2024",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "14 mar 2024",
+            "Pérdida durante el retorno",
+            "booster"
+          ],
+          [
+            "14 mar 2024",
+            "Pérdida durante la reentrada",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante la reentrada",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Flight 4",
+      "date": "6 jun 2024",
+      "summary": "Controlar el regreso de ambas etapas",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Controlar el regreso de ambas etapas"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "6 jun 2024",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "6 jun 2024",
+            "Amerizaje en el Golfo",
+            "booster"
+          ],
+          [
+            "6 jun 2024",
+            "Amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Flight 5",
+      "date": "13 oct 2024",
+      "summary": "Capturar Super Heavy en la torre",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Capturar Super Heavy en la torre"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "1 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "13 oct 2024",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "13 oct 2024",
+            "Captura en la torre",
+            "booster"
+          ],
+          [
+            "13 oct 2024",
+            "Amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Flight 6",
+      "date": "19 nov 2024",
+      "summary": "Reencender un Raptor en el espacio",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V1",
+        "stats": [
+          [
+            "Objetivo",
+            "Reencender un Raptor en el espacio"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "19 nov 2024",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "19 nov 2024",
+            "Amerizaje en el Golfo",
+            "booster"
+          ],
+          [
+            "19 nov 2024",
+            "Amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Flight 7",
+      "date": "16 ene 2025",
+      "summary": "Probar la segunda generación de Ship",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V2",
+        "stats": [
+          [
+            "Objetivo",
+            "Probar la segunda generación de Ship"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "1 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "16 ene 2025",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "16 ene 2025",
+            "Captura en la torre",
+            "booster"
+          ],
+          [
+            "16 ene 2025",
+            "Pérdida durante el ascenso",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Flight 8",
+      "date": "6 mar 2025",
+      "summary": "Repetir el ascenso de la Ship V2",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V2",
+        "stats": [
+          [
+            "Objetivo",
+            "Repetir el ascenso de la Ship V2"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "1 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "6 mar 2025",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "6 mar 2025",
+            "Captura en la torre",
+            "booster"
+          ],
+          [
+            "6 mar 2025",
+            "Pérdida durante el ascenso",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Captura en la torre",
+          "recovery": "Capturado por la torre"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante el ascenso",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Flight 9",
+      "date": "27 may 2025",
+      "summary": "Volver a volar un Booster",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante la reentrada",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V2",
+        "stats": [
+          [
+            "Objetivo",
+            "Volver a volar un Booster"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "27 may 2025",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "27 may 2025",
+            "Pérdida durante el retorno",
+            "booster"
+          ],
+          [
+            "27 may 2025",
+            "Pérdida durante la reentrada",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Pérdida durante el retorno",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Pérdida durante la reentrada",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Flight 10",
+      "date": "26 ago 2025",
+      "summary": "Desplegar simuladores de Starlink",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V2",
+        "stats": [
+          [
+            "Objetivo",
+            "Desplegar simuladores de Starlink"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "26 ago 2025",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "26 ago 2025",
+            "Amerizaje en el Golfo",
+            "booster"
+          ],
+          [
+            "26 ago 2025",
+            "Amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Flight 11",
+      "date": "13 oct 2025",
+      "summary": "Ensayar maniobras de retorno",
+      "url": "https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf#page=12",
+      "source": "NASA OIG · fechas y evolución del programa",
+      "status": "Vuelo realizado",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      ],
+      "comparison": {
+        "version": "Ship V2",
+        "stats": [
+          [
+            "Objetivo",
+            "Ensayar maniobras de retorno"
+          ],
+          [
+            "Separación",
+            "Sí"
+          ],
+          [
+            "Etapas recuperadas",
+            "0 / 2"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue",
+            "ambas"
+          ],
+          [
+            "13 oct 2025",
+            "Separación en caliente",
+            "ambas"
+          ],
+          [
+            "13 oct 2025",
+            "Amerizaje en el Golfo",
+            "booster"
+          ],
+          [
+            "13 oct 2025",
+            "Amerizaje en el Índico",
+            "ship"
+          ]
+        ],
+        "booster": {
+          "type": "booster",
+          "name": "Super Heavy",
+          "result": "Amerizaje en el Golfo",
+          "recovery": "No recuperado"
+        },
+        "ship": {
+          "type": "ship",
+          "name": "Starship",
+          "result": "Amerizaje en el Índico",
+          "recovery": "No recuperada"
+        }
+      }
+    },
     {
       "id": 12,
       "name": "Flight 12",
