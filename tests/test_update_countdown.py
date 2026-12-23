@@ -42,3 +42,11 @@ class CountdownTests(unittest.TestCase):
     def test_no_anonymous_time_by_proximity(self):
         data = {"abc":{"TZeroLaunchDate":1800000000}}
         self.assertEqual(resolve(data, {"flight":17, "id":"different"})["phase"], "waiting")
+
+    def test_conflicting_hint(self):
+        data = {"abc":{"Name":"Falcon 9","TZeroLaunchDate":1800000000}}
+        self.assertEqual(resolve(data, {"flight":17, "id":"abc"})["phase"], "waiting")
+
+    def test_duplicate_active_attempts_are_ambiguous(self):
+        record = {"Name":"Starship Flight 17","TZeroLaunchDate":4000000000}
+        self.assertEqual(resolve([record, record], {})["phase"], "unverified")

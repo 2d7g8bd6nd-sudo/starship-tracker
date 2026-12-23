@@ -15,7 +15,9 @@
     for (const [key,m] of Object.entries(data)) {
       if (!m || typeof m !== "object") continue;
       const id = idOf(m) || (Array.isArray(data) ? null : key);
-      const flight = numberOf(m) || (id && id === hint.id ? hint.flight : 0);
+      const anonymous = ![m.Name,m.name,m.Title,m.title,m.VehicleName,m.MissionName]
+        .some(value=>String(value||"").trim());
+      const flight = numberOf(m) || (anonymous && id && id === hint.id ? hint.flight : 0);
       if (!Number.isInteger(flight) || flight <= completed) continue;
       const status = String(m.Status || m.status || "").toLowerCase();
       const raw = m.TZeroLaunchDate;
@@ -31,14 +33,31 @@
     }
     // A replacement attempt can coexist with its cancelled predecessor.
     const closed=m=>Number(["completed","cancelled","postponed"].includes(m.phase));
-    return choices.sort((a,b)=>closed(a)-closed(b)||a.flight-b.flight)[0] || {phase:"waiting"};
+    const first=choices.sort((a,b)=>closed(a)-closed(b)||a.flight-b.flight)[0];
+    if (!first) return {phase:"waiting"};
+    const active=choices.filter(x=>x.flight===first.flight && !closed(x));
+    if(active.length>1){
+      const viable=active.filter(x=>x.phase!=="scheduled" || x.target>Date.now());
+      if(viable.length===1)return viable[0];
+      return {phase:"unverified",flight:first.flight};
+    }
+    return first;
   }
   function reconcile(next, previous, now) {
+    // A cached snapshot must never undo a newer decision or restart a stopped clock.
+    if (previous?.flight && (next.cached || next.phase==="offline")) {
+      const same = next.flight===previous.flight;
+      const locked = ["hold","postponed","cancelled","completed","launched","unverified"].includes(previous.phase);
+      if (!next.flight || next.flight<previous.flight || (same && (locked ||
+          (next.checked||0)<=(previous.checked||0)))) {
+        return {...previous, disconnected:true};
+      }
+    }
     if (previous?.flight && previous.phase==="completed" &&
         (next.flight===previous.flight || !next.flight)) return previous;
     if (next.phase === "waiting" && previous?.flight) {
-      if (["completed","cancelled","launched"].includes(previous.phase)) return previous;
-      return {flight:previous.flight,id:previous.id,phase:"unverified"};
+      if (["completed","cancelled","launched","hold","postponed"].includes(previous.phase)) return {...previous,disconnected:true};
+      return {flight:previous.flight,id:previous.id,phase:"unverified",checked:now};
     }
     if (next.phase==="hold" && next.frozen==null && next.flight===previous?.flight)
       next.frozen = previous.frozen ?? (previous.target ? Math.max(0,Math.ceil((previous.target-now)/1000)) : null);
@@ -68,14 +87,14 @@
   function paint() {
     const now=Date.now();
     const s={...state};
-    if(["scheduled","hold"].includes(s.phase) && now-s.checked> (s.cached?360000:20000)) s.phase="offline";
+    if(s.phase==="scheduled" && now-s.checked> (s.cached?360000:20000)) s.phase="offline";
     if(s.phase==="scheduled" && s.target<=now) s.phase="elapsed";
     if(s.phase!=="scheduled") s.target=null;
     const left=s.target ? Math.ceil((s.target-now)/1000) : s.phase==="hold"?s.frozen:null;
     const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60]
       .map(n=>left==null?"--":String(Math.floor(n)).padStart(2,"0"));
     ["days","hours","minutes","seconds"].forEach((k,i)=>put("#count-"+k,parts[i]));
-    s.label=labels[s.phase]+(s.cached?" · respaldo":"");
+    s.label=labels[s.phase]+(s.disconnected?" · sin actualización":s.cached?" · respaldo":"");
     s.clock=left==null?"":parts.join(":");
     s.date=s.target?madrid.format(s.target)+" · Madrid":"";
     put(".orbit-core strong",s.flight||"—");
@@ -104,8 +123,8 @@
       let next;
       try{
         if(live.status!=="fulfilled")throw Error();
-        next=select(live.value,backup.flight?backup:state);
-        if(next.phase==="waiting" && recent && backup.flight && (!state.flight || backup.flight>=state.flight)) {
+        next=select(live.value,recent && backup.flight && (!state.flight || backup.flight>=state.flight)?backup:state);
+        if(next.phase==="waiting" && recent && backup.flight && (!state.flight || backup.flight>state.flight)) {
           const phase=["completed","launched","cancelled","pending"].includes(backup.phase)?backup.phase:"unverified";
           next={flight:backup.flight,id:backup.id,phase};
         }
@@ -113,8 +132,6 @@
       }catch{
         next=recent && backup.phase ? {...backup,checked,cached:true} : {phase:"offline",flight:state.flight,id:state.id};
       }
-      if(next.cached && state.flight && next.flight && next.flight<state.flight)
-        next={phase:"offline",flight:state.flight,id:state.id};
       state=reconcile(next,state,Date.now());
       try{sessionStorage.setItem("attempt",JSON.stringify({...state,savedAt:Date.now()}));}catch{}
     }finally{busy=false;paint();}

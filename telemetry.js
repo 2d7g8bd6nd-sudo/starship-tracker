@@ -54,17 +54,23 @@
   function parseDocument(document) {
     // SpaceX may return an empty object outside flight operations. Mirrors can
     // wrap the same payload in data/result/feed or expose vehicles as arrays.
-    const unwrap = value => {
-      let doc = value;
-      for (let i=0; i<5 && doc && typeof doc==="object" && !Array.isArray(doc); i++) {
-        const wrapper = ["data","result","feed","payload","tracker"].find(k =>
-          Object.prototype.hasOwnProperty.call(doc,k) && doc[k] && typeof doc[k]==="object");
-        if (!wrapper) break;
-        doc = doc[wrapper];
+    // Visit each envelope before its children so identity cannot be discarded.
+    const root = document;
+    function flightOf(obj, parent) {
+      const ids = new Set(parent ? [parent] : []);
+      for (const raw of [obj.flight_number,obj.flightNumber,obj.FlightNumber,obj.mission?.flight_number,
+          obj.mission?.flightNumber,obj.flight?.number,typeof obj.flight==="number"?obj.flight:null]) {
+        if(raw==null || raw==="")continue;
+        if(!Number.isSafeInteger(Number(raw)) || Number(raw)<1)return false;
+        ids.add(Number(raw));
       }
-      return doc;
-    };
-    const root = unwrap(document);
+      for(const field of [obj.name,obj.Name,obj.mission_name,obj.missionName,obj.mission,
+          obj.mission?.name,obj.flight,obj.flight_name,obj.flight?.name,obj.metadata?.mission_name]) {
+        if(typeof field!=="string")continue;
+        for(const m of field.matchAll(/(?:flight|ift)[ _-]*(\d+)\b/gi))ids.add(Number(m[1]));
+      }
+      return ids.size>1 || ids.has(0) ? false : [...ids][0] ?? null;
+    }
     if (!root || typeof root !== "object") throw new Error("Formato JSON no reconocido");
     const rows = [], seen = new Set();
     const typeFrom = (key, slot, inherited) => {
@@ -89,16 +95,18 @@
       return n; // GPS seconds (including current-era values around 1.4–1.6 billion)
     };
     const visit = (node, key="", inherited=null, depth=0, parentFlight=null) => {
-      if (!node || typeof node!=="object" || depth>6) return;
+      if (!node || typeof node!=="object" || depth>11) return;
       if (Array.isArray(node)) {
         node.forEach((item,index)=>visit(item, item?.key || item?.name || item?.id || key+"_"+index, inherited, depth+1,parentFlight));
         return;
       }
-      const flight=Number(node.flight_number || node.flightNumber ||
-        /(?:flight|ift)[ _-]*(\d+)/i.exec([node.name,node.mission_name,node.mission].join(" "))?.[1]) || parentFlight;
+      const envelope = flightOf(node,parentFlight);
+      if(envelope===false)return;
       const identity = typeFrom(key,node,inherited);
       const candidate = node.current || node.latest || node.position || node.telemetry || node.state || node;
       if (identity && candidate && typeof candidate==="object") {
+        const flight = candidate===node ? envelope : flightOf(candidate,envelope);
+        if(flight===false)return;
         const lat = num(candidate.latitude ?? candidate.lat ?? candidate.latitude_deg);
         const lon = num(candidate.longitude ?? candidate.lon ?? candidate.longitude_deg);
         let alt = num(candidate.altitude_m ?? candidate.alt_m ?? candidate.altitude ?? candidate.alt);
@@ -131,11 +139,11 @@
       // metadata or arbitrary predicted paths as measured positions.
       for (const [childKey,child] of Object.entries(node)) {
         if (!/traj|predict|simulat|forecast|planned|model/i.test(childKey) && child && typeof child==="object" && !["current","latest","position","telemetry","state"].includes(childKey)) {
-          visit(child,childKey,identity,depth+1,flight);
+          visit(child,childKey,identity,depth+1,envelope);
         }
       }
     };
-    visit(root,"",null,0,Number(document.flight_number || /flight\s*(\d+)/i.exec(document.name || "")?.[1]) || null);
+    visit(root);
     return rows;
   }
   async function fetchJson(url, timeoutMs = 5500) {

@@ -35,6 +35,8 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   await step(0);
   check("#mission-state",/COMPLETADA/);
   check("#ship-telemetry-recovery",/Captura/);
+  local={phase:"scheduled",flight:17,id:"abc",target:now+300000,checked_at:new Date(now).toISOString()};
+  await step(65000); // Load the older backup before the direct feed changes.
   const x={Name:"Starship Flight 17",TZeroLaunchDate:{Seconds:now/1000+300}};
   feed={abc:x};
   await step();
@@ -42,25 +44,41 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   check("#count-minutes",/04/);
   x.TZeroLaunchDate=now/1000+900;
   await step();check("#mission-target-date",/00:00:14:55/);
+  feed=null;await step();check("#mission-target-date",/00:00:14:50/);
+  feed={abc:x};
   x.TZeroPaused=true;
   await step();const frozen=element("#mission-target-date").textContent;
-  await step();assert.equal(element("#mission-target-date").textContent,frozen);
+  feed=null;await step();assert.equal(element("#mission-target-date").textContent,frozen);
+  feed={abc:x};
   check("#propellant-sequence",/pausa/);
   x.TZeroPaused=false;x.Status="scrubbed";
   await step();check("#mission-state",/cancelado/);
+  feed=null;await step();check("#mission-state",/cancelado/);
+  feed={abc:x};
   x.Status="scheduled";x.TZeroLaunchDate=now/1000+2;
   await step();check("#mission-state",/sin confirmar/);
+  const unidentified={...sample("ship42"),name:undefined};
+  for(const payload of [
+    {data:{name:"Starship Flight 15",data:{samples:[unidentified]}}},
+    {mission:{flight_number:15},result:{samples:[unidentified]}},
+    {flightNumber:15,payload:{samples:[sample("ship46")]}},
+    {veh:"ship46",flight_number:17,position:sample("ship42",15)},
+    {name:"Flight 17",samples:[sample("ship42",15)]}
+  ]){
+    sources["content.spacex.com"]=payload;
+    await step(10000);check("#ship-altitude",/—/);
+  }
   sources["content.spacex.com"]={samples:[sample("booster25"),sample("ship42",15),sample("ship46",17,600)]};
   sources["stardash.live"]={samples:[sample("ship46",17,-180)]};
   await step(10000);check("#telemetry-connection",/PARCIAL/);
   check("#booster-telemetry-state",/BOOSTER 25/);check("#ship-altitude",/—/);
-  sources["stardash.live"]={samples:[sample("ship46")]};
+  sources["stardash.live"]={data:{name:"Starship Flight 17",result:{samples:[{...sample("ship46"),name:undefined}]}}};
   await step(10000);check("#telemetry-connection",/AMBAS/);
   check("#ship-telemetry-state",/SHIP 46/);
   sources={};feed={};
   await step(125000);check("#mission-state",/PERDIDA/);
   check("#ship-altitude",/—/);check("#booster-telemetry-altitude",/—/);
-  sources["stardash.live"]={samples:[sample("ship46")]};
+  sources["stardash.live"]={data:{name:"Starship Flight 17",result:{samples:[{...sample("ship46"),name:undefined}]}}};
   await step(10000);check("#telemetry-connection",/PARCIAL/);
   feed={abc:{...x,Status:"completed"}};
   await step();check("#mission-state",/COMPLETADA/);check("#ship-altitude",/—/);

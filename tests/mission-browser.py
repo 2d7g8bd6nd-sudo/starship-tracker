@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 base = "http://localhost/"
 mission = {}
+backup = {}
 signals = {}
 errors = []
 
@@ -15,6 +16,8 @@ errors = []
 def router(route):
     url = urlparse(route.request.url)
     if url.hostname == "localhost":
+        if url.path=="/data/countdown.json" and backup:
+            return route.fulfill(json=backup)
         path = (root / url.path.lstrip("/")).resolve()
         if path.is_file() and root in path.parents:
             return route.fulfill(path=path)
@@ -60,6 +63,9 @@ with sync_playwright() as pw:
     check("#ship-telemetry-recovery","Captura")
     print("Archive, catalogues and documents OK")
     now=int(page.evaluate("Date.now()")/1000)
+    backup={"flight":17,"id":"abc","phase":"scheduled","target":(now+300)*1000,
+            "checked_at":page.evaluate("new Date().toISOString()")}
+    load("mission")
     item={"Name":"Starship Flight 17","TZeroLaunchDate":{"Seconds":now+300}}
     mission={"abc":item}
     step()
@@ -69,15 +75,27 @@ with sync_playwright() as pw:
     item["TZeroLaunchDate"]=now+900
     step()
     assert old!=page.locator("#mission-target-window").inner_text()
+    delayed=page.locator("#mission-target-window").inner_text()
+    mission=None
+    step()
+    assert page.locator("#mission-target-window").inner_text()==delayed
+    mission={"abc":item}
     item.update(TZeroPaused=True,TZeroValue=-64)
     step()
     check("#mission-target-date","00:00:01:04")
+    mission=None
     step()
     check("#mission-target-date","00:00:01:04")
     check("#propellant-sequence","pausa")
+    mission={"abc":item}
     item.update(TZeroPaused=False,Status="scrubbed")
     step()
     check("#mission-state","cancelado")
+    mission=None
+    step()
+    check("#mission-state","cancelado")
+    mission={"abc":item}
+    print("Disconnected hold, scrub and delayed T-0 OK")
     item.update(Status="scheduled",TZeroLaunchDate=now+3)
     step()
     check("#mission-state","sin confirmar")
@@ -85,6 +103,16 @@ with sync_playwright() as pw:
     timestamp=page.evaluate("Date.now()")/1000
     def sample(veh,flight=17,dt=0):
         return dict(veh=veh,name=f"Starship Flight {flight}",timestamp=timestamp+dt,lat=26,lon=-97,alt=50000,spd=1500)
+    old_ship=sample("ship42")
+    del old_ship["name"]
+    signals={"content.spacex.com":{"data":{"name":"Starship Flight 15","data":{"samples":[old_ship]}}}}
+    step(10500)
+    check("#ship-altitude","—")
+    check("#telemetry-connection","SIN GPS")
+    signals={"content.spacex.com":{"flight_number":15,"payload":{"samples":[sample("ship46")]}}}
+    step(10500)
+    check("#ship-altitude","—")
+    print("Nested and conflicting mission IDs rejected OK")
     signals={"content.spacex.com":{"samples":[sample("booster25"),sample("ship42",15),sample("ship50",17,600)]},
              "stardash.live":{"samples":[sample("ship46",17,-180)]}}
     step(10500)
