@@ -1,13 +1,40 @@
-// Menú desplegable principal STARSHIP TRACKER
-const menuButton=document.querySelector(".menu-toggle");
-const menu=document.querySelector("#site-menu");
-if(menuButton&&menu){
- const closeMenu=()=>{menu.classList.remove("open");menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Abrir menú");};
- menuButton.addEventListener("click",()=>{const open=menuButton.getAttribute("aria-expanded")!=="true";menu.classList.toggle("open",open);menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Cerrar menú":"Abrir menú");});
- menu.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu();});
- document.addEventListener("click",e=>{if(!menu.contains(e.target)&&!menuButton.contains(e.target))closeMenu();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-}
+// Navegación compartida de las páginas interiores.
+(()=>{
+ const dialog=document.getElementById("site-menu");
+ const header=document.querySelector(".tracker-header");
+ if(!dialog||!header)return;
+ const toggle=header.querySelector(".menu-toggle");
+ const search=header.querySelector("#site-search");
+ search.onclick=()=>{
+   const field=document.getElementById("global-search-input");
+   if(!field){location.assign("./explorar.html#buscador");return;}
+   location.hash="buscador";field.focus({preventScroll:true});
+ };
+ toggle.onclick=()=>{
+   dialog.showModal();
+   toggle.setAttribute("aria-expanded","true");
+   document.documentElement.classList.add("menu-visible");
+ };
+ dialog.onclose=()=>{
+   toggle.setAttribute("aria-expanded","false");
+   document.documentElement.classList.remove("menu-visible");
+ };
+ dialog.onclick=e=>{
+   if(e.target.closest("a,button"))dialog.close();
+   else if(e.target===dialog){
+     const r=dialog.getBoundingClientRect();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+   }
+ };
+ const mark=()=>{
+   for(const link of document.querySelectorAll(".tracker-header nav a,#site-menu a")){
+     const url=new URL(link.href);
+     if(url.pathname===location.pathname&&(!url.hash||url.hash===location.hash))link.setAttribute("aria-current","page");
+     else link.removeAttribute("aria-current");
+   }
+ };
+ mark();window.addEventListener("hashchange",mark);
+})();
 
 // Compare the loaded build with the published manifest, including after PWA resume.
 (()=>{

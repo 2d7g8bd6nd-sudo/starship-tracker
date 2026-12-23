@@ -1,10 +1,44 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><meta name="description" content="Comparador de misiones Starship: resultados, etapas, tiempos y cronologías oficiales."><title>Flight Comparison · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><meta name="description" content="Comparador de misiones Starship: resultados, etapas, tiempos y cronologías oficiales."><title>Flight Comparison · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./tracker.css"></head>
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
-<header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a><span class="live"><i></i> FLIGHT COMPARISON</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./explorar.html#vuelos">Vuelos y misiones</a><a href="./explorar.html#pruebas">Pruebas</a><a href="./explorar.html#avisos">Avisos y documentación</a><a href="./explorar.html#fuentes">Fuentes oficiales</a><a href="./alertas.html">Centro de alertas</a></nav></header>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="hamb" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+</svg><header class="tracker-header"><a class="tracker-brand" href="./index.html"><svg><use href="#logo"/></svg>STARSHIP TRACKER</a>
+<nav aria-label="Principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vuelos">Vuelos</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./platforms.html">Plataformas</a></nav>
+<div class="headtools"><button id="site-search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button class="menu-toggle" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
+<dialog id="site-menu" aria-labelledby="menu-title">
+<div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
+<a href="./index.html">Inicio</a>
+<a href="./explorar.html#buscador">Buscar y favoritos</a>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./mission.html">Vuelo en directo</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./platforms.html">Plataformas de lanzamiento</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./explorar.html#avisos">Avisos y documentación</a>
+<a href="./explorar.html#fuentes">Fuentes oficiales</a>
+<a href="./explorar.html#evidencia">Fiabilidad de datos</a>
+<a href="./explorar.html#calidad-datos">Control de calidad</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<details><summary>Fotos de archivo y licencias</summary>
+<p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
+<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:SpaceX_Starship_during_IFT-5.jpg">Starship en vuelo · Steve Jurvetson</a>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_Booster_Landing_on_Mechzilla_(54064036815).jpg">Captura del booster · Steve Jurvetson</a>
+<a href="https://creativecommons.org/licenses/by/2.0/">Ambas fotografías · CC BY 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:Sunset_from_the_ISS.JPG">Atardecer desde la ISS · NASA</a>
+</details></dialog>
 <main id="main-content" class="compare-page">
-<section class="compare-hero"><p class="eyebrow">STARSHIP · FLIGHT ANALYTICS</p><h1>FLIGHT <span>COMPARISON</span></h1><p class="intro">Dos misiones. Dos etapas. Una comparación detallada de resultados, maniobras y evolución tecnológica.</p><div class="compare-hero-foot"><span class="mission-status"><i></i> DATOS DE MISIONES COMPLETADAS</span><span>FUENTE PRINCIPAL: SPACEX</span></div></section>
+<section class="compare-hero"><p class="eyebrow">ANÁLISIS DE MISIÓN</p><h1>Comparar vuelos</h1><p class="intro">Elige dos misiones para comparar sus etapas, maniobras y resultados.</p><div class="compare-hero-foot"><span class="mission-status"><i></i> DATOS DE MISIONES COMPLETADAS</span><span>SPACEX · NASA OIG</span></div></section>
 <section class="compare-selector"><div class="compare-select-card"><label for="flight-a">MISIÓN A</label><select id="flight-a"></select><div id="flight-a-date" class="select-date"></div></div><div class="compare-vs">VS</div><div class="compare-select-card"><label for="flight-b">MISIÓN B</label><select id="flight-b"></select><div id="flight-b-date" class="select-date"></div></div></section>
 <div id="compare-output" aria-live="polite"></div>
 <section class="compare-method"><b>CRITERIO DE DATOS</b><p>F1–11 · fechas de NASA OIG y resúmenes por etapa. F12–16 · cronologías del catálogo de SpaceX. Las fechas sin hora no indican un T+ exacto. Los tiempos de misión se calculan a partir de esos hitos cuando están disponibles. Los identificadores individuales de Booster y Ship no se muestran si SpaceX no los confirma. «No publicado» no significa que el evento no ocurriera.</p><p><a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Consultar archivo oficial de misiones de SpaceX ↗</a></p></section>

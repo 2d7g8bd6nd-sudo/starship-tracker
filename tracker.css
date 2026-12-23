@@ -1,0 +1,144 @@
+/* Identidad de la portada, limitada a las páginas interiores. */
+html body {
+  --bg:#060b11;--panel:#0d1722;--line:#253442;--text:#f8fafc;--muted:#acbccb;
+  --accent:#79f1d4;--mint:var(--accent);--gutter:clamp(16px,4vw,60px);
+  background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+html {scroll-padding-top:clamp(58px,5.2vw,80px)}
+html.menu-visible {overflow:hidden}
+body .tracker-header, .tracker-header :is(nav,.tracker-brand,.headtools,button,nav a), #site-menu>div{
+  display:flex;align-items:center
+}
+body .tracker-header {
+  position:sticky;top:0;z-index:1100;justify-content:space-between;height:clamp(60px,5.2vw,80px);
+  padding:0 max(3.2vw,calc((100vw - 1438px)/2));background:#060b11;border-bottom:1px solid #25313c;
+}
+.tracker-header a,#site-menu a{color:inherit;text-decoration:none}
+.tracker-header .tracker-brand{font-size:clamp(15px,1.66vw,25.5px);font-weight:950;letter-spacing:-.05em;gap:.45em;font-style:italic;white-space:nowrap}
+.tracker-header svg{width:1.4em;height:1.4em;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tracker-brand svg{width:2.1em;stroke:none;fill:white}
+.tracker-header nav{height:100%;gap:min(3.4vw,52px);font-size:clamp(13px,1.26vw,19px);font-weight:600}
+.tracker-header nav a{height:100%;position:relative}
+.tracker-header nav [aria-current]::after{content:"";position:absolute;bottom:15%;width:100%;height:3px;background:var(--mint)}
+.tracker-header .headtools{gap:min(1.5vw,23px);font-size:clamp(17px,1.5vw,23px)}
+body .tracker-header .headtools button,#site-menu button{justify-content:center;cursor:pointer;width:40px;height:44px;background:transparent;color:inherit;padding:0;border:0;font:inherit}
+#site-menu{margin:auto;padding:20px 24px;width:min(92vw,485px);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;background:#0d1722;color:#edf4fc;border:1px solid #42505e;border-radius:18px}
+#site-menu>div{justify-content:space-between;margin-bottom:12px}
+#site-menu h2{margin:0;font-size:24px;letter-spacing:-.03em}
+#site-menu button{font-size:28px}
+#site-menu::backdrop{background:#010609bd;backdrop-filter:blur(5px)}
+#site-menu a{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0;font-size:16px}
+#site-menu a:after{content:"↗";color:var(--mint)}
+#site-menu [aria-current], #site-menu a:hover, .tracker-header a:hover,body .tracker-header button:hover{color:var(--mint)}
+body :focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+body .skip-link:focus{z-index:1200}
+body main:is(.alerts-page,.intel-page,.platform-page,.compare-page),body main>.section,body .vehicle-detail-hero{
+  max-width:1420px;margin-inline:auto;padding-inline:var(--gutter);min-width:0
+}
+body main:is(.alerts-page,.intel-page,.platform-page,.compare-page),body main>.section,body .vehicle-detail-hero{padding-top:clamp(20px,3vw,42px)}
+body main>.section{scroll-margin-top:0}
+body main .eyebrow{letter-spacing:.14em;color:var(--mint);font-size:11px;font-weight:750;line-height:1.5}
+body main :is(h1,h2,h3,h4){text-wrap:balance;overflow-wrap:anywhere}
+body main h2{font-weight:800;letter-spacing:-.035em}
+body main :is(.intro,.section-lead){color:#b8c5d2;line-height:1.55}
+body main .btn.primary,body .gallery-controls button[aria-pressed=true]{background:var(--mint);color:#051511;border:1px solid var(--mint);box-shadow:none}
+body main .btn{min-height:44px;border-radius:9px;font-weight:700}
+body main :is(select,input[type=search],input[type=text]){background-color:#0b141f;color:var(--text);border-color:#344758;border-radius:9px;min-height:44px;font-size:16px;max-width:100%}
+/* Las fotografías corresponden al archivo del proyecto. */
+.platform-hero,#vehiculos,.vehicle-detail-heading{--art:url('./photos/tower.jpg');--pos:20%}
+.compare-hero,.history-intro,#vuelos{--art:url('./photos/ship.jpg');--pos:35%}
+.alerts-hero,.intel-hero,.dashboard-hero,#buscador{--art:url('./photos/earth.jpg');--pos:50%}
+#pruebas{--art:url('./photos/booster.jpg');--pos:30%}
+body main :is(.platform-hero,.compare-hero,.history-intro,.alerts-hero,.intel-hero,.dashboard-hero,.vehicle-detail-heading),
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading {
+  position:relative;isolation:isolate;max-width:none;min-width:0;padding:clamp(22px,3.2vw,48px);
+  margin:0 0 26px;background:linear-gradient(98deg,#09121e,#16283b);border:0;border-radius:16px;
+  overflow:hidden;box-shadow:none
+}
+body main :is(.platform-hero,.compare-hero,.history-intro,.alerts-hero,.intel-hero,.dashboard-hero,.vehicle-detail-heading)::before,
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading::before {
+  content:"";position:absolute;inset:0 0 0 auto;width:54%;z-index:-1;
+  background:linear-gradient(90deg,#101e2d 0%,transparent 80%),var(--art) center var(--pos)/cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 38%);opacity:.88;pointer-events:none
+}
+body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero)>:not(.eyebrow),
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading>div{max-width:62%}
+body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading) h1,
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading :is(h1,h2){
+  color:#f8fafc;font-size:clamp(34px,4.7vw,72px);line-height:1.04;letter-spacing:-.058em;font-weight:850;margin:10px 0 16px;text-transform:none
+}
+body main :is(.alerts-hero,.intel-hero) h1 span{color:inherit}
+body main .dashboard-hero{padding-block:24px;align-items:center;flex-wrap:wrap}
+body main .dashboard-hero h1{font-size:clamp(32px,3.7vw,54px)}
+body main .mission-topline{background:#06101dda;padding:12px 16px;border-radius:12px}
+body main .vehicle-detail-heading{margin-top:22px;padding-right:24%}
+body main .vehicle-detail-heading::before{opacity:.42}
+body main .mission-sidebar{background:#080f18;top:clamp(60px,5.2vw,80px);border-color:var(--line)}
+body main :is(.mission-console,.dashboard-panel,.orbital-console,.ops-panel,.mission-column,.compare-select-card,.compare-method,.intel-panel,.intel-stat,.alerts-panel,.alerts-feed,.platform-map-section,.platform-card,.platform-overview article,.notice,.flight-card,.vehicle-history-card,.generation-card,.assignment-card,.history-entry-link,.vehicle-test-card,.stage-card,.stats-pair article,.timeline-pair article),
+body.home-page #vehiculos .fleet-card, body.alerts-redesign .alerts-page :is(.alerts-panel,.alert-feed-item){
+  border-radius:14px;background:#0d1722;border-color:var(--line);box-shadow:none;min-width:0
+}
+body main :is(.history-group,.compare-block,.platform-map-section,.alerts-feed){margin-block:32px}
+body main .history-group{scroll-margin-top:16px}
+body .history-page .history-hero-photo{max-width:none;margin:24px 0}
+body .history-page .history-hero-photo img{width:100%;max-height:250px;object-fit:cover;object-position:center 36%}
+body main :is(.vehicle-history-card,.flight-card,.fleet-card,.alert-feed-item,.platform-card){transition:border-color .18s,background-color .18s;overflow-wrap:anywhere}
+body main :is(.vehicle-history-card,.flight-card,.fleet-card,.alert-feed-item,.platform-card):hover{border-color:#518b85}
+body main .flight-card{border:0;border-top:1px solid var(--line);background:transparent;border-radius:0;padding-block:22px}
+body main .history-symbol,body.home-page #vehiculos .fleet-card .symbol{border-color:#34675f;color:var(--mint);background:#102b2b;border-radius:10px}
+body main .gallery-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.gallery-controls button{border:1px solid #354555;background:#0e1925;color:#eff6fc;border-radius:24px;min-height:44px;font:inherit;font-weight:650;cursor:pointer;padding:7px 18px}
+#gallery-count{margin-left:auto;font-size:14px;color:var(--muted)}
+#test-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;align-items:start}
+#test-timeline .test-event{display:block;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0;scroll-margin-top:16px}
+#test-timeline .test-event[hidden],#test-timeline .test-marker,#test-timeline:before,#test-timeline .test-event:before{display:none}
+#test-timeline .test-detail{background:transparent;border:0;padding:0;overflow-wrap:anywhere}
+#test-timeline .test-date{text-align:left;padding:0 40px 12px 0;color:var(--mint)}
+#test-timeline .test-top{flex-wrap:wrap}
+#test-timeline iframe{max-width:100%}
+body footer{border-color:var(--line);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+  body .tracker-header{height:max(54px,13vw);padding:0 4vw}
+  .tracker-header .tracker-brand{font-size:min(4.15vw,22px);gap:.42em}
+  .tracker-header nav{display:none}
+  .tracker-header .headtools{gap:.7vw;font-size:min(4.6vw,22px)}
+  body .tracker-header .headtools button{width:min(9vw,44px)}
+  html{scroll-padding-top:max(56px,13vw)}
+  body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero)>:not(.eyebrow),
+  body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading>div{max-width:100%}
+  body main :is(.platform-hero,.compare-hero,.history-intro,.alerts-hero,.intel-hero,.dashboard-hero,.vehicle-detail-heading)::before,
+  body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading::before{width:75%;opacity:.32}
+  body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading) h1,
+  body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading :is(h1,h2){font-size:clamp(28px,8.6vw,46px)}
+  body main .vehicle-detail-heading{display:block;padding:20px}
+  body main .vehicle-detail-heading .symbol{display:none}
+  body main .mission-sidebar{top:auto}
+  body main .mission-topline{padding:10px;font-size:12px}
+  .gallery-controls button{padding-inline:13px;font-size:14px}
+  body main .gallery-controls{gap:6px}
+  body main .compare-hero-foot,body main .platform-hero-meta{flex-wrap:wrap;gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body main *{transition:none!important}
+}
+.map-frame{position:relative;isolation:isolate;border-radius:12px;overflow:hidden}
+.map-frame #launch-sites-map{margin:0;min-height:clamp(340px,56vh,660px);z-index:0}
+.map-frame .map-layer-switch{position:absolute;top:12px;right:12px;z-index:2;display:flex;width:auto;margin:0;padding:4px;gap:4px;background:#060b11ed;box-shadow:0 6px 20px #0005;border-radius:10px}
+.map-frame .map-layer-button{font-size:14px;min-height:40px;padding-inline:12px}
+.map-frame .map-layer-button.active{background:var(--mint);color:#06151a}
+.recovery-bars{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:12px;margin:10px 0}
+.recovery-bars>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.recovery-bars span{background:#1b2938;color:#d3dfe9;font-weight:600;font-size:14px;padding:12px;border-radius:6px}
+.recovery-bars .caught{background:var(--mint);color:#08241f}
+.recovery-bars+.recovery-bars{margin-bottom:26px}
+.vehicle-detail-heading[data-stage="ship"]{--art:url('./photos/ship.jpg')}
+body.home-page #vehiculos .fleet-card[data-stage="ship"] .symbol{background:#162b43;color:#b9daff;border-color:#41618a}
+@media(max-width:600px){
+ .recovery-bars{grid-template-columns:1fr;gap:5px}
+ .recovery-bars span{font-size:13px;padding:10px}
+}
+#site-menu summary{cursor:pointer;padding:14px 0;color:var(--mint);border-top:1px solid var(--line)}
+#site-menu details p{color:#becdd9;line-height:1.55}
+body .orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(310px,62vh,660px)}
+@media(max-width:760px){body .orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(295px,92vw,460px)}}

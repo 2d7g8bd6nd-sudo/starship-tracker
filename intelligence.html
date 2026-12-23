@@ -1,7 +1,41 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><meta name="description" content="Centro de inteligencia de misión de STARSHIP TRACKER: cronología documental, fuentes regulatorias y estado de las integraciones oficiales."><title>Inteligencia de misión · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./public-data.js" defer></script></head>
-<body><header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a><span class="live"><i></i> MISSION INTELLIGENCE</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./intelligence.html">Inteligencia de misión</a><a href="./alertas.html">Centro de alertas</a></nav></header>
-<main class="intel-page"><section class="intel-hero"><p class="eyebrow">STARSHIP TRACKER · MISSION INTELLIGENCE</p><h1>Inteligencia de <span>misión.</span></h1><p>Vista unificada de documentos regulatorios, avisos operativos y novedades del programa. Cada registro conserva su procedencia y su fecha; lo que no está verificado se identifica como tal.</p><div class="intel-meta"><span class="evidence-tag official">FUENTES PRIMARIAS</span><span id="intel-updated">Cargando última comprobación…</span></div></section>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><meta name="description" content="Centro de inteligencia de misión de STARSHIP TRACKER: cronología documental, fuentes regulatorias y estado de las integraciones oficiales."><title>Inteligencia de misión · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css"><script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"></head>
+<body><a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="hamb" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+</svg><header class="tracker-header"><a class="tracker-brand" href="./index.html"><svg><use href="#logo"/></svg>STARSHIP TRACKER</a>
+<nav aria-label="Principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vuelos">Vuelos</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./platforms.html">Plataformas</a></nav>
+<div class="headtools"><button id="site-search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button class="menu-toggle" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
+<dialog id="site-menu" aria-labelledby="menu-title">
+<div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
+<a href="./index.html">Inicio</a>
+<a href="./explorar.html#buscador">Buscar y favoritos</a>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./mission.html">Vuelo en directo</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./platforms.html">Plataformas de lanzamiento</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./explorar.html#avisos">Avisos y documentación</a>
+<a href="./explorar.html#fuentes">Fuentes oficiales</a>
+<a href="./explorar.html#evidencia">Fiabilidad de datos</a>
+<a href="./explorar.html#calidad-datos">Control de calidad</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<details><summary>Fotos de archivo y licencias</summary>
+<p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
+<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:SpaceX_Starship_during_IFT-5.jpg">Starship en vuelo · Steve Jurvetson</a>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_Booster_Landing_on_Mechzilla_(54064036815).jpg">Captura del booster · Steve Jurvetson</a>
+<a href="https://creativecommons.org/licenses/by/2.0/">Ambas fotografías · CC BY 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:Sunset_from_the_ISS.JPG">Atardecer desde la ISS · NASA</a>
+</details></dialog>
+<main id="main-content" class="intel-page"><section class="intel-hero"><p class="eyebrow">DOCUMENTACIÓN Y OPERACIONES</p><h1>Inteligencia de misión</h1><p>Vista unificada de documentos regulatorios, avisos operativos y novedades del programa. Cada registro conserva su procedencia y su fecha; lo que no está verificado se identifica como tal.</p><div class="intel-meta"><span class="evidence-tag official">FUENTES PRIMARIAS</span><span id="intel-updated">Cargando última comprobación…</span></div></section>
 <section class="intel-stats"><article class="intel-stat"><small>REGISTROS</small><strong id="stat-total">—</strong><span>en el feed consultado</span></article><article class="intel-stat"><small>FUENTES OPERATIVAS</small><strong id="stat-active">—</strong><span>consultas completadas</span></article><article class="intel-stat"><small>INTEGRACIONES PENDIENTES</small><strong id="stat-pending">—</strong><span>acceso o configuración</span></article><article class="intel-stat"><small>FUENTES BLOQUEADAS</small><strong id="stat-blocked">—</strong><span>sin cobertura automática</span></article></section>
 <section class="intel-grid"><article class="intel-panel"><div class="intel-panel-head"><div><p class="eyebrow">ESTADO DE COBERTURA</p><h2>Fuentes y conectores</h2></div><span class="pill" id="intel-feed-status">CARGANDO</span></div><p class="intel-subtitle">«Activa» significa que la consulta técnica respondió; no garantiza que la fuente haya publicado novedades relevantes.</p><div id="intel-sources" class="intel-sources"><p class="empty-source-state">Consultando estado de fuentes…</p></div></article>
 <article class="intel-panel intel-principles"><div class="intel-panel-head"><div><p class="eyebrow">CRITERIO DE ANÁLISIS</p><h2>Cómo leer los acontecimientos</h2></div></div><div class="intel-rule"><b>Publicación oficial</b><p>Confirma lo que el organismo o empresa publica, no necesariamente que una operación esté autorizada o vaya a ejecutarse.</p></div><div class="intel-rule"><b>Trámite ambiental o regulatorio</b><p>Una consulta pública, evaluación ambiental o aceptación a trámite no equivale a una licencia operativa.</p></div><div class="intel-rule"><b>NOTAM y avisos marítimos</b><p>Indican restricciones o actividad en un área; por sí solos no confirman un lanzamiento.</p></div><div class="intel-rule"><b>Sin datos</b><p>La ausencia de un registro no demuestra que no haya actividad. Se muestra como falta de cobertura o publicación detectada.</p></div></article></section>
