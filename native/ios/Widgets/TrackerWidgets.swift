@@ -34,7 +34,7 @@ struct NextFlight: Widget {
                 } else {Text("Sin T−0 vigente")}
             }.containerBackground(for:.widget) { Color.black }
             .foregroundStyle(.white)
-        }.configurationDisplayName("Próximo vuelo").supportedFamilies([.systemSmall,.systemMedium])
+        }.configurationDisplayName("Próximo vuelo").supportedFamilies([.systemSmall,.systemMedium,.accessoryRectangular])
     }
 }
 struct CountdownActivity: Widget {

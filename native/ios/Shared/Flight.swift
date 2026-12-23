@@ -16,7 +16,7 @@ struct Flight: Decodable {
         return (iso.date(from: checked_at) ?? ISO8601DateFormatter().date(from: checked_at))?.addingTimeInterval(360)
     }
     var launch: Date? {
-        guard phase == "scheduled", flight != nil, let target, let expiry,
+        guard phase == "scheduled", (flight ?? 0) > 0, let target, let expiry,
               expiry > Date(), expiry.timeIntervalSinceNow <= 365 else { return nil }
         let date = Date(timeIntervalSince1970: target/1000)
         return date > Date() ? date : nil

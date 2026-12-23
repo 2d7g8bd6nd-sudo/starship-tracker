@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
             btn.setOnClickListener(v->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(ROOT+item[1]+".html"))));
             box.addView(btn);
         }
-        setContentView(box);
+        ScrollView page=new ScrollView(this);page.setFillViewport(true);page.addView(box);setContentView(page);
     }
     protected void onStart(){super.onStart();session++;refresh.run();tick.run();}
     protected void onStop(){session++;ui.removeCallbacksAndMessages(null);super.onStop();}
