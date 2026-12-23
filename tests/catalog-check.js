@@ -29,7 +29,8 @@ assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === 
 assert.equal(flights.flights.find(f => f.id === 15).stages.find(s => s.type === "ship").recovery, "Capturada por la torre", "Flight 15 Ship capture must be represented");
 for (const flight of flights.flights.filter(item => item.comparison)) for (const stage of flight.stages) assert.equal(flight.comparison[stage.type].recovery, stage.recovery, `Flight ${flight.id} ${stage.type} recovery must match comparison data`);
 assert.ok(flights.flights.find(f => f.id === 12).comparison.timeline.length > 0, "Flight 12 official timeline must be present");
-assert.equal(flights.flights.find(f => f.id === 16).evidence_level, "reported_objective", "Flight 16 target must be labeled as reported, not confirmed");
+assert.equal(flights.flights.find(f => f.id === 16).evidence_level, "official");
+assert.deepEqual(flights.flights.find(f => f.id === 16).stages.map(s => s.recovery), ["Capturado por la torre","Capturada por la torre"]);
 for (const flight of flights.flights) {
   assert.ok(Number.isInteger(flight.id) && flight.name && flight.date && flight.url, "each flight needs id, name, date and source");
   assert.ok(Array.isArray(flight.stages), "each flight needs a stages array");
@@ -49,7 +50,7 @@ assert.ok(history.includes("id:flight.id") && history.includes("r.id===15?14:15"
 assert.ok(detail.includes('id="test-'), "vehicle test cards must expose deep-link anchors");
 assert.ok(compare.includes("new URLSearchParams(location.search)"), "comparison must support deep-link query parameters");
 assert.ok(compare.includes('fetch("./data/flights.json"') && !compare.includes("const flights = {"), "comparison must consume the shared flight catalogue");
-for (const flight of flights.flights.filter(item => item.id >= 12 && item.id <= 15)) assert.ok(flight.comparison && flight.comparison.timeline && flight.comparison.stats, "comparison details must live in shared flight catalogue");
+for (const flight of flights.flights.filter(item => item.id >= 12 && item.id <= 16)) assert.ok(flight.comparison && flight.comparison.timeline && flight.comparison.stats, "comparison details must live in shared flight catalogue");
 assert.ok(sw.includes('"./data/vehicles.json"') && sw.includes('"./data/flights.json"'), "PWA cache must include both shared catalogues");
 assert.ok(sw.includes('fetch(event.request,{cache:"no-store"})') && sw.includes("caches.match(event.request)"), "PWA must refresh same-origin resources online and fall back to cache offline");
 assert.ok(sw.includes('url.pathname.endsWith("/data/countdown.json")') && sw.includes('fetch(event.request,{cache:"no-store"}).catch'), "live countdown JSON must bypass Cache Storage and use the network first");

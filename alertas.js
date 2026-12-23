@@ -66,9 +66,7 @@ async function renderFeed(){
  const target=document.querySelector("#alerts-feed-list");
  if(!target)return;
  try{
-  const response=await fetch("./data/updates.json?ts="+Date.now(),{cache:"no-store"});
-  if(!response.ok)throw new Error("Feed no disponible (HTTP "+response.status+")");
-  const feed=await response.json();
+  const feed=await window.trackerData("updates");
   if(!Array.isArray(feed.items)||!Array.isArray(feed.sources))throw new Error("Formato de feed no válido");
   const updated=document.querySelector("#feed-updated");
   const count=document.querySelector("#feed-count");

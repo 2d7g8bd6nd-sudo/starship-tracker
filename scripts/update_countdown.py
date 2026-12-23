@@ -1,99 +1,106 @@
-#!/usr/bin/env python3
-"""Publish SpaceX's own T-0 timestamp for Starship Flight 16."""
-from __future__ import annotations
-
+"""Resolve anonymous SpaceX countdown IDs only from matching public mission records."""
 import json
-import sys
+import re
+import subprocess
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "countdown.json"
-FLIGHT_ID = "93654B454B7BC1EEA6739E8CA279D028A9F2650C4F3E8843ABC47FC5A8893300"
+OUT = ROOT / "data/countdown.json"
 T0_URL = "https://content.spacex.com/cms-assets/future_missions.json"
-MISSION_URL = "https://www.spacex.com/launches/starship-flight-16/"
-TIMEOUT = 25
-USER_AGENT = "STARSHIP-TRACKER/2.0 (+https://github.com/2d7g8bd6nd-sudo/starship-tracker)"
 
 
-def unix_seconds(value):
-    if isinstance(value, (int, float)):
-        return int(value)
-    if isinstance(value, str) and value.strip():
-        try:
-            return int(float(value))
-        except ValueError:
-            return None
-    if isinstance(value, dict):
-        seconds = value.get("Seconds")
-        if isinstance(seconds, (int, float)):
-            return int(seconds)
-    return None
+def identify(record, ids, completed):
+    if isinstance(record, list):
+        for item in record:
+            yield from identify(item, ids, completed)
+    elif isinstance(record, dict):
+        fields = {k.lower(): v for k, v in record.items()}
+        label = " ".join(str(fields.get(k, "")) for k in
+                         ("name", "title", "slug", "url", "missionname", "path"))
+        match = re.search(r"starship[\s_-]+(?:flight|ift)[\s_-]*(\d+)\b", label, re.I)
+        if match and int(match[1]) > completed:
+            key = str(fields.get("correlationid", "")).upper()
+            if key in ids:
+                yield int(match[1]), ids[key]
+        for item in record.values():
+            yield from identify(item, ids, completed)
+
+
+def discover(data, completed):
+    """Use public SpaceX launch listings. Never match by launch time or list order."""
+    from playwright.sync_api import sync_playwright
+    keys = list(data) if isinstance(data, dict) else [
+        x.get("CorrelationId") or x.get("correlationId") for x in data if isinstance(x, dict)]
+    ids = {k.upper(): k for k in keys if k}
+    found = set()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", headless=True)
+        page = browser.new_page()
+
+        def collect(response):
+            host = urlparse(response.url).hostname or ""
+            if not (host == "spacex.com" or host.endswith(".spacex.com")):
+                return
+            if "json" in response.headers.get("content-type", "") and response.ok:
+                try:
+                    found.update(identify(response.json(), ids, completed))
+                except (ValueError, RuntimeError):
+                    pass
+
+        page.on("response", collect)
+        page.goto("https://www.spacex.com/launches/", wait_until="domcontentloaded")
+        page.wait_for_timeout(4500)
+        links = page.locator("a[href]").evaluate_all("els=>els.map(e=>e.href)")
+        candidates = sorted({int(m[1]) for url in links if
+                             (m := re.fullmatch(r"https://www\.spacex\.com/launches/starship-flight-(\d+)/?", url))
+                             and int(m[1]) > completed})
+        if candidates and not found:
+            page.goto(f"https://www.spacex.com/launches/starship-flight-{candidates[0]}/",
+                      wait_until="domcontentloaded")
+            page.wait_for_timeout(4000)
+        browser.close()
+    if found:
+        flight, key = min(found)
+        if len([k for n, k in found if n == flight]) == 1:
+            return {"flight": flight, "id": key}
+    return {"flight": candidates[0], "id": None} if candidates else {}
+
+
+def resolve(data, hint):
+    if not isinstance(data, (dict, list)):
+        raise ValueError("Invalid SpaceX response")
+    process = subprocess.run(["node", str(ROOT / "countdown.js")], check=True,
+                             input=json.dumps({"data": data, "hint": hint}),
+                             text=True, capture_output=True)
+    return json.loads(process.stdout)
 
 
 def fetch_snapshot():
-    request = urllib.request.Request(
-        T0_URL + "?_=" + str(int(datetime.now(timezone.utc).timestamp())),
-        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-    )
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        if response.status < 200 or response.status >= 300:
-            raise RuntimeError(f"SpaceX devolvió HTTP {response.status}")
-        data = json.loads(response.read().decode("utf-8"))
-
-    if isinstance(data, dict):
-        mission = data.get(FLIGHT_ID)
-    elif isinstance(data, list):
-        mission = next(
-            (item for item in data if item.get("correlationId") == FLIGHT_ID or item.get("correlationID") == FLIGHT_ID),
-            None,
-        )
-    else:
-        mission = None
-
-    if not isinstance(mission, dict):
-        raise ValueError("Flight 16 no aparece en el feed T-0 oficial de SpaceX.")
-
-    timestamp = unix_seconds(mission.get("TZeroLaunchDate"))
-    if timestamp is None:
-        timestamp = unix_seconds(mission.get("PrimaryLaunchDate"))
-    if timestamp is None or timestamp < 1_700_000_000:
-        raise ValueError("SpaceX no ha publicado un timestamp T-0 válido para Flight 16.")
-
-    target = datetime.fromtimestamp(timestamp, timezone.utc)
-    checked = datetime.now(timezone.utc)
-    return {
-        "mission": "Starship Flight 16",
-        "target_utc": target.isoformat().replace("+00:00", "Z"),
-        "target_unix": timestamp,
-        "source_url": MISSION_URL,
-        "source_data_url": T0_URL,
-        "source": "SpaceX · future_missions.json · TZeroLaunchDate",
-        "checked_at": checked.isoformat().replace("+00:00", "Z"),
-        "status": "official_t0",
-        "tzero_paused": mission.get("TZeroPaused"),
-        "note": "T-0 leído del feed de cuenta atrás de SpaceX; no se calcula a partir de la apertura de ventana.",
-    }
-
-
-def main() -> int:
-    try:
-        snapshot = fetch_snapshot()
-    except Exception as exc:
-        print(f"ERROR: no se pudo verificar el T-0 oficial de SpaceX; se conserva el último dato válido. Motivo: {exc}", file=sys.stderr)
-        return 1
-
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    temporary = OUT.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(OUT)
-    print(
-        f"T-0 oficial SpaceX: {snapshot['target_utc']} "
-        f"(Unix {snapshot['target_unix']}) · comprobado {snapshot['checked_at']}"
-    )
-    return 0
+    req = urllib.request.Request(T0_URL, headers={"Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        data = json.load(response)
+    previous = json.loads(OUT.read_text()) if OUT.exists() else {}
+    result = resolve(data, previous)
+    if result["phase"] == "waiting":
+        catalogue = json.loads((ROOT / "data/flights.json").read_text())
+        latest = max(f["id"] for f in catalogue["flights"] if f["stages"])
+        hint = discover(data, latest)
+        if hint.get("id"):
+            result = resolve(data, hint)
+        elif hint.get("flight"):
+            result = {**hint, "phase": "pending"}
+        elif previous.get("flight"):
+            phase = previous["phase"] if previous["phase"] in ("completed", "cancelled", "launched") else "unverified"
+            result = {"flight": previous["flight"], "id": previous.get("id"), "phase": phase}
+    return {**result, "source": T0_URL, "checked_at": datetime.now(timezone.utc).isoformat()}
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    snapshot = fetch_snapshot()
+    temp = OUT.with_suffix(".tmp")
+    temp.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
+    temp.replace(OUT)
+    print(snapshot["phase"], snapshot.get("flight"))

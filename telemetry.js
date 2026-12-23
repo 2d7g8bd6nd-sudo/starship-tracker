@@ -71,16 +71,13 @@
     if (!root || typeof root !== "object") throw new Error("Formato JSON no reconocido");
     const rows = [], seen = new Set();
     const typeFrom = (key, slot, inherited) => {
-      const labels = [slot?.veh, slot?.vehicle_id, slot?.vehicleId, slot?.serial,
-        slot?.key, key, slot?.id, slot?.vehicle, slot?.vehicle_name,
-        slot?.name, slot?.type, slot?.kind, inherited].filter(Boolean).join(" ");
-      const match = /\b(ship|starship|booster|super\s*heavy)\b[\s_-]*(\d+)?/i.exec(labels);
-      if (!match) return null;
-      const word = match[1].toLowerCase();
-      const embedded = /\b(?:ship|booster)[_-]?(\d+)\b/i.exec(String(slot?.veh || slot?.vehicle_id || slot?.vehicleId || ""));
-      const flight = /\bflight\s*(\d+)\b/i.exec(String(slot?.name || ""));
-      return {kind: word==="booster" || word.startsWith("super") ? "booster" : "ship",
-        number: embedded?.[1] || match[2] || String(slot?.serial || slot?.serial_number || "") || flight?.[1] || ""};
+      for (const label of [slot.veh,slot.vehicle_id,slot.vehicleId,slot.type,slot.vehicle,
+        slot.vehicle_name,slot.kind,slot.serial,slot.id,slot.key,key,slot.name]) {
+        if(typeof label!=="string" || /starship[ _-]+flight/i.test(label))continue;
+        const match=/^(ship|starship|booster|super[ _-]*heavy)[ _-]*(\d*)$/i.exec(label.trim());
+        if(match)return {kind:/^(booster|super)/i.test(match[1])?"booster":"ship",number:match[2]};
+      }
+      return inherited || null;
     };
     const timestampToGps = value => {
       if (value == null || value === "") return null;
@@ -94,12 +91,14 @@
       if (n > 1.65e9) return (n*1000-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix seconds (2022+)
       return n; // GPS seconds (including current-era values around 1.4–1.6 billion)
     };
-    const visit = (node, key="", inherited="", depth=0) => {
+    const visit = (node, key="", inherited=null, depth=0, parentFlight=null) => {
       if (!node || typeof node!=="object" || depth>6) return;
       if (Array.isArray(node)) {
-        node.forEach((item,index)=>visit(item, item?.key || item?.name || item?.id || key+"_"+index, inherited, depth+1));
+        node.forEach((item,index)=>visit(item, item?.key || item?.name || item?.id || key+"_"+index, inherited, depth+1,parentFlight));
         return;
       }
+      const flight=Number(node.flight_number || node.flightNumber ||
+        /(?:flight|ift)[ _-]*(\d+)/i.exec([node.name,node.mission_name,node.mission].join(" "))?.[1]) || parentFlight;
       const identity = typeFrom(key,node,inherited);
       const candidate = node.current || node.latest || node.position || node.telemetry || node.state || node;
       if (identity && candidate && typeof candidate==="object") {
@@ -107,7 +106,7 @@
         const lon = num(candidate.longitude ?? candidate.lon ?? candidate.longitude_deg);
         let alt = num(candidate.altitude_m ?? candidate.alt_m ?? candidate.altitude ?? candidate.alt);
         if (alt == null && num(candidate.alt_km) != null) alt = num(candidate.alt_km)*1000;
-        const rawTime = candidate.gps_time ?? candidate.gps_s ?? candidate.gps ?? candidate.timestamp ?? candidate.utc ?? candidate.time ?? candidate.ts;
+        const rawTime = candidate.gps_time ?? candidate.gps_s ?? candidate.gps ?? candidate.timestamp ?? candidate.utc ?? candidate.time ?? candidate.ts ?? node.gps_time ?? node.timestamp;
         const gps = timestampToGps(rawTime);
         if (lat != null && lon != null && alt != null && gps != null &&
             Math.abs(lat)<=90 && Math.abs(lon)<=180 && alt>=-10000 && alt<=2000000) {
@@ -115,7 +114,7 @@
           const kind = identity.kind;
           const name = (kind==="ship" ? "Ship " : "Booster ")+number;
           const vehicleKey = kind+number;
-          const signature = vehicleKey+":"+gps;
+          const signature = flight+":"+vehicleKey+":"+gps;
           if (!seen.has(signature)) {
             seen.add(signature);
             const ecefRaw = candidate.r_ecef || candidate.ecef;
@@ -123,35 +122,23 @@
               ? ecefRaw.slice(0,3).map(Number) : ecefFrom(lat,lon,alt);
             const speedKmh = num(candidate.speed_kmh ?? candidate.speed_km_h);
             const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.spd ?? candidate.speed ?? candidate.velocity);
-            const vehicle = {key:vehicleKey,kind,number,name,lat,lon,alt,gps,
+            const vehicle = {flight,key:vehicleKey,kind,number,name,lat,lon,alt,gps,
               mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
               rawSpeed,ecef};
-            const previous=lastSamples.get(vehicle.key);
-            vehicle.speed=rawSpeed!=null && rawSpeed>0 ? rawSpeed : derivedSpeed(previous,vehicle);
-            if(!previous || gps>previous.gps) {
-              lastSamples.set(vehicle.key,vehicle);
-              const trail=trails.get(vehicle.key)||[];
-              if(!trail.length || gps>trail[trail.length-1].gps) {
-                trail.push({gps,lat,lon});
-                if(trail.length>1200) trail.splice(0,trail.length-1200);
-                trails.set(vehicle.key,trail);
-              }
-            }
             vehicle.age=ageSeconds(gps);
-            vehicle.stale=vehicle.age>120;
-            rows.push(vehicle);
+            if(Number.isFinite(vehicle.age) && gpsDate(gps).getTime()<=Date.now()+5000) rows.push(vehicle);
           }
         }
       }
       // Walk nested vehicle collections and wrappers without treating scalar
       // metadata or arbitrary predicted paths as measured positions.
       for (const [childKey,child] of Object.entries(node)) {
-        if (child && typeof child==="object" && !["current","latest","position","telemetry","state"].includes(childKey)) {
-          visit(child,childKey,identity ? (identity.kind==="ship"?"ship":"booster") : inherited,depth+1);
+        if (!/traj|predict|simulat|forecast|planned|model/i.test(childKey) && child && typeof child==="object" && !["current","latest","position","telemetry","state"].includes(childKey)) {
+          visit(child,childKey,identity,depth+1,flight);
         }
       }
     };
-    visit(root);
+    visit(root,"",null,0,Number(document.flight_number || /flight\s*(\d+)/i.exec(document.name || "")?.[1]) || null);
     return rows;
   }
   async function fetchJson(url, timeoutMs = 5500) {
@@ -169,7 +156,7 @@
     }
   }
 
-  async function readFeed() {
+  async function readFeed(flight) {
     // Optional edge gateway: configure window.STARSHIP_TELEMETRY_GATEWAY_URL
     // before this script is loaded. The gateway itself prioritizes SpaceX feeds.
     const gatewayUrl = typeof window.STARSHIP_TELEMETRY_GATEWAY_URL === "string"
@@ -181,27 +168,24 @@
       { name: "Beyond Stage Zero · espejo", url: BEYOND_STAGE_ZERO },
       { name: "StarDash · espejo", url: MIRROR }
     ];
-    let emptyDoc = null, staleDoc = null;
-    const diagnostics = [];
-    for (const source of sources) {
+    const reports=await Promise.all(sources.map(async ({name,url})=>{
       try {
-        const doc = await fetchJson(source.url);
-        const rows = parseDocument(doc);
-        diagnostics.push(source.name + ": JSON correcto, " + rows.length + " vehículos");
-        if (rows.length) {
-          const freshRows = rows.filter(v => ageSeconds(v.gps) <= 120);
-          if (freshRows.length) return { rows: freshRows, source: source.name, url: source.url, diagnostics };
-          staleDoc = { rows, source: source.name + " · datos antiguos", url: source.url, diagnostics };
-          continue;
-        }
-        if (!emptyDoc) emptyDoc = { rows: [], source: source.name + " · sin muestras", url: source.url, diagnostics };
-      } catch (error) {
-        diagnostics.push(source.name + ": " + (error?.message || "sin respuesta"));
+        const all=parseDocument(await fetchJson(url));
+        const rows=all.filter(v=>v.age<=120 && (v.flight===flight ||
+          (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url))));
+        return {name,url,rows,message:name+": "+rows.length+" válidas de "+all.length+" muestras"};
+      }catch(e){return {name,url,rows:[],message:name+": "+e.message};}
+    }));
+    const best=new Map();
+    for(const result of reports){
+      for(const row of result.rows){
+        const prev=best.get(row.kind);
+        const rank=[OFFICIAL,OFFICIAL_CDN,gatewayUrl,BEYOND_STAGE_ZERO,MIRROR].indexOf(result.url);
+        if(!prev || row.gps>prev.gps || (row.gps===prev.gps && rank<prev.rank))
+          best.set(row.kind,{...row,source:result.name,rank});
       }
     }
-    if (staleDoc) return {...staleDoc, diagnostics};
-    if (emptyDoc) return {...emptyDoc, diagnostics};
-    throw new Error(diagnostics.join(" | ") || "No hay respuesta de las fuentes");
+    return {rows:[...best.values()],diagnostics:reports.map(r=>r.message)};
   }
 
   function project(lat, lon) {
@@ -236,6 +220,7 @@
       pathData += (drawing ? "L" : "M") + point.x.toFixed(1) + " " + point.y.toFixed(1) + " ";
       drawing = true;
     }
+    line.style.display="";
     line.setAttribute("d", pathData.trim());
   }
   function setMarker(vehicle) {
@@ -293,7 +278,27 @@
     if (network) network.textContent = any ? source : "Fuente consultada · sin GPS reciente";
     const sourceMetric = document.querySelector(".dashboard-metrics article:nth-child(3) strong");
     if (sourceMetric) sourceMetric.textContent = source || "SpaceX · consultando";
+    for(const kind of ["ship","booster"]){
+      if(displayRows.some(v=>v.kind===kind))continue;
+      window.StarshipGlobe?.hideVehicle(kind);
+      for(const key of ["altitude","speed","position","recovery","state"]){
+        const el=$(kind+"-telemetry-"+key);
+        if(el)el.textContent=key==="state"?"Sin señal reciente":"—";
+      }
+      if(kind==="ship") for(const id of ["ship-altitude","ship-speed","ship-mission-time"])if($(id))$(id).textContent="—";
+      if(any){
+        for(const suffix of ["-marker","-live-trail"])if($(kind+suffix))$(kind+suffix).style.display="none";
+        $(kind+"-position").textContent="Sin señal";
+      }
+    }
     if (any) {
+      if(!ship){
+        $("orbital-phase-title").textContent="Posición actual de "+booster.name;
+        $("orbital-phase-label").textContent="GPS · SOLO BOOSTER";
+        $("orbital-phase-description").textContent="Sin posición reciente de la Ship.";
+      }
+      window.StarshipSimulation?.stop("");
+      $("stack-marker").style.display="none";
       liveMode = true;
       document.querySelectorAll(".orbital-stage-controls, .orbital-playback, .simulation-metrics").forEach(el => el.style.display = "none");
       ["stack-route","ship-route","booster-route","model-ship-route","model-booster-route"].forEach(id => { const el=$(id); if(el) el.style.display="none"; });
@@ -326,7 +331,7 @@
     }
     if (ship && booster && $("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
     const elapsed = ship?.mission ?? booster?.mission;
-    if ($("mission-state")) $("mission-state").textContent = any ? (displayRows.some(v=>v.alt>1000) ? "VUELO · DATOS GPS" : "DATOS GPS RECIBIDOS") : "PRELANZAMIENTO · SIN GPS";
+
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
     if (foot) foot.textContent = any
@@ -340,7 +345,7 @@
       "Frecuencia de consulta: 10 segundos",
       "",
       ...(diagnostics.length ? diagnostics : ["No hay información adicional de diagnóstico."])
-    ].join("\\n");
+    ].join("\n");
   }
   function formatMission(seconds) {
     const sign = seconds < 0 ? "T−" : "T+";
@@ -348,54 +353,67 @@
     const h = Math.floor(n/3600), m = Math.floor((n%3600)/60), s=n%60;
     return sign + String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
   }
-  function markFailure(error) {
-    failures++;
-    if (lastGood.size) {
-      render([...lastGood.values()].map(v => ({...v, age: ageSeconds(v.gps), stale: true})),
-        activeSource || "Última fuente disponible", "");
-    }
-    const tag = $("telemetry-connection");
-    if (tag) tag.textContent = lastGood.size ? "ÚLTIMO DATO · SIN ACTUALIZAR" : "FUENTE NO DISPONIBLE";
-    const detail = error?.message || "Error desconocido al consultar las fuentes";
-    window.__telemetryDiagnostics = detail;
-    const output = $("telemetry-diagnostics-output");
-    if (output) output.textContent = detail + "\\nIntentos fallidos consecutivos: " + failures + "\\nÚltima consulta: " + new Date().toISOString();
-    const foot = document.querySelector(".telemetry-footnote");
-    if (foot) foot.textContent = "No se ha podido obtener una muestra nueva. " + (lastGood.size ? "Se conserva la última posición recibida; no se interpola ni se inventa una nueva. " : "") + "Abre «Diagnóstico de conexión» para ver qué fuente falla. " + detail;
+  let current=null, lastSeen=null, lastDiagnostics=[];
+  function publish(){
+    const rows=[...lastGood.values()].map(v=>({...v,age:ageSeconds(v.gps)}))
+      .filter(v=>v.age<=120);
+    const source=rows.map(v=>v.kind+" · "+v.source).join(" / ");
+    window.gpsStatus={flight:current,live:!!rows.length,lost:!rows.length && !!lastSeen,
+      last:lastSeen?new Date(lastSeen).toISOString():""};
+    render(rows,source||"Sin señal reciente","",lastDiagnostics);
+    window.dispatchEvent(new Event("gpschange"));
   }
-  async function poll() {
-    if (pollBusy || document.visibilityState === "hidden") return;
-    pollBusy = true;
-    try {
-      const result = await readFeed();
-      activeSource = result.source;
-      lastFeedAt = Date.now();
-      failures = 0;
-      if (result.rows.length) result.rows.forEach(v => {
-        const previous = lastGood.get(v.key);
-        if (!previous || v.gps > previous.gps) lastGood.set(v.key, v);
-      });
-      const now = Date.now();
-      for (const [key, value] of lastGood) {
-        if (ageSeconds(value.gps) > 48 * 3600) lastGood.delete(key);
-      }
-      const combined = [...lastGood.values()].map(v => ({
-        ...v, age: ageSeconds(v.gps), stale: ageSeconds(v.gps) > 120
-      }));
-      render(combined, result.source, result.url, result.diagnostics || []);
-    } catch (error) {
-      markFailure(error);
-      console.warn("[Starship telemetry]", error);
-    } finally {
-      pollBusy = false;
+  function sync(){
+    const s=window.missionClock;
+    const flight=["completed","cancelled","postponed"].includes(s.phase)?null:s.flight||null;
+    if(current===flight)return;
+    current=flight;
+    lastGood.clear();lastSamples.clear();trails.clear();
+    lastSeen=null;lastDiagnostics=[];
+    window.StarshipGlobe?.resetLive();
+    publish();
+    if(current)poll();
+    else {
+      $("telemetry-diagnostics-output").textContent="Consultas GPS detenidas. Sin misión activa.";
+      document.querySelector(".telemetry-footnote").textContent="No se muestran posiciones en directo.";
     }
+  }
+  async function poll(){
+    if(!current || pollBusy || document.hidden)return;
+    const flight=current;
+    pollBusy=true;
+    try{
+      const result=await readFeed(flight);
+      if(flight!==current)return;
+      lastDiagnostics=result.diagnostics;
+      for(const v of result.rows){
+        const prior=lastGood.get(v.kind);
+        if(prior && prior.gps>=v.gps)continue;
+        v.speed=v.rawSpeed>0?v.rawSpeed:derivedSpeed(lastSamples.get(v.key),v);
+        lastSamples.set(v.key,v);
+        const trail=trails.get(v.key)||[];
+        trail.push({gps:v.gps,lat:v.lat,lon:v.lon});
+        trails.set(v.key,trail.slice(-1200));
+        lastGood.set(v.kind,v);
+        lastSeen=Math.max(lastSeen||0,gpsDate(v.gps).getTime());
+      }
+      publish();
+    }finally{pollBusy=false;}
   }
   function start() {
     if (!$("telemetry-panel")) return;
     const style = document.createElement("style");
     style.textContent = ".has-live-telemetry .orbital-map{background:#071321}.has-live-telemetry .simulation-badge{color:#70d7c1}.has-live-telemetry .vehicle-marker{filter:drop-shadow(0 0 7px currentColor)}.has-live-telemetry #booster-marker{color:#e8bd6c}.has-live-telemetry #ship-marker{color:#70d7c1}";
     document.head.appendChild(style);
-    poll();
+    window.addEventListener("missionclock",sync);
+    sync();
+    if(!current){
+      $("telemetry-diagnostics-output").textContent="Sin misión activa. Las consultas GPS se reanudarán al identificar otra misión.";
+      document.querySelector(".telemetry-footnote").textContent="El archivo de Flight 16 recoge resultados oficiales, sin telemetría en directo.";
+    }
+    setInterval(()=>{
+      for(const [kind,v] of lastGood)if(ageSeconds(v.gps)>120){lastGood.delete(kind);publish();}
+    },1000);
     window.setInterval(poll, 10000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
   }

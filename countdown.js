@@ -1,121 +1,117 @@
-// STARSHIP TRACKER · T-0 sincronizado con el feed de cuenta atrás de SpaceX
+// Motor compartido por la portada, Mission Control y GitHub Actions.
 (() => {
-  const ids = {
-    days: document.querySelector("#count-days"),
-    hours: document.querySelector("#count-hours"),
-    minutes: document.querySelector("#count-minutes"),
-    seconds: document.querySelector("#count-seconds"),
-    status: document.querySelector("#countdown-status-text"),
-    window: document.querySelector("#countdown-window-label")
+  "use strict";
+  const api = "https://content.spacex.com/cms-assets/future_missions.json";
+  const completed = 16;
+  const numberOf = m => {
+    const label = [m.Name,m.name,m.Title,m.title,m.slug,m.Slug,m.Url,m.url,m.MissionName].join(" ");
+    const match = /starship[\s_-]+(?:flight|ift)[\s_-]*(\d+)\b/i.exec(label);
+    return Number(match?.[1] || (/^starship$/i.test(m.VehicleName) && m.FlightNumber) || 0);
   };
-  if (Object.values(ids).some(node => !node)) return;
-
-  // Este identificador es el correlationId de Flight 16 publicado por el CMS oficial.
-  const FLIGHT_ID = "93654B454B7BC1EEA6739E8CA279D028A9F2650C4F3E8843ABC47FC5A8893300";
-  const API = "https://content.spacex.com/cms-assets/future_missions.json";
-  const FALLBACK = "./data/countdown.json";
-  let target = null;
-  let refreshing = false;
-  let lastVerified = null;
-  let lastPaused = null;
-
-  const pad = n => String(n).padStart(2, "0");
-
-  function unixSeconds(value) {
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
-    if (value && typeof value === "object" && Number.isFinite(Number(value.Seconds))) return Number(value.Seconds);
-    return null;
-  }
-
-  function extractOfficialTarget(data) {
-    // SpaceX's future_missions feed is keyed by correlation ID. Also accept
-    // the newer array shape, should SpaceX migrate the feed format.
-    const mission = Array.isArray(data)
-      ? data.find(item => item && (item.correlationId === FLIGHT_ID || item.correlationID === FLIGHT_ID))
-      : data && data[FLIGHT_ID];
-
-    if (!mission) throw new Error("Flight 16 no aparece en future_missions.json.");
-    const seconds = unixSeconds(mission.TZeroLaunchDate) ?? unixSeconds(mission.PrimaryLaunchDate);
-    if (!seconds || seconds < 1_700_000_000) {
-      throw new Error("SpaceX no ha publicado un T-0 válido para Flight 16.");
+  const idOf = m => m.CorrelationId || m.correlationId || m.correlationID;
+  function select(data, hint = {}) {
+    if (!data || typeof data !== "object") throw Error("Formato de SpaceX no válido");
+    const choices = [];
+    for (const [key,m] of Object.entries(data)) {
+      if (!m || typeof m !== "object") continue;
+      const id = idOf(m) || (Array.isArray(data) ? null : key);
+      const flight = numberOf(m) || (id && id === hint.id ? hint.flight : 0);
+      if (!Number.isInteger(flight) || flight <= completed) continue;
+      const status = String(m.Status || m.status || "").toLowerCase();
+      const raw = m.TZeroLaunchDate;
+      const sec = Number(raw?.Seconds ?? raw);
+      const target = sec >= 1700000000 && sec < 4102444800 && m.TZeroStale !== true ? sec*1000 : null;
+      const phase = m.IsCancelled || m.IsCanceled || m.Cancelled || /^(cancelled|canceled|scrubbed)$/.test(status) ? "cancelled"
+        : /^(completed|finished)$/.test(status) ? "completed"
+        : /^(launched|in flight|in_flight)$/.test(status) ? "launched"
+        : m.TZeroPaused === true || status === "hold" ? "hold"
+        : status === "postponed" ? "postponed" : target ? "scheduled" : "pending";
+      choices.push({flight,id,phase,target:phase==="scheduled" ? target : null,
+        frozen:phase==="hold" && Number.isFinite(m.TZeroValue) ? Math.abs(m.TZeroValue) : null});
     }
-    return { target: seconds * 1000, paused: typeof mission.TZeroPaused === "boolean" ? mission.TZeroPaused : null };
+    return choices.sort((a,b)=>a.flight-b.flight)[0] || {phase:"waiting"};
   }
-
-  function formatTarget(timestamp) {
-    return new Intl.DateTimeFormat("es-ES", {
-      timeZone: "Europe/Madrid", weekday: "short", day: "2-digit",
-      month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit",
-      hour12: false
-    }).format(new Date(timestamp)).replace(",", " ·");
-  }
-
-  function render() {
-    if (!Number.isFinite(target)) {
-      for (const key of ["days", "hours", "minutes", "seconds"]) ids[key].textContent = "--";
-      return;
+  function reconcile(next, previous, now) {
+    if (next.phase === "waiting" && previous?.flight) {
+      if (["completed","cancelled","launched"].includes(previous.phase)) return previous;
+      return {flight:previous.flight,id:previous.id,phase:"unverified"};
     }
-    const remaining = Math.max(0, target - Date.now());
-    const total = Math.floor(remaining / 1000);
-    ids.days.textContent = pad(Math.floor(total / 86400));
-    ids.hours.textContent = pad(Math.floor((total % 86400) / 3600));
-    ids.minutes.textContent = pad(Math.floor((total % 3600) / 60));
-    ids.seconds.textContent = pad(total % 60);
-    if (remaining <= 0) ids.status.textContent = "T-0 ALCANZADO · COMPROBAR ESTADO OFICIAL";
+    if (next.phase==="hold" && next.frozen==null && next.flight===previous?.flight)
+      next.frozen = previous.frozen ?? (previous.target ? Math.max(0,Math.ceil((previous.target-now)/1000)) : null);
+    return next;
   }
-
-  async function fetchJson(url) {
-    const response = await fetch(url, { cache: "no-store", mode: "cors" });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    return response.json();
+  if (typeof module !== "undefined") {
+    module.exports = {select,numberOf,idOf,reconcile,api,completed};
+    if (require.main===module) {
+      const {data,hint}=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
+      console.log(JSON.stringify(select(data,hint)));
+    }
+    return;
   }
-
-  async function refresh() {
-    if (refreshing) return;
-    refreshing = true;
-    try {
-      const data = await fetchJson(API + "?_=" + Date.now());
-      const official = extractOfficialTarget(data);
-      const changed = target !== official.target;
-      target = official.target;
-      lastPaused = official.paused;
-      lastVerified = Date.now();
-      ids.window.textContent = "T-0 oficial SpaceX: " + formatTarget(target) + " (España)";
-      ids.status.textContent = lastPaused === true
-        ? "CUENTA ATRÁS OFICIAL EN PAUSA · SPACE X"
-        : changed
-          ? "CAMBIO DE T-0 DETECTADO · SINCRONIZADO CON SPACEX"
-          : "T-0 OFICIAL SPACEX · FEED DIRECTO VERIFICADO";
-      render();
-    } catch (officialError) {
-      try {
-        const data = await fetchJson(FALLBACK + "?_=" + Date.now());
-        const timestamp = Date.parse(data.target_utc);
-        const checkedAt = Date.parse(data.checked_at);
-        const age = Date.now() - checkedAt;
-        if (!Number.isFinite(timestamp) || !Number.isFinite(checkedAt) || age < -60000 || age > 6 * 60 * 1000) {
-          throw new Error("El último T-0 publicado está obsoleto.");
+  const labels = {waiting:"Sin próxima misión identificada",pending:"Pendiente de T-0",hold:"Cuenta atrás en pausa",
+    cancelled:"Intento cancelado",postponed:"Lanzamiento aplazado",scheduled:"T-0 de SpaceX",
+    elapsed:"T-0 alcanzado · despegue sin confirmar",unverified:"Intento sin confirmar",offline:"Fuente no disponible",
+    completed:"Misión completada",launched:"Despegue confirmado",loading:"Consultando SpaceX"};
+  let state={phase:"loading"}, busy=false, backup={}, lastBackup=0;
+  try {state=JSON.parse(sessionStorage.getItem("attempt")) || state;} catch {}
+  const q = s=>document.querySelector(s);
+  function put(selector,value) {
+    const el=q(selector);
+    if(el && el.textContent!==value) el.textContent=value;
+  }
+  const madrid = new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",dateStyle:"medium",timeStyle:"medium"});
+  function paint() {
+    const now=Date.now();
+    const s={...state};
+    if(["scheduled","hold"].includes(s.phase) && now-s.checked> (s.cached?360000:20000)) s.phase="offline";
+    if(s.phase==="scheduled" && s.target<=now) s.phase="elapsed";
+    if(s.phase!=="scheduled") s.target=null;
+    const left=s.target ? Math.ceil((s.target-now)/1000) : s.phase==="hold"?s.frozen:null;
+    const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60]
+      .map(n=>left==null?"--":String(Math.floor(n)).padStart(2,"0"));
+    ["days","hours","minutes","seconds"].forEach((k,i)=>put("#count-"+k,parts[i]));
+    s.label=labels[s.phase]+(s.cached?" · respaldo":"");
+    s.clock=left==null?"":parts.join(":");
+    s.date=s.target?madrid.format(s.target)+" · Madrid":"";
+    put(".orbit-core strong",s.flight||"—");
+    put("#next-flight",s.flight?"Flight "+s.flight:"Por anunciar");
+    put("#next-date",s.date||s.label);
+    put("#countdown-status-text",s.label);
+    put("#countdown-window-label",s.date||"Sin T-0 activo");
+    const link=q(".countdown-text-link");
+    if(link){link.href="https://www.spacex.com/launches/";link.textContent="Lanzamientos de SpaceX";}
+    window.missionClock=s;
+    window.dispatchEvent(new CustomEvent("missionclock",{detail:s}));
+  }
+  async function json(url) {
+    const r=await fetch(url+"?_="+Date.now(),{cache:"no-store",signal:AbortSignal.timeout(4200)});
+    if(!r.ok) throw Error(String(r.status));
+    return r.json();
+  }
+  async function refresh(){
+    if(busy||document.hidden)return;
+    busy=true;
+    try{
+      const [live,copy]=await Promise.allSettled([json(api),Date.now()-lastBackup>60000?window.trackerData("countdown"):backup]);
+      if(copy.status==="fulfilled" && copy.value!==backup){backup=copy.value;lastBackup=Date.now();}
+      const checked=Date.parse(backup.checked_at);
+      const recent=checked<=Date.now()+5000 && Date.now()-checked<360000;
+      let next;
+      try{
+        if(live.status!=="fulfilled")throw Error();
+        next=select(live.value,backup.flight?backup:state);
+        if(next.phase==="waiting" && recent && backup.flight) {
+          const phase=["completed","launched","cancelled","pending"].includes(backup.phase)?backup.phase:"unverified";
+          next={flight:backup.flight,id:backup.id,phase};
         }
-        target = timestamp;
-        ids.status.textContent = "FEED DIRECTO DE SPACEX NO DISPONIBLE · DATO EN CACHÉ";
-        ids.window.textContent = "Último T-0 oficial recibido: " + formatTarget(target);
-      } catch (_) {
-        target = null;
-        ids.status.textContent = "SIN CONEXIÓN CON EL FEED T-0 DE SPACEX · CUENTA ATRÁS NO VERIFICADA";
-        ids.window.textContent = "T-0 oficial no disponible";
+        next.checked=Date.now();
+      }catch{
+        next=recent && backup.phase ? {...backup,checked,cached:true} : {phase:"offline",flight:state.flight,id:state.id};
       }
-      render();
-      console.warn("No se pudo consultar future_missions.json de SpaceX:", officialError);
-    } finally {
-      refreshing = false;
-    }
+      state=reconcile(next,state,Date.now());
+      try{sessionStorage.setItem("attempt",JSON.stringify(state));}catch{}
+    }finally{busy=false;paint();}
   }
-
-  refresh();
-  window.setInterval(render, 1000);
-  window.setInterval(refresh, 5000);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refresh();
-  });
+  paint();refresh();setInterval(refresh,5000);setInterval(paint,1000);
+  document.addEventListener("visibilitychange",()=>{paint();refresh();});
 })();

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-23",
   "disclaimer": "Los identificadores individuales y registros de producción de esta primera versión proceden de seguimiento independiente salvo que se indique expresamente lo contrario. No son un inventario oficial completo de SpaceX.",
   "vehicles": [
     {
       "id": "Booster 23",
       "type": "booster",
-      "phase": "Asignado a Flight 16",
-      "status": "Preparación de vuelo · prueba estática completada",
-      "location": "Mega Bay 1 · Starbase",
-      "summary": "Asignación reportada por seguimiento especializado. Prueba estática de 33 motores registrada el 11 de diciembre de 2026; número de serie no publicado por SpaceX.",
+      "phase": "Recuperación · Flight 16",
+      "status": "Capturado por la torre",
+      "location": "Starbase · captura del 21 dic 2026",
+      "summary": "Tras la separación, el Booster V3 regresó a Starbase y fue capturado en la torre 2. Identificación de la unidad por seguimiento independiente, sin confirmación del número de serie por SpaceX.",
       "built": true,
       "evidence": "Seguimiento independiente",
-      "source": "https://nextspaceflight.com/starship/",
+      "source": "https://starlust.org/spacex-launches-starship-flight-16-catches-first-v3-super-heavy-booster-at-starbase-texas/",
       "milestones": [
         {
           "date": "14 ago 2026",
@@ -28,12 +28,17 @@
           "date": "11 dic 2026",
           "event": "Prueba estática de 33 motores",
           "level": "Independiente"
+        },
+        {
+          "date": "21 dic 2026",
+          "event": "Flight 16 · captura en Starbase",
+          "level": "Etapa oficial · serie independiente"
         }
       ],
       "flights": [
         {
           "name": "Flight 16",
-          "role": "Asignación reportada; no confirmada por SpaceX",
+          "role": "Capturado por la torre · número de serie según fuentes independientes",
           "url": "https://www.spacex.com/launches/starship-flight-16"
         }
       ],
@@ -134,13 +139,13 @@
     {
       "id": "Ship 43",
       "type": "ship",
-      "phase": "Asignada a Flight 16",
-      "status": "Preparación de vuelo · pruebas estáticas comunicadas",
-      "location": "Mega Bay 2 · Starbase",
-      "summary": "Asignación a Flight 16 comunicada por seguimiento especializado. Pruebas estáticas de uno y seis motores comunicadas los días 5 y 6 de diciembre; número de serie no confirmado por SpaceX.",
+      "phase": "Recuperación · Flight 16",
+      "status": "Capturada por la torre",
+      "location": "Starbase · captura del 22 dic 2026",
+      "summary": "Desplegó 24 Starlink V3 y regresó tras unas 22 horas en el espacio. La torre capturó la nave en Starbase. Identificación de la unidad por seguimiento independiente, sin confirmación del número de serie por SpaceX.",
       "built": true,
       "evidence": "Seguimiento independiente",
-      "source": "https://nextspaceflight.com/starship/",
+      "source": "https://starlust.org/spacex-launches-starship-flight-16-catches-first-v3-super-heavy-booster-at-starbase-texas/",
       "milestones": [
         {
           "date": "23 oct 2026",
@@ -156,12 +161,17 @@
           "date": "5–6 dic 2026",
           "event": "Pruebas estáticas comunicadas",
           "level": "Independiente"
+        },
+        {
+          "date": "22 dic 2026",
+          "event": "Flight 16 · captura en Starbase",
+          "level": "Etapa oficial · serie independiente"
         }
       ],
       "flights": [
         {
           "name": "Flight 16",
-          "role": "Asignación reportada; no confirmada por SpaceX",
+          "role": "Capturada por la torre · número de serie según fuentes independientes",
           "url": "https://www.spacex.com/launches/starship-flight-16"
         }
       ],

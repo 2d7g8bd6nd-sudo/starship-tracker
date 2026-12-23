@@ -14,7 +14,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-</head>
+<script src="./public-data.js" defer></script></head>
 <body class="home-page">
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 <header class="topbar">
@@ -35,11 +35,11 @@
 
 <section class="launch-countdown-section" aria-labelledby="countdown-title">
   <div class="launch-countdown">
-    <div class="countdown-orbit" aria-hidden="true"><div class="orbit-ring orbit-ring-one"></div><div class="orbit-ring orbit-ring-two"></div><div class="orbit-core"><span>FLIGHT</span><strong>16</strong><i></i></div></div>
+    <div class="countdown-orbit" aria-hidden="true"><div class="orbit-ring orbit-ring-one"></div><div class="orbit-ring orbit-ring-two"></div><div class="orbit-core"><span>FLIGHT</span><strong>—</strong><i></i></div></div>
     <div class="countdown-copy">
       <p class="eyebrow">NEXT MISSION · STARSHIP PROGRAM</p>
-      <h2 id="countdown-title">La próxima ventana<br><span>está en el horizonte.</span></h2>
-      <p class="countdown-description">Cuenta atrás hasta la apertura de la ventana de lanzamiento publicada por SpaceX para Starship Flight 16.</p>
+      <h2 id="countdown-title">Próxima misión</h2>
+      <p class="countdown-description">El contador utiliza el T-0 publicado por SpaceX.</p>
       <div class="countdown-units" id="flight-countdown" aria-live="off">
         <div><strong id="count-days">--</strong><span>DÍAS</span></div><b>:</b>
         <div><strong id="count-hours">--</strong><span>HORAS</span></div><b>:</b>
@@ -47,10 +47,10 @@
         <div><strong id="count-seconds">--</strong><span>SEG</span></div>
       </div>
       <div class="countdown-meta"><span class="countdown-status"><i></i><span id="countdown-status-text">CONSULTANDO FUENTE OFICIAL…</span></span><span id="countdown-window-label">Ventana oficial no disponible</span></div>
-      <p class="countdown-caveat">El objetivo corresponde a la apertura de la ventana publicada por SpaceX. Se consulta periódicamente; no es una réplica verificada del contador visual de SpaceX ni garantiza el despegue o la autorización de lanzamiento.</p>
+      <p class="countdown-caveat">Los cambios de hora se comprueban automáticamente. Llegar a cero no confirma el despegue.</p>
       <div class="countdown-actions"><a class="btn primary" href="./mission.html">Abrir Mission Control ↗</a><a class="countdown-text-link" href="https://www.spacex.com/launches/starship-flight-16" target="_blank" rel="noopener">Ver misión oficial</a></div>
     </div>
-    <div class="countdown-vehicles"><div><span>1ª ETAPA</span><strong>BOOSTER 23</strong><small>Asignación reportada</small></div><div><span>2ª ETAPA</span><strong>SHIP 43</strong><small>Asignación reportada</small></div></div>
+    <div class="countdown-vehicles"><div><span>Último vuelo · F16</span><strong>Super Heavy</strong><small>Capturado · 21 dic</small></div><div><span>Flight 16</span><strong>Starship</strong><small>Capturada · 22 dic</small></div></div>
   </div>
 </section>
 <section class="section global-tools" id="buscador">
@@ -67,13 +67,14 @@
 <div class="notice"><b>Transparencia de datos</b><p>El inventario recoge 14 vehículos con registros públicos de producción, pruebas o preparación: 4 Boosters y 10 Ships. Las identificaciones y fases proceden de seguimiento especializado independiente, no de un inventario oficial completo de SpaceX. Los vehículos futuros sin número o evidencia de fabricación no se cuentan como unidades existentes.</p></div>
 <div class="stats">
 <article><span>Vehículos en seguimiento</span><strong>14</strong><small>4 Boosters · 10 Ships</small></article>
-<article><span>Vuelos registrados</span><strong>4</strong><small>Flights 12–15 completados</small></article>
-<article><span>Próximo lanzamiento</span><strong class="pending">20 dic.</strong><small>Objetivo Flight 16 · sujeto a cambios</small></article>
+<article><span>Vuelos registrados</span><strong>5</strong><small>Flights 12–16 completados</small></article>
+<article><span>Próximo lanzamiento</span><strong id="next-flight">Por anunciar</strong><small id="next-date">Sin T-0 verificado</small></article>
 </div>
 </section>
 <section class="section" id="vehiculos">
 <div class="heading"><div><p class="eyebrow">FLOTA · INVENTARIO INDIVIDUAL</p><h2>Vehículos</h2><p class="section-lead">Unidades con rastro público de fabricación, ensamblaje, pruebas o preparación. La lista incluye desde las asignadas a vuelo hasta las primeras estructuras de producción identificadas.</p></div><span class="pill">V 0.9</span></div>
-<p id="fleet-catalogue-updated" class="data-note" aria-live="polite">Comprobando fecha de revisión del inventario…</p>\n<div class="fleet-summary"><article><span>Boosters en seguimiento</span><strong id="booster-count">4</strong></article><article><span>Ships en seguimiento</span><strong id="ship-count">10</strong></article><article><span>IDs confirmados por SpaceX</span><strong id="verified-count">0</strong></article></div>
+<p id="fleet-catalogue-updated" class="data-note" aria-live="polite">Comprobando fecha de revisión del inventario…</p>
+<div class="fleet-summary"><article><span>Boosters en seguimiento</span><strong id="booster-count">4</strong></article><article><span>Ships en seguimiento</span><strong id="ship-count">10</strong></article><article><span>IDs confirmados por SpaceX</span><strong id="verified-count">0</strong></article></div>
 <div class="fleet-tabs" role="group" aria-label="Filtrar inventario"><button class="fleet-tab active" data-filter="all">Todos</button><button class="fleet-tab" data-filter="booster">Boosters</button><button class="fleet-tab" data-filter="ship">Ships</button></div>
 <div id="fleet-list" class="fleet-list" aria-live="polite">
 <article class="fleet-empty"><span class="empty-mark">◎</span><h3>Cargando inventario</h3><p>Las fichas se mostrarán al cargar el registro de vehículos.</p><span class="state">Inventario en actualización</span></article>
@@ -94,7 +95,7 @@
 </section>
 <section class="section" id="pruebas">
 <div class="heading"><div><p class="eyebrow">CAMPAÑA DE ENSAYOS</p><h2>Pruebas estáticas y criogénicas</h2><p class="section-lead">Registro de hitos recientes. Se distingue la información publicada por SpaceX de los datos comunicados por seguimiento especializado independiente.</p></div><span class="pill">15 DIC 2026</span></div>
-<div class="notice"><b>Flight 16 · preparación</b><p>SpaceX anuncia como objetivo el domingo 20 de diciembre de 2026, sujeto a aprobación regulatoria. La ventana publicada abre a las 15:00 hora central de Texas (22:00 en España peninsular). El plan contempla intentar recuperar ambas etapas en la torre; no es una garantía de captura.</p><p><a href="https://www.spacex.com/launches/starship-flight-16" target="_blank" rel="noopener">Página oficial de Starship Flight 16 ↗</a></p></div>
+<div class="notice"><b>Flight 16 · misión completada</b><p>Despegue desde Pad 2, despliegue de 24 Starlink V3 y recuperación de ambas etapas en Starbase. 21–22 de diciembre de 2026.</p><a href="https://www.spacex.com/launches/starship-flight-16">Informe oficial de SpaceX ↗</a></div>
 <div class="subheading"><p class="eyebrow">HARDWARE ASOCIADO A FLIGHT 16</p><h3>Asignaciones comunicadas</h3></div>
 <div class="assignment-grid">
 <article class="assignment-card"><span class="symbol">B</span><div><h3>Booster 23</h3><p>Identificado por fuentes especializadas como el booster asociado a Flight 16. SpaceX no publica el identificador en la página de misión consultada.</p><span class="state">Asignación reportada · no confirmada por SpaceX</span></div></article>

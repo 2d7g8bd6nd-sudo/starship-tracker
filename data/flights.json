@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-23",
   "disclaimer": "Los resúmenes de misión enlazan a las páginas de SpaceX. Las asignaciones de números de serie no se muestran cuando no están publicadas. Las interpretaciones o datos no concluyentes se identifican como tales.",
   "flights": [
     {
@@ -715,17 +715,101 @@
     },
     {
       "id": 16,
-      "name": "Starship Flight 16",
-      "date": "Objetivo reportado: 20 diciembre 2026",
-      "summary": "Objetivo de planificación para la próxima misión. La fecha y la ventana siguen sujetas a cambios, autorizaciones y confirmación oficial.",
+      "name": "Flight 16",
+      "date": "21–22 diciembre 2026",
+      "summary": "Despegue desde Pad 2, despliegue de 24 Starlink V3 y recuperación de ambas etapas en Starbase.",
       "url": "https://www.spacex.com/launches/starship-flight-16",
-      "source": "Seguimiento regulatorio y operacional · no es ventana confirmada por SpaceX",
-      "status": "Objetivo reportado · pendiente de confirmación",
-      "stages": [],
-      "evidence_level": "reported_objective",
-      "target_at": "2026-12-20T22:00:00+01:00",
-      "target_confidence": "reported",
-      "target_note": "Objetivo de planificación reportado; no constituye una ventana confirmada por SpaceX."
+      "source": "SpaceX · informe de misión",
+      "status": "Vuelo realizado",
+      "evidence_level": "official",
+      "stages": [
+        {
+          "type": "booster",
+          "name": "Super Heavy · Flight 16",
+          "result": "Captura en Starbase · 21 dic",
+          "grade": "Recuperación completa",
+          "detail": "Tras la separación, el Booster V3 regresó a Starbase y fue capturado en la torre 2.",
+          "recovery": "Capturado por la torre"
+        },
+        {
+          "type": "ship",
+          "name": "Starship · Flight 16",
+          "result": "Captura en Starbase · 22 dic",
+          "grade": "Recuperación completa",
+          "detail": "Desplegó 24 Starlink V3 y regresó tras unas 22 horas en el espacio. La torre capturó la nave en Starbase.",
+          "recovery": "Capturada por la torre"
+        }
+      ],
+      "comparison": {
+        "name": "Flight 16",
+        "date": "21–22 diciembre 2026",
+        "url": "https://www.spacex.com/launches/starship-flight-16",
+        "booster": {
+          "result": "Captura en Starbase · 21 dic",
+          "grade": "Recuperación completa",
+          "detail": "Tras la separación, el Booster V3 regresó a Starbase y fue capturado en la torre 2.",
+          "recovery": "Capturado por la torre"
+        },
+        "ship": {
+          "result": "Captura en Starbase · 22 dic",
+          "grade": "Recuperación completa",
+          "detail": "Desplegó 24 Starlink V3 y regresó tras unas 22 horas en el espacio. La torre capturó la nave en Starbase.",
+          "recovery": "Capturada por la torre"
+        },
+        "stats": [
+          [
+            "Motores Booster al despegue",
+            "33"
+          ],
+          [
+            "Motores Ship",
+            "6"
+          ],
+          [
+            "Carga desplegada",
+            "24 Starlink V3"
+          ],
+          [
+            "Tiempo en el espacio",
+            "≈ 22 h"
+          ],
+          [
+            "Captura de Ship",
+            "Sí"
+          ],
+          [
+            "Recuperación Booster",
+            "Sí"
+          ]
+        ],
+        "timeline": [
+          [
+            "00:00:00",
+            "Despegue desde Pad 2",
+            "ambas"
+          ],
+          [
+            "21 dic",
+            "Separación de etapas",
+            "ambas"
+          ],
+          [
+            "21 dic",
+            "Captura en la torre 2",
+            "booster"
+          ],
+          [
+            "21 dic",
+            "Despliegue de 24 satélites",
+            "ship"
+          ],
+          [
+            "22 dic",
+            "Reentrada y captura en Starbase",
+            "ship"
+          ]
+        ]
+      }
     }
   ]
 }

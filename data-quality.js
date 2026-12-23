@@ -5,8 +5,7 @@
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const labels={ok:"Disponible",partial:"Parcial",blocked:"Bloqueada",error:"Error",not_configured:"Sin configurar",access_required:"Acceso pendiente",reference:"Documento de referencia"};
  const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?"Fecha no disponible":d.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Madrid"});};
- fetch("./data/updates.json?audit="+Date.now(),{cache:"no-store"})
-  .then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();})
+ window.trackerData("updates")
   .then(feed=>{
    if(!Array.isArray(feed.sources))throw Error("Formato de fuentes no válido");
    const total=feed.sources.length,available=feed.sources.filter(s=>s.status==="ok").length,limited=total-available;
@@ -15,7 +14,7 @@
    if(limits&&feed.limitations)limits.innerHTML='<b>Limitaciones conocidas</b><p>'+esc(feed.limitations)+'</p>';
    if(updated)updated.textContent="Última comprobación del feed: "+date(feed.generated_at)+" · Intervalo previsto: "+esc(feed.interval_hours||"—")+" h · Estado general: "+esc(feed.status||"sin indicar")+".";
    const heroUpdated=document.querySelector("#hero-feed-updated");
-   if(heroUpdated)heroUpdated.textContent="Seguimiento independiente · Feed comprobado: "+date(feed.generated_at);
+   if(heroUpdated)heroUpdated.textContent="Seguimiento independiente · "+feed.status+" · Feed comprobado: "+date(feed.generated_at);
   })
   .catch(error=>{
    summary.innerHTML='<p class="data-note">No se pudo verificar el estado del feed: '+esc(error.message)+'. No se muestran estados anteriores como si fueran actuales.</p>';

@@ -29,7 +29,7 @@ function renderFleet(filter = "all") {
   document.querySelector("#ship-count").textContent = FLEET.filter(unit => unit.type === "ship").length;
   document.querySelector("#verified-count").textContent = FLEET.filter(unit => unit.verified).length;
 
-  const order = {"Asignada a Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
+  const order = {"Recuperación · Flight 16":0,"Traslado a Florida":1,"Pruebas":2,"Pruebas criogénicas":3,"Ensamblaje":4,"Fabricación inicial":5};
   units.sort((a,b)=>(order[a.phase]??9)-(order[b.phase]??9));
   const card = unit => `<article class="vehicle fleet-card" data-search-type="Vehículo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="${unit.id}" aria-label="Guardar ${unit.id}" aria-pressed="false">☆</button><div class="symbol">${unit.type === "booster" ? "B" : "S"}</div><div><p class="eyebrow">${unit.type === "booster" ? "SUPER HEAVY · BOOSTER" : "STARSHIP · SHIP"}</p><h3>${unit.id}</h3><p class="fleet-phase"><b>Fase:</b> ${unit.phase}</p><p><b>Última ubicación registrada:</b> ${unit.location}</p><p>${unit.summary}</p><span class="state">${unit.status}</span><details class="vehicle-milestones"><summary>Ver historial de fabricación y pruebas</summary><ul>${(unit.milestones || []).map(item => `<li>${item.date} · ${item.event}</li>`).join("")}</ul></details><p><a class="btn secondary" href="./vehiculo.html?id=${encodeURIComponent(unit.id)}">Abrir expediente individual ↗</a></p><p><a href="${unit.source}" target="_blank" rel="noopener">Consultar registro y fuentes ↗</a></p></div></article>`;
   const built = units.filter(unit => unit.built);

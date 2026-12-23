@@ -110,7 +110,7 @@
       if(simEntities[kind])simEntities[kind].show=mode!=="live";
       if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].show=mode!=="live";
     }
-    if(mode==="simulation")setStatus("GLOBO 3D ACTIVO · MODELO SIMULADO");
+    if(viewer && mode==="simulation")setStatus("GLOBO 3D ACTIVO · MODELO SIMULADO");
   }
   async function start(){
     setStatus("CARGANDO GLOBO TERRESTRE 3D…");
@@ -137,6 +137,14 @@
       setStatus("GLOBO 3D NO DISPONIBLE · VISTA SVG ALTERNATIVA ACTIVA");
     }
   }
-  window.StarshipGlobe={updateVehicle,updateSimulation,setMode,viewer:()=>viewer};
+  function hideVehicle(kind){
+    pendingVehicles.delete(kind);
+    if(liveEntities[kind])liveEntities[kind].show=false;
+    if(trailEntities[kind])trailEntities[kind].show=false;
+  }
+  function resetLive(){
+    for(const k of ["ship","booster"]){hideVehicle(k);trails[k].length=0;}
+  }
+  window.StarshipGlobe={hideVehicle,resetLive,updateVehicle,updateSimulation,setMode,viewer:()=>viewer};
   start();
 })();

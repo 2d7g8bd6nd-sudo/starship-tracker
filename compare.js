@@ -13,7 +13,7 @@ function render(){
  const shared='<div class="compare-section-title"><p class="eyebrow">COMPARATIVA DE MISIÓN</p><h2>Resultados por etapa</h2><p>El rendimiento del Booster y de la Ship se evalúa por separado. Los registros no concluyentes se identifican como tales.</p></div>';
  output.innerHTML=shared+'<div class="mission-pair"><article class="mission-column"><div class="mission-column-title"><span>MISIÓN A</span><h2>'+esc(A.name)+'</h2><small>'+esc(A.date)+'</small></div>'+stageCard("SUPER HEAVY · PRIMERA ETAPA",A.booster,"booster")+stageCard("STARSHIP · SEGUNDA ETAPA",A.ship,"ship")+'</article><div class="mission-column"><div class="mission-column-title"><span>MISIÓN B</span><h2>'+esc(B.name)+'</h2><small>'+esc(B.date)+'</small></div>'+stageCard("SUPER HEAVY · PRIMERA ETAPA",B.booster,"booster")+stageCard("STARSHIP · SEGUNDA ETAPA",B.ship,"ship")+'</div></div>'+
  '<section class="compare-block"><div class="compare-section-title"><p class="eyebrow">DATOS TÉCNICOS</p><h2>Estadísticas de vuelo</h2></div><div class="stats-pair"><article><h3>'+esc(A.name)+'</h3>'+statRows(A)+'</article><article><h3>'+esc(B.name)+'</h3>'+statRows(B)+'</article></div></section>'+
- '<section class="compare-block"><div class="compare-section-title"><p class="eyebrow">SECUENCIA OPERATIVA</p><h2>Líneas de tiempo</h2><p>Tiempo de misión T+ desde el despegue. Las cronologías se basan en tiempos aproximados publicados por SpaceX.</p></div><div class="timeline-pair"><article><h3>'+esc(A.name)+'</h3>'+timeline(A)+'</article><article><h3>'+esc(B.name)+'</h3>'+timeline(B)+'</article></div></section>'+
+ '<section class="compare-block"><div class="compare-section-title"><p class="eyebrow">SECUENCIA OPERATIVA</p><h2>Líneas de tiempo</h2><p>Tiempo T+ o fecha del evento si falta la hora exacta. Las cronologías se basan en tiempos aproximados publicados por SpaceX.</p></div><div class="timeline-pair"><article><h3>'+esc(A.name)+'</h3>'+timeline(A)+'</article><article><h3>'+esc(B.name)+'</h3>'+timeline(B)+'</article></div></section>'+
  '<section class="compare-block"><div class="compare-section-title"><p class="eyebrow">EVOLUCIÓN DEL PROGRAMA</p><h2>Lectura comparativa</h2></div><div class="insight-card"><div class="insight-mark">✦</div><div><h3>'+esc(insight(A,B))+'</h3><p>'+esc(A.name)+': '+esc(A.version)+'. '+esc(B.name)+': '+esc(B.version)+'. La comparación distingue hitos observados de interpretaciones; no asigna una puntuación arbitraria de éxito.</p></div></div><div class="compare-source-links"><a href="'+esc(A.url)+'" target="_blank" rel="noopener">Fuente oficial '+esc(A.name)+' ↗</a><a href="'+esc(B.url)+'" target="_blank" rel="noopener">Fuente oficial '+esc(B.name)+' ↗</a></div></section>';
 }
 async function init(){
@@ -25,7 +25,7 @@ async function init(){
   const requested=new URLSearchParams(location.search);
   const valid=value=>Object.prototype.hasOwnProperty.call(flights,value)?value:null;
   const fill=(select,selected)=>{select.innerHTML=ids.map(id=>'<option value="'+esc(id)+'" '+(id===selected?'selected':'')+'>'+esc(flights[id].name)+'</option>').join("");};
-  fill(a,valid(requested.get("a"))||"13");fill(b,valid(requested.get("b"))||"15");
+  fill(a,valid(requested.get("a"))||"15");fill(b,valid(requested.get("b"))||"16");
   a.addEventListener("change",render);b.addEventListener("change",render);render();
  }catch(error){output.innerHTML='<div class="timeline-unavailable">'+esc(error.message||"No se pudo cargar el comparador.")+'</div>';}
 }
