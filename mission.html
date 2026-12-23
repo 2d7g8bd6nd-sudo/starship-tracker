@@ -24,6 +24,7 @@
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
 <a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
 <a href="./intelligence.html">Inteligencia de misión</a>
 <a href="./alertas.html">Centro de alertas</a>
 <a href="./explorar.html#estado">Estado del programa</a>
@@ -77,6 +78,7 @@
       <button id="export-gps" disabled>Exportar CSV</button>
     </div>
     <p id="log-count" role="status"></p>
+    <button id="review-log">Reproducir selección en gráficas</button>
     <div id="log-table"></div>
     <button id="older" hidden>Ver anteriores</button>
   </section>
@@ -91,6 +93,16 @@
     <button id="step-drill">Siguiente hito</button>
     <button id="reset-drill">Reiniciar</button>
   </section>
+</section>
+<section class="dashboard-panel" id="review">
+<div class="dashboard-panel-head"><h2>Datos por etapa</h2><button id="tv">Pantalla completa</button></div>
+<div class="ops-bar"><button id="follow">Últimas muestras</button><button id="playback" disabled>Reproducir ×10</button>
+<label>Abrir grabación <input type="file" id="recording" accept=".ndjson"></label></div>
+<p id="review-state" role="status">En espera de telemetría. También puedes abrir el historial GPS.</p>
+<input aria-label="Tiempo de la grabación" type="range" min="0" max="0" value="0" disabled id="seek">
+<div id="plots"></div>
+<details><summary>Retransmisión</summary><p><a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Consultar emisión oficial de SpaceX ↗</a></p>
+<form id="video-form"><label>URL de YouTube de la emisión <input type="url" required id="video-url"></label> <button>Ver aquí</button></form><div id="video-box"></div></details>
 </section>
 <section class="dashboard-panel propellant-panel" aria-labelledby="propellant-title"><div class="dashboard-panel-head"><div><p class="eyebrow">GROUND OPERATIONS · COUNTDOWN</p><h2 id="propellant-title">Carga de propelentes y secuencia de lanzamiento</h2></div><span class="panel-tag">SECUENCIA NOMINAL</span></div><div id="propellant-sequence" aria-live="polite"><div class="ops-feed-state">Conectando con la secuencia oficial…</div></div></section>
 <div class="dashboard-primary-grid">
@@ -176,4 +188,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>

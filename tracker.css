@@ -175,3 +175,6 @@ body .skip-link:focus{position:fixed;top:8px;left:8px;background:var(--panel);pa
  .intel-page .intel-source-row>div{grid-column:1/-1}
  .intel-page .intel-panel .pill{white-space:normal}
 }
+.day body{--bg:#edf4f8;--panel:#fff;--line:#c9d6e0;--text:#112336;--muted:#41556b;--accent:#006856;--mint:#006856;background:var(--bg);color:var(--text)}
+.day body :is(.tracker-header,#site-menu,#review,.dashboard-panel,.notice,.vehicle,.flight-card,.test-event,.hero,.orbital-display){--bg:#060b11;--panel:#0d1722;--line:#253442;--text:white;--muted:#acbccb;--accent:#79f1d4;--mint:#79f1d4;background-color:#0d1722;color:#fff}
+.day .operations main :is(button,select,label){color:#112336}

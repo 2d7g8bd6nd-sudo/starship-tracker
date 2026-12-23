@@ -60,3 +60,19 @@ Proyecto independiente, no afiliado a SpaceX.
 - **Simulacro** reproduce una secuencia ficticia de 14 hitos sin escribir en el historial, alterar la misión activa ni transmitir datos. El control de reproducción se pausa al ocultar el panel.
 - El navegador guarda los últimos 50 cambios de incidencias. Las duraciones se calculan entre observaciones y pueden incluir periodos con la aplicación cerrada. Dos minutos sin una muestra válida retiran su posición de la vista en directo. El informe documental avisa si supera su intervalo previsto en más de 15 minutos.
 - Para cambiar de versión, actualizar version.json, nav.js y el identificador de caché en service-worker.js. El pie de página consulta el manifiesto sin caché al abrir o volver a la aplicación. La comprobación de versión no fuerza una recarga durante el vuelo.
+
+## Preparación de las prioridades 1 a 5
+
+La rama de pruebas incorpora [Operaciones](operaciones.html) al menú y las gráficas a Mission Control. La publicación y el despliegue de servicios quedan separados de estas pruebas.
+
+1. **Grabación y avisos.** Con Node 22 en un equipo persistente, ejecutar `node scripts/watch.cjs` desde el repositorio. Revisa cada 30 segundos la copia de la cuenta atrás de Pages. Activa la captura desde 15 minutos antes del T-0 previsto y durante el vuelo identificado. La caducidad de seis minutos, un corte de red o una pausa pueden interrumpirla y dividir el archivo. Para cubrir una ventana concreta se puede usar `node scripts/record.cjs 17 26` (vuelo de ejemplo, 26 horas). Ambos modos guardan NDJSON local y requieren número de vuelo explícito en las muestras. El muestreo es cada cinco segundos más el tiempo de consulta, puede haber huecos. No hay servidor activo en esta rama. Para avisos se requiere VAPID, la suscripción privada y la activación del flujo existente. Al cambiar las categorías hay que reemplazar PUSH_SUBSCRIPTION. Nunca subir ese archivo al repositorio. Probar en iPhone con la PWA cerrada.
+2. **Mission Control.** Abrir una grabación por archivo o desde el historial GPS. La reproducción solo afecta a las gráficas. Una pausa de más de 30 segundos corta la curva. La aceleración mostrada es la variación escalar de velocidad. Los máximos corresponden al intervalo reproducido. El estado de Raptor solo se muestra si llega un vector booleano engine_states en orden de fuente. No se ha confirmado dicho campo en vuelo. La carga conserva el seguimiento existente. La iluminación representa la hora actual, no la histórica. El reproductor requiere una URL de YouTube con inserción permitida. La pantalla completa depende del navegador.
+3. **Starbase.** Los eventos se clasifican por palabras clave y conservan sus fuentes. La agenda incluye el próximo T-0 verificado en la copia disponible. La cobertura de avisos marítimos y de FAA/FCC depende del registro existente. Las restricciones regionales no identifican una misión. Los cierres se enlazan al ayuntamiento y la previsión se consulta bajo demanda al NWS.
+4. **Preferencias.** Ajustes de portada y aspecto, con paneles oscuros de contraste. Transferencia manual de preferencias y favoritos por JSON. Quedan pendientes la sincronización automática con cuentas privadas y una app nativa. La PWA sigue siendo la aplicación instalable. Para una versión nativa, separar almacenamiento seguro, permisos y notificaciones por plataforma y validar primero en un dispositivo real.
+5. **Estadísticas.** Las tasas reflejan dobles capturas sobre vuelos del grupo, incluso si no se intentaron. Solo se agrupan versiones explícitas en el campo de versión. Clasificar el éxito global exige criterios por misión y completar series históricas antes de publicar récords o porcentajes de éxito.
+
+Pruebas adicionales con respuestas controladas
+
+    node tests/record.cjs
+    node tests/push.cjs
+    python tests/operations-browser.py

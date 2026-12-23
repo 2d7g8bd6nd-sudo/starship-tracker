@@ -88,6 +88,7 @@
     paintHealth();
   }
   async function record(flight,v,ms){
+    window.flightReview?.receive(flight,v,ms);
     gpsTimes[v.kind==="ship"?"Ship":"Booster"]=ms;
     try{
       const db=await database();
@@ -124,6 +125,7 @@
       }):[];
       if(token!==request)return;
       selection=rows.filter(v=>!stage.value||v.stage===stage.value).sort((a,b)=>b.gps-a.gps);
+      window.flightReview?.archive(selection);
       renderTable();
     }catch{diskError();}
   }
