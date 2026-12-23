@@ -1,36 +1,20 @@
-# Pasarela de telemetría (Cloudflare Worker)
+# Pasarela y grabador de Starship Tracker
 
-Esta pasarela es el siguiente paso de infraestructura para Starship Tracker. Permite que el navegador consulte un endpoint propio en lugar de depender de que cada feed externo permita CORS.
+La pasarela consulta en paralelo las fuentes de SpaceX y los espejos comunitarios. Da prioridad a SpaceX si hay GPS reciente. Las respuestas con datos antiguos se marcan como `stale`. Una respuesta `empty` indica que no se han recuperado muestras. El cliente filtra las posiciones por vuelo, hora e identidad de la etapa.
 
-## Qué hace
+## Servicios
 
-- Consulta primero los dos endpoints públicos de SpaceX y después los espejos comunitarios.
-- Prioriza siempre una respuesta no vacía de SpaceX frente a las fuentes comunitarias.
-- Devuelve el JSON original; no inventa coordenadas, velocidades ni trayectorias.
-- Guarda el último JSON no vacío en la caché de Cloudflare durante un máximo de 30 minutos.
-- Si todas las fuentes fallan o responden vacías, devuelve el último snapshot válido con estado `stale`; si nunca hubo uno, devuelve `empty`.
-- Expone estado, fuente, hora de consulta y diagnóstico en cabeceras HTTP.
+- `GET /health` comprueba la pasarela. El resultado no certifica que haya GPS en directo.
+- `GET /telemetry` devuelve la respuesta original de la fuente seleccionada y cabeceras de diagnóstico.
+- `GET /status` informa del último ciclo de grabación y la disponibilidad de la sincronización desde el origen configurado.
+- `GET /profile` y `PUT /profile` sincronizan ajustes y favoritos con control de revisiones. Un conflicto devuelve HTTP 409.
+- `GET /archive?flight=17&offset=0` obtiene hasta 500 muestras por página. El cliente usa el campo next hasta que sea nulo. El archivo y el perfil requieren autorización privada.
+- La tarea de cada minuto revisa la cuenta atrás de Pages. Una alarma activa consulta las fuentes GPS durante la ventana de grabación. El almacenamiento SQLite deduplica las muestras por vuelo, etapa y tiempo GPS.
 
-## Despliegue
+## Validación y despliegue
 
-1. Crear un Worker en Cloudflare.
-2. Copiar `worker/telemetry-gateway.js` en el editor del Worker o desplegarlo con Wrangler.
-3. Configurar la variable de entorno `ALLOWED_ORIGIN` con el origen exacto de GitHub Pages (por ejemplo, `https://<usuario>.github.io`). No añadir rutas ni barra final.
-4. Publicar el Worker.
-5. Comprobar `https://<nombre-del-worker>.<cuenta>.workers.dev/health` y después `/telemetry`.
-6. Copiar la URL publicada terminada en `/telemetry` en `window.STARSHIP_TELEMETRY_GATEWAY_URL`, dentro de `telemetry-config.js`, y dejarla vacía si aún no se ha desplegado.
+El ensayo de la rama usa Wrangler en modo de simulación y Miniflare con datos de prueba. Ver [.github/workflows/prepare-check.yml](../.github/workflows/prepare-check.yml).
 
-No se necesita una clave de SpaceX. El Worker no usa secretos ni accede a datos privados.
+Para desplegar se necesita el repositorio completo con el módulo compartido telemetry.js, las vinculaciones de wrangler.toml y la migración de SQLite. Usar el flujo de despliegue de main tras aprobar la publicación. Revisar la [guía de configuración y pruebas](../docs/PREPARACION-2.1.md) antes de activar la sincronización. No incluir claves ni suscripciones en archivos del repositorio.
 
-## Estados
-
-- `live-official-feed`: JSON no vacío obtenido de SpaceX.
-- `live-community-mirror`: JSON no vacío obtenido de un espejo comunitario; nunca etiquetarlo como fuente oficial.
-- `stale`: último snapshot no vacío conservado porque las fuentes actuales no respondieron o devolvieron datos vacíos.
-- `empty`: no hay snapshot previo y ninguna fuente entregó JSON no vacío.
-
-## Límites importantes
-
-La pasarela no garantiza que SpaceX esté publicando posiciones GPS. Un JSON no vacío tampoco equivale por sí solo a una muestra GPS válida: el parser del cliente debe validar vehículo, coordenadas y timestamp. El feed público puede estar vacío fuera de operaciones de vuelo. Los espejos comunitarios son fuentes secundarias.
-
-La caché de Workers es una caché de borde por ubicación; no es una base de datos global duradera. Para retención persistente y auditoría de snapshots entre ubicaciones, el siguiente paso sería enlazar Cloudflare KV o D1.
+Después del despliegue, comprobar desde Operaciones la hora del último ciclo de grabación y el acceso al perfil. Verificar los datos GPS en una emisión real del vuelo correspondiente.
