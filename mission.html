@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#06101d"><meta name="description" content="Centro de control y visualización de misión Starship en STARSHIP TRACKER"><title>Mission Control · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=20261222-cesium-globe-1"><script src="./public-data.js" defer></script></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#06101d"><meta name="description" content="Centro de control y visualización de misión Starship en STARSHIP TRACKER"><title>Mission Control · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=20261222-cesium-globe-1"><script src="./public-data.js" defer></script><link rel="stylesheet" href="./mission-tools.css"></head>
 <body class="mission-dashboard-body">
 <header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a><span class="live"><i></i> MISSION CONTROL</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./alertas.html">Centro de alertas</a></nav></header>
 <main id="main-content" class="mission-dashboard-layout">
@@ -18,6 +18,47 @@
 <section class="mission-console dashboard-console">
 <div class="mission-summary"><div><p class="eyebrow">MISIÓN SELECCIONADA</p><h2>STARSHIP FLIGHT 16</h2><p>Super Heavy · Starship</p></div><div class="mission-window"><small>FECHA OBJETIVO PUBLICADA</small><strong id="mission-target-date">Consultando SpaceX</strong><small id="mission-target-window">T-0 oficial pendiente</small></div></div>
 <div class="mission-alert"><b><span>!</span> DATOS DE VUELO NO CONECTADOS</b><p>El panel presenta una visualización conceptual. No recibe telemetría ni posiciones reales de SpaceX; los estados solo se actualizarán cuando exista una fuente verificable.</p></div>
+<section id="operations-tools" aria-label="Herramientas de misión">
+  <div class="ops-bar">
+    <strong id="health-summary" role="status">Comprobando fuentes…</strong>
+    <button data-panel="health">Conexiones</button>
+    <button data-panel="archive">Historial GPS</button>
+    <button data-panel="drill">Simulacro</button>
+  </div>
+  <div id="gps-freshness"></div>
+  <section id="health" hidden>
+    <h3>Estado de las fuentes</h3>
+    <p>La conexión y la disponibilidad de posiciones se comprueban por separado. Horas de Madrid.</p>
+    <div id="source-list"></div>
+    <button id="probe">Comprobar fuentes GPS</button>
+    <h4>Incidencias recientes en este dispositivo</h4>
+    <ol id="incident-list"></ol>
+  </section>
+  <section id="archive" hidden>
+    <h3>Historial de telemetría</h3>
+    <p>Solo incluye muestras recibidas con este panel abierto y visible. Se guardan en este navegador. Exporta una copia para conservarlas si borras sus datos.</p>
+    <div class="ops-bar">
+      <select aria-label="Seleccionar vuelo" id="log-flight"></select>
+      <select aria-label="Filtrar etapa" id="log-stage"><option value="">Ambas etapas</option><option value="booster">Booster</option><option value="ship">Ship</option></select>
+      <button id="export-gps" disabled>Exportar CSV</button>
+    </div>
+    <p id="log-count" role="status"></p>
+    <div id="log-table"></div>
+    <button id="older" hidden>Ver anteriores</button>
+  </section>
+  <section id="drill" hidden>
+    <h3>Simulacro · datos ficticios</h3>
+    <p>Secuencia acelerada con una pausa y una pérdida de señal. El seguimiento real continúa por separado.</p>
+    <progress id="drill-progress" max="13" value="0"></progress>
+    <h4 id="drill-title"></h4>
+    <div class="drill-grid"><div>Super Heavy<strong id="drill-b"></strong></div><div>Starship<strong id="drill-s"></strong></div></div>
+    <p id="drill-link"></p>
+    <button id="play-drill">Iniciar simulacro</button>
+    <button id="step-drill">Siguiente hito</button>
+    <button id="reset-drill">Reiniciar</button>
+  </section>
+</section>
+
 <section class="dashboard-panel propellant-panel" aria-labelledby="propellant-title"><div class="dashboard-panel-head"><div><p class="eyebrow">GROUND OPERATIONS · COUNTDOWN</p><h2 id="propellant-title">Carga de propelentes y secuencia de lanzamiento</h2></div><span class="panel-tag">SECUENCIA NOMINAL</span></div><div id="propellant-sequence" aria-live="polite"><div class="ops-feed-state">Conectando con la secuencia oficial…</div></div></section>
 <div class="dashboard-primary-grid">
 <section class="orbital-section" aria-labelledby="orbital-title">
@@ -123,4 +164,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>

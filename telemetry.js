@@ -175,12 +175,24 @@
     ];
     const reports=await Promise.all(sources.map(async ({name,url})=>{
       try {
-        const all=parseDocument(await fetchJson(url));
-        const rows=all.filter(v=>v.age<=120 && (v.flight===flight ||
+        const doc=await fetchJson(url);
+        const all=parseDocument(doc);
+        const matches=all.filter(v=>!flight || v.flight===flight ||
           (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url) &&
-            ["elapsed","launched"].includes(window.missionClock.phase))));
-        return {name,url,rows,message:name+": "+rows.length+" válidas de "+all.length+" muestras"};
-      }catch(e){return {name,url,rows:[],message:name+": "+e.message};}
+            ["elapsed","launched"].includes(window.missionClock.phase)));
+        const rows=matches.filter(v=>v.age<=120);
+        const age=matches.reduce((min,v)=>Math.min(min,v.age),Infinity);
+        const empty=Object.keys(doc).length===0 || ["samples","vehicles","data","result","feed","tracker","payload"]
+          .some(k=>doc[k] && typeof doc[k]==="object" && !Object.keys(doc[k]).length);
+        const unknown=!all.length && !empty;
+        const stale=matches.length>0 && !rows.length;
+        const status=unknown?"Formato no reconocido":stale?"Datos atrasados":rows.length?"GPS reciente":all.length?"Sin coincidencia de misión":"Sin muestras";
+        const detail=rows.length+" válidas de "+all.length+(Number.isFinite(age)?" · antigüedad "+Math.round(age)+" s":"");
+        return {name,url,rows,status,detail,issue:unknown||stale,message:name+": "+status+" · "+detail};
+      }catch(e){
+        const status=e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
+        return {name,url,rows:[],issue:true,status,detail:e.message,message:name+": "+e.message};
+      }
     }));
     const best=new Map();
     for(const result of reports){
@@ -191,7 +203,7 @@
           best.set(row.kind,{...row,source:result.name,rank});
       }
     }
-    return {rows:[...best.values()],diagnostics:reports.map(r=>r.message)};
+    return {reports,rows:[...best.values()],diagnostics:reports.map(r=>r.message)};
   }
 
   function project(lat, lon) {
@@ -373,6 +385,7 @@
     const flight=["completed","cancelled","postponed"].includes(s.phase)?null:s.flight||null;
     if(current===flight)return;
     current=flight;
+    window.trackerOps?.reset();
     generation++;
     lastGood.clear();lastSamples.clear();trails.clear();
     lastSeen=null;lastDiagnostics=[];
@@ -384,6 +397,15 @@
       document.querySelector(".telemetry-footnote").textContent="No se muestran posiciones en directo.";
     }
   }
+  function reportSources(result){
+    for(const entry of result.reports)
+      window.trackerOps?.report("GPS · "+entry.name,entry.status,entry.detail,entry.issue);
+  }
+  window.probeTrackerSources=async()=>{
+    const request=generation;
+    const result=await readFeed(current);
+    if(request===generation)reportSources(result);
+  };
   async function poll(){
     if(!current || pollBusy || document.hidden)return;
     const flight=current, request=generation;
@@ -391,6 +413,7 @@
     try{
       const result=await readFeed(flight);
       if(request!==generation)return;
+      reportSources(result);
       lastDiagnostics=result.diagnostics;
       for(const v of result.rows){
         const prior=lastGood.get(v.kind);
@@ -401,6 +424,7 @@
         trail.push({gps:v.gps,lat:v.lat,lon:v.lon});
         trails.set(v.key,trail.slice(-1200));
         lastGood.set(v.kind,v);
+        window.trackerOps?.record(flight,v,gpsDate(v.gps).getTime());
         lastSeen=Math.max(lastSeen||0,gpsDate(v.gps).getTime());
       }
       publish();

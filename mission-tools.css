@@ -1,0 +1,22 @@
+#operations-tools{margin:14px 0;padding:14px 16px;border:1px solid #293d51;border-radius:16px;background:#0b1521;font-size:14px;color:#e4edf8;min-width:0;overflow-wrap:anywhere}
+#operations-tools [hidden]{display:none!important}
+#operations-tools .ops-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#health-summary{margin-right:auto;line-height:1.55}
+#operations-tools button,#operations-tools select{background:#122335;color:#d9eafa;border:1px solid #33506a;border-radius:10px;font:inherit;padding:9px 13px;min-height:44px;max-width:100%;cursor:pointer}
+#operations-tools button[aria-expanded=true],#operations-tools button:hover,#operations-tools #play-drill{border-color:#64d6c6;color:#7feada;background:#0e302f}
+#operations-tools button:disabled{opacity:.55}
+#operations-tools section{padding-top:16px;margin-top:12px;border-top:1px solid #28394c}
+#operations-tools h3,#operations-tools h4{margin:8px 0 12px}
+#operations-tools p,#incident-list,#gps-freshness:not(:empty){font-size:13px;color:#afc2d7;line-height:1.6;margin:8px 0}
+#operations-tools #gps-freshness:not(:empty),#operations-tools [data-issue=true],#operations-tools #drill h3{color:#ffd08c}
+#source-list,.drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px;margin:12px 0}
+#source-list>div,.drill-grid>div{border:1px solid #263d52;border-radius:10px;padding:12px;line-height:1.5;color:#b1c6da;font-size:13px}
+#source-list b,.drill-grid strong{display:block;color:#eff7ff;font-size:14px}
+#source-list span{display:block;color:#80dece}
+#operations-tools progress{width:100%;height:8px;accent-color:#f1c276}
+#incident-list{padding-left:22px;max-height:200px;overflow:auto}
+#log-table{max-height:320px;overflow:auto}
+#log-table table{border-collapse:collapse;font-size:13px;width:100%;white-space:nowrap}
+#log-table td,#log-table th{padding:9px;text-align:left;border-bottom:1px solid #24384d}
+#log-table th{position:sticky;top:0;background:#142639}
+@media(max-width:600px){#health-summary{width:100%}#operations-tools{padding:12px}#operations-tools button{font-size:13px;flex:1;padding:8px}#drill button{margin-bottom:5px}}

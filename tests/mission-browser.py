@@ -11,11 +11,14 @@ mission = {}
 backup = {}
 signals = {}
 errors = []
+version = None
 
 
 def router(route):
     url = urlparse(route.request.url)
     if url.hostname == "localhost":
+        if url.path=="/version.json" and version:
+            return route.fulfill(json=version)
         if url.path=="/data/countdown.json" and backup:
             return route.fulfill(json=backup)
         path = (root / url.path.lstrip("/")).resolve()
@@ -48,6 +51,11 @@ with sync_playwright() as pw:
         assert not errors, errors
     load("index")
     check("#countdown-status-text","Sin próxima")
+    check("#app-version","Al día")
+    version={"version":"1.0.1","build":101}
+    page.get_by_role("button",name="Comprobar versión").click()
+    check("#app-version","Disponible 1.0.1")
+    version=None
     check("#vuelos","24 Starlink V3")
     check("#vehiculos","Recuperación")
     load("historial")
@@ -62,6 +70,39 @@ with sync_playwright() as pw:
     check("#mission-state","COMPLETADA")
     check("#ship-telemetry-recovery","Captura")
     print("Archive, catalogues and documents OK")
+    def panel(key):
+        page.locator(f'button[data-panel="{key}"]').click()
+        expect(page.locator("#"+key)).to_be_visible()
+        assert page.locator("#operations-tools").evaluate("e=> e.scrollWidth<=e.clientWidth+1")
+    panel("drill")
+    page.locator("#play-drill").click()
+    step(2300)
+    page.locator("#play-drill").click()
+    check("#drill-title","Carga")
+    page.locator("#reset-drill").click()
+    for i in range(1,14):
+        page.locator("#step-drill").click()
+        if i==7:check("#drill-link","interrumpido")
+    check("#drill-link","ambas etapas recuperadas")
+    check("#mission-state","COMPLETADA")
+    panel("archive")
+    check("#log-count","Sin muestras")
+    panel("health")
+    mission={"unexpected":{"new_format":[]}}
+    step()
+    check("#source-list","Formato no reconocido")
+    signals={"stardash.live":{"unknown_rows":[123]}}
+    page.locator("#probe").click()
+    expect(page.locator("#probe")).to_be_enabled()
+    check("#source-list","StarDash")
+    mission={}
+    signals={"stardash.live":{"samples":[]}}
+    page.locator("#probe").click()
+    step()
+    check("#incident-list","Respuesta recuperada")
+    check("#source-list","Sin muestras")
+    signals.clear()
+    print("Version detection, isolated rehearsal, diagnostics and schema recovery OK")
     now=int(page.evaluate("Date.now()")/1000)
     backup={"flight":17,"id":"abc","phase":"scheduled","target":(now+300)*1000,
             "checked_at":page.evaluate("new Date().toISOString()")}
@@ -127,6 +168,7 @@ with sync_playwright() as pw:
     mission={}
     step(125000)
     check("#mission-state","PERDIDA")
+    check("#gps-freshness","última muestra")
     check("#ship-altitude","—")
     check("#booster-telemetry-altitude","—")
     timestamp=page.evaluate("Date.now()")/1000
@@ -139,5 +181,19 @@ with sync_playwright() as pw:
     check("#mission-state","COMPLETADA")
     check("#ship-altitude","—")
     print("GPS isolation, merging, expiry, loss, return and completion OK")
+    signals.clear()
+    load("mission")
+    panel("archive")
+    check("#log-count","3 de 3 muestras")
+    check("#log-table","Ship 46")
+    check("#log-table","Booster 25")
+    page.locator("#log-stage").select_option("booster")
+    check("#log-count","1 de 1 muestras")
+    with page.expect_download() as downloaded:
+        page.locator("#export-gps").click()
+    csv=Path(downloaded.value.path()).read_text()
+    assert "Booster 25" in csv and "Ship 46" not in csv and "Ship 42" not in csv
+    assert "Ship 42" not in page.locator("#log-table").inner_text()
+    print("Persistent GPS, per-stage filter and CSV verified OK")
     assert not errors,errors
     browser.close()

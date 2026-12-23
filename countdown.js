@@ -11,6 +11,9 @@
   const idOf = m => m.CorrelationId || m.correlationId || m.correlationID;
   function select(data, hint = {}) {
     if (!data || typeof data !== "object") throw Error("Formato de SpaceX no válido");
+    const entries=Object.entries(data);
+    const recognized=m=>m && typeof m==="object" && ["TZeroLaunchDate","TZeroValue","TZeroPaused","PrimaryLaunchDate","Status","status","IsCancelled","Cancelled","IsCanceled"].some(key=>key in m);
+    if(entries.length && !entries.some(([,m])=>recognized(m)))throw Error("Formato de SpaceX no válido");
     const choices = [];
     for (const [key,m] of Object.entries(data)) {
       if (!m || typeof m !== "object") continue;
@@ -23,6 +26,9 @@
       const raw = m.TZeroLaunchDate;
       const sec = Number(raw?.Seconds ?? raw);
       const target = sec >= 1700000000 && sec < 4102444800 && m.TZeroStale !== true ? sec*1000 : null;
+      if((raw!=null && (!Number.isFinite(sec) || sec<1700000000 || sec>=4102444800)) ||
+        (m.TZeroPaused!=null && typeof m.TZeroPaused!=="boolean") || !recognized(m))
+        throw Error("Formato de SpaceX no válido");
       const phase = m.IsCancelled || m.IsCanceled || m.Cancelled || /^(cancelled|canceled|scrubbed)$/.test(status) ? "cancelled"
         : /^(completed|finished)$/.test(status) ? "completed"
         : /^(launched|in flight|in_flight)$/.test(status) ? "launched"
@@ -94,7 +100,7 @@
     const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60]
       .map(n=>left==null?"--":String(Math.floor(n)).padStart(2,"0"));
     ["days","hours","minutes","seconds"].forEach((k,i)=>put("#count-"+k,parts[i]));
-    s.label=labels[s.phase]+(s.disconnected?" · sin actualización":s.cached?" · respaldo":"");
+    s.label=(s.formatError?"Formato de SpaceX no reconocido":labels[s.phase])+(s.disconnected?" · sin actualización":s.cached?" · respaldo":"");
     s.clock=left==null?"":parts.join(":");
     s.date=s.target?madrid.format(s.target)+" · Madrid":"";
     put(".orbit-core strong",s.flight||"—");
@@ -129,8 +135,13 @@
           next={flight:backup.flight,id:backup.id,phase};
         }
         next.checked=Date.now();
-      }catch{
+        window.trackerOps?.report("SpaceX · T-0","Conectada",next.flight?"Flight "+next.flight:"Sin próxima misión identificada");
+      }catch(error){
+        const reason=live.status==="rejected"?live.reason:error;
+        const malformed=reason instanceof SyntaxError || /Formato/.test(reason?.message);
+        window.trackerOps?.report("SpaceX · T-0",malformed?"Formato no reconocido":"Sin conexión",reason?.message||"Sin respuesta",true);
         next=recent && backup.phase ? {...backup,checked,cached:true} : {phase:"offline",flight:state.flight,id:state.id};
+        if(malformed && !next.cached)next.formatError=true;
       }
       state=reconcile(next,state,Date.now());
       try{sessionStorage.setItem("attempt",JSON.stringify({...state,savedAt:Date.now()}));}catch{}

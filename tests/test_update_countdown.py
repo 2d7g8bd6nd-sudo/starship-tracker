@@ -21,7 +21,7 @@ class CountdownTests(unittest.TestCase):
         self.assertEqual(resolve([row], {})["phase"], "pending")
 
     def test_ignore_past_and_other_payloads(self):
-        self.assertEqual(resolve([{"Name":"Starship Flight 16"},{"Name":"Falcon 9"}], {})["phase"],"waiting")
+        self.assertEqual(resolve([{"Name":"Starship Flight 16","Status":"completed"},{"Name":"Falcon 9"}], {})["phase"],"waiting")
         with self.assertRaises(ValueError):
             resolve("invalid", {})
 
@@ -50,3 +50,10 @@ class CountdownTests(unittest.TestCase):
     def test_duplicate_active_attempts_are_ambiguous(self):
         record = {"Name":"Starship Flight 17","TZeroLaunchDate":4000000000}
         self.assertEqual(resolve([record, record], {})["phase"], "unverified")
+
+    def test_detect_upstream_format_changes(self):
+        for payload in [{"new_envelope":{"launches":[]}},
+                        [{"Name":"Starship Flight 17","TZeroLaunchDate":{"new":123}}],
+                        [{"Name":"Starship Flight 17","TZeroPaused":"false"}]]:
+            with self.assertRaises(RuntimeError):
+                resolve(payload, {})

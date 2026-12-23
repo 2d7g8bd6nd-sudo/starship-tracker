@@ -84,3 +84,7 @@ assert.ok(alertsPage.includes('<body class="alerts-redesign">'), "alerts page mu
 assert.ok(alertsPage.includes("AUTO-GUARDADO") && !alertsPage.includes('id="save-alert-prefs"'), "alert preferences must auto-save without a redundant save button");
 assert.ok(alertsScript.includes('input.addEventListener("change"') && alertsScript.includes("localStorage.setItem(STORAGE_KEY,JSON.stringify(prefs))") && alertsScript.includes("updatePreferenceSummary"), "alert preferences must auto-save and summarize selection on change");
 assert.ok(read("styles.css").includes(".alerts-redesign .alerts-grid{grid-template-columns:1.05fr .95fr;"), "alert center must use a clear desktop layout");
+const release=JSON.parse(read("version.json"));
+assert.ok(read("nav.js").includes('version="'+release.version+'"') && read("nav.js").includes('build='+release.build+','));
+assert.ok(sw.includes('starship-tracker-v'+release.build+'"'));
+assert.ok(sw.includes('"./mission-tools.js"') && sw.includes('"./mission-tools.css"'));
