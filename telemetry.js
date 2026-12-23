@@ -374,7 +374,7 @@
     const rows=[...lastGood.values()].map(v=>({...v,age:ageSeconds(v.gps)}))
       .filter(v=>v.age<=120);
     const source=rows.map(v=>v.kind+" · "+v.source).join(" / ");
-    window.gpsStatus={flight:current,live:!!rows.length,lost:!rows.length && !!lastSeen,
+    window.gpsStatus={flight:current,stages:rows.map(v=>v.kind),live:!!rows.length,lost:!rows.length && !!lastSeen,
       last:lastSeen?new Date(lastSeen).toISOString():""};
     render(rows,source||"Sin señal reciente","",lastDiagnostics);
     window.dispatchEvent(new Event("gpschange"));

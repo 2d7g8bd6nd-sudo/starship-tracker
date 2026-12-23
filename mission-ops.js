@@ -68,8 +68,9 @@
     put("#mission-target-window",archive?"Ambas etapas recuperadas":s.date||s.label);
     put("#mission-state",phase);
     put(".mission-status-panel .panel-tag",phase);
-    put(".recent-events-head span",archive?"VERIFICADOS":"POR CONFIRMAR");
-    put(".mission-status-panel .no-events span",archive?"21 dic · Captura del Booster y despliegue de 24 Starlink V3. 22 dic · Captura de la Ship.":"Consulta el informe de SpaceX para confirmar los hitos.");
+    const signal=gps?.live?"Muestras GPS recientes · "+gps.stages.join(" y ")+" · "+new Date(gps.last).toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid"})+" Madrid":gps?.lost?"GPS interrumpido · resultados sin confirmar":"";
+    put(".recent-events-head span",archive?"VERIFICADOS":signal?"SEÑAL GPS":"POR CONFIRMAR");
+    put(".mission-status-panel .no-events span",archive?"21 dic · Captura del Booster y despliegue de 24 Starlink V3. 22 dic · Captura de la Ship.":signal||"Consulta el informe de SpaceX para confirmar los hitos.");
     put(".upcoming-panel h2",archive?"Hitos de Flight 16":"Hitos de misión");
     put(".upcoming-panel .panel-tag",archive?"CONFIRMADOS":"REFERENCIA");
     q(".mission-footer-actions a").href=archive?"https://www.spacex.com/launches/starship-flight-16":"https://www.spacex.com/launches/";

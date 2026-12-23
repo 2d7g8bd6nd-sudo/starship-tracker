@@ -18,6 +18,20 @@ const flights=(v.flights||[]).map(x=>{const match=x.name.match(/Flight (\d+)/);c
 const tests=(v.tests||[]).map(testCard).join("")||'<p class="data-note">Todavía no hay pruebas vinculadas a esta unidad en el catálogo. Esto no significa que no haya realizado ensayos.</p>';
 root.innerHTML='<div class="vehicle-detail-heading"><div class="symbol">'+(v.type==="booster"?"B":"S")+'</div><div><p class="eyebrow">'+(v.type==="booster"?"SUPER HEAVY · BOOSTER":"STARSHIP · SHIP")+'</p><h1>'+esc(v.id)+'</h1><p class="section-lead">'+esc(v.summary)+'</p><span class="state">'+esc(v.status)+'</span></div></div><div class="vehicle-detail-stats"><article><span>Fase registrada</span><strong>'+esc(v.phase)+'</strong></article><article><span>Última ubicación registrada</span><strong>'+esc(v.location)+'</strong></article><article><span>Estado de ensamblaje</span><strong>'+(v.built?"Ensamblaje completo / vehículo integrado":"Fabricación o estructura incompleta")+'</strong></article><article><span>Nivel de evidencia</span><strong>'+esc(v.evidence)+'</strong></article></div><section class="vehicle-detail-section"><p class="eyebrow">VEHICLE TIMELINE</p><h2>Historial de fabricación y pruebas</h2><div class="vehicle-detail-timeline">'+(milestones||'<p class="data-note">No hay hitos registrados.</p>')+'</div></section><section class="vehicle-detail-section"><p class="eyebrow">TEST ARCHIVE</p><h2>Pruebas vinculadas a '+esc(v.id)+'</h2><p class="section-lead">Ensayos asociados a esta unidad, con enlaces a las publicaciones originales y distinción entre confirmación oficial y seguimiento independiente.</p><div class="vehicle-tests">'+tests+'</div></section><section class="vehicle-detail-section"><p class="eyebrow">MISSION RECORD</p><h2>Vuelos y asignaciones</h2><div class="vehicle-detail-timeline">'+flights+'</div></section><section class="vehicle-detail-section"><p class="eyebrow">SOURCE TRACEABILITY</p><h2>Fuentes y fiabilidad</h2><div class="notice"><b>Cómo interpretar esta ficha</b><p>'+esc(catalogue.disclaimer)+'</p><p>La ausencia de un evento en esta ficha no demuestra que no haya ocurrido.</p><p>'+link(v.source,"Abrir fuente de seguimiento")+'</p><p>Última revisión del catálogo: '+esc(catalogue.updated_at)+'</p></div></section>';
 document.title=v.id+" · STARSHIP TRACKER";
+const panel=document.createElement("section");
+panel.className="notice";
+panel.textContent="Buscando menciones oficiales…";
+root.append(panel);
+async function updateActivity(){
+ try{
+  const feed=await window.trackerData("updates");
+  const rows=feed.items.filter(item=>activity(item)?.ids.includes(v.id)&&/^https:\/\//.test(item.url));
+  panel.innerHTML="<h3>Menciones oficiales · "+esc(v.id)+"</h3><p>Registro del "+esc(feed.generated_at?.slice(0,10))+" · "+esc(feed.status)+". Una mención puede referirse a un plan o a una operación anterior.</p>"+
+    (rows.slice(0,6).map(item=>"<p>"+esc(activity(item).label)+" · "+esc(item.source)+" · "+esc(item.date)+"<br>"+link(item.url,item.title)+"</p>").join("")||"<p>Sin coincidencias en este registro.</p>");
+ }catch{panel.textContent="No se pudo consultar la actividad oficial.";}
+}
+updateActivity();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateActivity();});
 if(location.hash){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));}
 if(v.tests?.some(t=>t.xPostId)){const load=()=>{if(window.twttr?.widgets?.load)window.twttr.widgets.load(root);};if(window.twttr?.widgets){load();}else{const script=document.createElement("script");script.src="https://platform.twitter.com/widgets.js";script.async=true;script.onload=load;document.head.appendChild(script);}}
 }catch(e){root.innerHTML='<article class="notice"><b>No se pudo cargar el expediente</b><p>'+esc(e.message)+'</p><p>Comprueba la conexión e inténtalo de nuevo.</p></article>';}

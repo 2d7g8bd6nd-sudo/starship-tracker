@@ -79,15 +79,19 @@ async function renderFeed(){
    if(detail)detail.textContent="Estado del feed: "+String(feed.status||"desconocido").toUpperCase()+" · intervalo previsto: "+(feed.interval_hours||3)+" h";
   }
   renderSources(feed.sources);
+  const coverage=document.querySelector("#coverage");
+  const channels=feed.sources.filter(s=>/FAA|NAVCEN/.test(s.name));
+  coverage.textContent=(feed.status==="actualización atrasada"?"Registro atrasado · ":"")+channels.map(s=>s.name+" · "+statusLabel(s.status)).join(" / ")+". La falta de avisos no confirma que la zona esté libre.";
+  coverage.hidden=false;
   const prefs=loadPrefs();
-  const items=feed.items.filter(item=>prefs[preferenceForCategory(item.category)]!==false);
+  const items=feed.items.filter(item=>prefs[activity(item)?.category||preferenceForCategory(item.category)]!==false);
   if(count)count.textContent=items.length+" REGISTROS";
   if(!items.length){
    target.innerHTML='<div class="empty-alerts"><span>◎</span><h3>No hay novedades para tus filtros</h3><p>El feed está disponible, pero no contiene entradas que coincidan con los temas seleccionados.</p></div>';
    return;
   }
   target.innerHTML=items.slice(0,40).map(item=>
-   '<article class="alert-feed-item"><div class="alert-feed-meta"><span>'+escapeHTML(item.source)+'</span><span>'+escapeHTML(item.level||"FUENTE")+'</span><time>'+formatDate(item.date)+'</time></div><h3>'+escapeHTML(item.title)+'</h3><p>'+escapeHTML(item.summary)+'</p>'+(item.url?'<a href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener">Consultar fuente original ↗</a>':"")+'</article>'
+   '<article class="alert-feed-item"><div class="alert-feed-meta"><span>'+escapeHTML(item.source)+'</span><span>'+escapeHTML(activity(item)?.label||item.level||"FUENTE")+'</span><time>'+formatDate(item.date)+'</time></div><h3>'+escapeHTML(item.title)+'</h3><p>'+escapeHTML(item.summary)+'</p>'+(item.url?'<a href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener">Consultar fuente original ↗</a>':"")+'</article>'
   ).join("");
  }catch(error){
   const count=document.querySelector("#feed-count");
@@ -98,3 +102,5 @@ async function renderFeed(){
  }
 }
 renderFeed();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderFeed();});
+setInterval(()=>{if(!document.hidden)renderFeed();},300000);

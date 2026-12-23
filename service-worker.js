@@ -1,5 +1,5 @@
 const CACHE="starship-tracker-v200";
-const ASSETS=["./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
+const ASSETS=["./push.js","./activity.js","./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
   // Los fallos de descarga de una foto no bloquean la instalación de la aplicación.
   const optional=asset=>asset.startsWith("./photos/")||asset.startsWith("./data/");
@@ -39,5 +39,22 @@ self.addEventListener("fetch",event=>{
    }
    return new Response("Contenido no disponible sin conexión.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
   }
+ })());
+});
+self.addEventListener("push",event=>{
+ let data={};
+ try{data=event.data?.json()||{};}catch{}
+ event.waitUntil(self.registration.showNotification("Starship Tracker",{
+  body:String(data.title||"Hay novedades en el centro de alertas.").slice(0,180),
+  tag:String(data.id||"tracker").slice(0,128),icon:"./icon.svg"
+ }));
+});
+self.addEventListener("notificationclick",event=>{
+ event.notification.close();
+ const target=new URL("alertas.html",self.registration.scope).href;
+ event.waitUntil((async()=>{
+   const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+   const page=pages.find(p=>p.url===target);
+   return page?page.focus():self.clients.openWindow(target);
  })());
 });
