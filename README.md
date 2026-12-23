@@ -76,3 +76,9 @@ Pruebas adicionales con respuestas controladas
     node tests/record.cjs
     node tests/push.cjs
     python tests/operations-browser.py
+
+## Raptor y Starship 3D
+
+La página `raptor.html` compara motores y vehículos por separado. El visor usa mallas tridimensionales originales, proyección ortográfica y un búfer de profundidad local. No requiere CDN. Las fuentes y sus límites figuran al pie de la página. Las versiones de nave no equivalen a generaciones de motor. Las estadísticas no constituyen un inventario por número de serie.
+
+Prueba sin red con Playwright y Chromium mediante `python tests/raptor-browser.py`.
