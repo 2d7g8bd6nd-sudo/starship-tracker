@@ -1,0 +1,13 @@
+#health article,#weather article,#movement article{padding:10px 0}
+#health article{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#health small{text-align:right}
+#health [data-ok=true] small,#time,#municipal strong{color:var(--accent)}
+#health [data-ok=false] small,.stale{color:#ffbf75}
+.day #health [data-ok=false] small,.day .stale{color:#934615}
+#video iframe,#sat iframe{width:100%;border:0;border-radius:12px;margin:12px 0;aspect-ratio:16/9}
+#sat iframe{min-height:320px}
+#time{font-variant-numeric:tabular-nums}
+#unit{max-width:100%}
+#last,#asof{font-size:.88rem}
+#places button[aria-pressed=true],[data-cam][aria-pressed=true]{background:#79f1d4;color:#071521}
+#municipal summary{margin-block:12px}

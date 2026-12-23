@@ -12,6 +12,7 @@
        const point=(a,r,y)=>[x+r*S(a),y,z+r*C(a)];
        for(let j=0;j<n;j++){
          const a=j*tau/n,t=(j+1)*tau/n,mid=(a+t)/2;
+         if(view==="tanks"&&material==="skin"&&C(mid)>.14)continue;
          const mat=material==="skin"?(C(mid)<-.12?"tile":"steel"):material;
          quad(point(a,r0,y0),point(t,r0,y0),point(t,r1,y1),point(a,r1,y1),mat,mid,1-.16*Math.min(1,Math.abs(r1-r0)/(Math.abs(y1-y0)+.01)));
        }
@@ -22,6 +23,30 @@
      const f=face(thickness),g=face(-thickness);
      quad(...f,mat,angle+Math.PI/2);quad(...g,mat,angle-Math.PI/2);
      for(let i=0;i<4;i++){const j=(i+1)%4;quad(f[i],g[i],g[j],f[j],"rim",angle);}
+   }
+   if(view==="engine"){
+     const vacuum=v===4, radius=vacuum?1.12:.65;
+     shell([[0,radius],[.17,radius*.98],[.55,radius*.87],[1.04,radius*.52],[1.26,.17],[1.6,.24],[1.74,.22]],"nozzle");
+     shell([[0,radius],[0,radius-.045]],"edge");
+     shell([[0,radius-.045],[.55,.8*radius],[1.22,.13],[1.24,0]],"dark");
+     for(const [y,r] of [[.06,radius],[.18,radius*.98],[1.34,.193],[1.57,.246],[1.72,.24],[2.65,.45]])
+       shell([[y,r+.012],[y+.033,r+.012]],"edge");
+     shell([[1.74,.22],[1.83,.38],[2.45,.38],[2.62,.31],[2.65,.49],[2.74,.49],[2.74,0]],"steel");
+     for(const side of [-1,1]){
+       shell([[1.7,.1],[1.88,.18],[2.04,.21],[2.29,.21],[2.52,.11],[2.73,.11],[2.75,0]],"rim",24,side*.37,0);
+       shell([[2.03,.22],[2.09,.22]],"edge",24,side*.37,0);
+     }
+     const pipes=[0,19,11,4,5][v];
+     for(let i=0;i<pipes;i++){
+       const a=tau*i/pipes,r=.43+.075*C(i*3),x=r*S(a),z=r*C(a);
+       shell([[1.37+.25*S(i),.022],[1.55,.038],[2.26+.2*C(i),.038],[2.47+.15*C(i),.022]],i%3?"steel":"copper",10,x,z);
+     }
+     return mesh;
+   }
+   if(view==="tanks"){
+     const split=h*.39;
+     for(const [low,high,material] of [[3,split,"oxygen"],[split,h-18,"fuel"]])
+       shell([[low,0],[low+.45,2.7],[low+1.7,4.14],[high-1.6,4.14],[high-.44,2.7],[high,0]],material);
    }
    const profile=[[base+.35,4.5],[base+h-16,4.5]];
    for(let i=1;i<=16;i++)profile.push([base+h-16+i,4.5*(1-(i/16)**2.1)**.69]);
@@ -52,6 +77,7 @@
      bell(tau*(i+.5)/3,1.07,.65,base+.25,20);
    }
    if(stack){
+     const firstBoosterFace=mesh.length;
      shell([[1.7,4.5],[b-2.2,4.5]],"steel");
      shell([[b-2.2,4.5],[b+.35,4.5]],"dark");
      for(let i=0;i<30;i++)shellStrip(i);
@@ -69,6 +95,7 @@
      }
      for(const [count,r] of [[3,.78],[10,2.1],[20,3.8]])
        for(let i=0;i<count;i++)bell(i*tau/count,r,.56,0,8);
+     for(let j=firstBoosterFace;j<mesh.length;j++)mesh[j].booster=true;
    }
    return mesh;
  }
@@ -80,11 +107,12 @@
    const ctx=canvas.getContext("2d"),im=ctx.createImageData(w,h),pixels=im.data;
    const depth=new Float32Array(w*h).fill(-Infinity);
    const slice=w/models.length,stack=view==="stack",bottom=view==="base";
-   const extent=stack?124.4:52.1,scale=Math.min(slice/19.5,h/(bottom?19:extent+6))*zoom;
+   const config=models[0]||{},extent=config.extent||(stack?124.4:52.1);
+   const scale=Math.min(slice/(config.width||19.5),h/(config.height||(bottom?19:extent+6)))*zoom;
    const shift=framing*Math.max(0,(extent*Math.abs(C(pitch))+18*Math.abs(S(pitch)))*scale-h+24)/2;
    const ca=C(yaw),sa=S(yaw),cp=C(pitch),sp=S(pitch);
    let left,right;
-   function triangle(a,b,c,color,skin){
+   function triangle(a,b,c,color,skin,tint){
      const x0=Math.max(left,Math.floor(Math.min(a[0],b[0],c[0]))),x1=Math.min(right,Math.ceil(Math.max(a[0],b[0],c[0])));
      const y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),y1=Math.min(h,Math.ceil(Math.max(a[1],b[1],c[1])));
      const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1],det=bx*cy-cx*by;
@@ -106,7 +134,7 @@
            light*=((x/scale*2.7+(row%2)*.5)%1<.1||m*3-row<.12)?.7:1;
          }
        }
-       pixels[k*4]=light*.9;pixels[k*4+1]=light*.97;pixels[k*4+2]=light+6;pixels[k*4+3]=255;
+       pixels[k*4]=light*tint[0];pixels[k*4+1]=light*tint[1];pixels[k*4+2]=light*tint[2]+6;pixels[k*4+3]=255;
      }
    }
    models.forEach(({mesh},i)=>{
@@ -119,10 +147,11 @@
        const angle=f.angle+yaw,l=Math.max(0,C(angle+.65)),spec=l**14;
        const steel=67+88*l+96*spec+70*Math.max(0,C(angle-1.13))**22;
        const mat=f.material;
-       const light=({steel,tile:28+24*l,fin:55+98*l,rim:steel*.69,nozzle:steel*.62,dark:14+11*l,edge:211})[mat]*f.gain;
+       const light=({oxygen:steel+32,fuel:steel+32,copper:steel+16,steel,tile:28+24*l,fin:55+98*l,rim:steel*.69,nozzle:steel*.62,dark:14+11*l,edge:211})[mat]*f.gain;
        const points=f.points.map(transform),skin=mat==="steel"?1:mat==="tile"?2:0;
-       triangle(points[0],points[1],points[2],light,skin);
-       triangle(points[2],points[3],points[0],light,skin);
+       const tint=mat==="oxygen"?[.21,.64,1.18]:mat==="fuel"?[.22,1.12,.8]:mat==="copper"?[1.2,.69,.34]:[.9,.97,1];
+       triangle(points[0],points[1],points[2],light,skin,tint);
+       triangle(points[2],points[3],points[0],light,skin,tint);
      }
    });
    ctx.putImageData(im,0,0);

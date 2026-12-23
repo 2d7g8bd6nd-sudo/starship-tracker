@@ -5,4 +5,15 @@ workers_dev = true
 
 [vars]
 # Replace with the exact origin serving the tracker, without a trailing slash.
-ALLOWED_ORIGIN = "https://TU-USUARIO.github.io"
+ALLOWED_ORIGIN = "https://2d7g8bd6nd-sudo.github.io"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "ARCHIVE"
+class_name = "Archive"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Archive"]

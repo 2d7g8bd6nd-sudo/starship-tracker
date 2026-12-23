@@ -168,12 +168,9 @@ jobs:
         continue-on-error: true
         run: |
           python - <<'PYTHON'
-          import datetime as dt, json
-          from scripts.update_airspace import OUT, URL, save, fetch
-          last = dt.datetime.fromisoformat(json.loads(OUT.read_text())["checked_at"])
-          age = (dt.datetime.now(dt.timezone.utc) - last).total_seconds()
-          if age < 0 or age >= 900:
-              save(json.loads(fetch(URL, "application/json")))
+          from scripts.update_airspace import refresh
+          if not refresh(interval=900):
+              raise SystemExit("Actualización parcial de la FAA o Starbase")
           PYTHON
 
       - name: Check document age
@@ -225,7 +222,7 @@ jobs:
         id: notifications
         if: vars.ENABLE_PERSONAL_PUSH == 'true' && vars.VAPID_PUBLIC != '' && github.event_name == 'schedule'
         run: |
-          node -e 'const read=path=>Object.fromEntries(["updates","countdown","airspace"].map(k=>[k,JSON.parse(require("fs").readFileSync(path+"/"+k+".json"))])); if(require("./scripts/dispatch.cjs")(read(process.env.RUNNER_TEMP+"/previous"),read("data")).length)console.log("changed=true")' >> "$GITHUB_OUTPUT"
+          node -e 'const read=path=>Object.fromEntries(["updates","countdown","airspace"].map(k=>[k,JSON.parse(require("fs").readFileSync(path+"/"+k+".json"))])); if(require("./scripts/dispatch.cjs")(read(process.env.RUNNER_TEMP+"/previous"),read("data"),Date.now(),["launch","air","access","news"]).length)console.log("changed=true")' >> "$GITHUB_OUTPUT"
       - name: Install personal push sender
         if: steps.notifications.outputs.changed == 'true'
         run: npm install --ignore-scripts --no-save --no-audit --no-fund web-push@3.6.7

@@ -1,0 +1,43 @@
+name: Comprobar clientes móviles sin publicar
+on:
+  push:
+    branches: [prep/v2.1-starbase]
+    paths: ['native/**', '.github/workflows/mobile-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar app y extensión en el SDK del simulador
+        working-directory: native/ios
+        run: |
+          set -euo pipefail
+          command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+          xcodebuild -project StarshipTracker.xcodeproj -scheme Tracker -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO build
+          app="$RUNNER_TEMP/Build/Build/Products/Debug-iphonesimulator/Tracker.app"
+          test -d "$app/PlugIns/TrackerWidgets.appex"
+          test "$(plutil -extract NSSupportsLiveActivities raw "$app/Info.plist")" = true
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - working-directory: native/android
+        run: gradle :app:assembleDebug --no-daemon

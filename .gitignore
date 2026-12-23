@@ -1,2 +1,12 @@
 flight-*.ndjson
 __pycache__/
+.env
+*.private.json
+*.env
+screens/
+.wrangler/
+.dev.vars*
+.gradle/
+local.properties
+*.jks
+*.apk

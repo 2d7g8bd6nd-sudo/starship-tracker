@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<title>Starbase en directo · STARSHIP TRACKER</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./operations.css">
+<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./base.css"></head>
+<body class="operations">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="hamb" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+</svg><header class="tracker-header"><a class="tracker-brand" href="./index.html"><svg><use href="#logo"/></svg>STARSHIP TRACKER</a>
+<nav aria-label="Principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vuelos">Vuelos</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./platforms.html">Plataformas</a></nav>
+<div class="headtools"><button id="site-search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button class="menu-toggle" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
+<dialog id="site-menu" aria-labelledby="menu-title">
+<div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
+<a href="./index.html">Inicio</a>
+<a href="./explorar.html#buscador">Buscar y favoritos</a>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./mission.html">Vuelo en directo</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./platforms.html">Plataformas de lanzamiento</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./explorar.html#avisos">Avisos y documentación</a>
+<a href="./explorar.html#fuentes">Fuentes oficiales</a>
+<a href="./explorar.html#evidencia">Fiabilidad de datos</a>
+<a href="./explorar.html#calidad-datos">Control de calidad</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./starbase.html">Starbase en directo</a>
+<a href="./raptor.html">Raptor y Starship 3D</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<details><summary>Fotos de archivo y licencias</summary>
+<p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
+<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:SpaceX_Starship_during_IFT-5.jpg">Starship en vuelo · Steve Jurvetson</a>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_Booster_Landing_on_Mechzilla_(54064036815).jpg">Captura del booster · Steve Jurvetson</a>
+<a href="https://creativecommons.org/licenses/by/2.0/">Ambas fotografías · CC BY 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:Sunset_from_the_ISS.JPG">Atardecer desde la ISS · NASA</a>
+</details></dialog>
+<main id="main-content">
+<div class="mast"><small>BOCA CHICA &nbsp; / &nbsp; TEXAS</small><h1>Starbase</h1>
+<nav><a href="#access">Accesos</a><a href="#cameras">Cámaras</a><a href="#map">Mapa</a><a href="#yard">Vehículos</a><a href="#regulatory">Permisos</a></nav></div>
+<section><small>PRÓXIMA MISIÓN</small><h2 id="window">Consultando SpaceX…</h2>
+<p id="time"></p><div id="weather"></div><a href="https://forecast.weather.gov/MapClick.php?lat=25.997&amp;lon=-97.156">Previsión del NWS ↗</a> · <a href="./mission.html">Mission Control →</a></section>
+<div class="columns"><section id="access"><h2>Carretera y playa</h2>
+<div id="municipal">Consultando registro…</div>
+<p>Consulta los horarios y posibles revocaciones en la fuente antes de desplazarte.</p>
+<a href="https://www.starbase.texas.gov/beach-road-access">Avisos del Ayuntamiento ↗</a></section>
+<section><h2>Estado de las fuentes</h2><p id="last"></p><button id="refresh">Actualizar</button>
+<div id="health" aria-live="polite"></div><a href="./mission.html#operations-tools">Comprobar GPS →</a></section></div>
+<section id="cameras"><h2>Cámaras de Starbase</h2>
+<p>Señales independientes de Avid Space. Se carga YouTube al elegir una cámara. La emisión y la reproducción integrada dependen del canal.</p>
+<button data-cam="BY3XhbTfors">Lab Cam</button> <button data-cam="jy4uGOu7N4g">Rover Cam</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
+<p><a href="https://www.labpadre.com/">Más cámaras en LabPadre ↗</a></p></section>
+<section id="map"><h2>Complejo de Starbase</h2><div id="places"></div><div id="sat" hidden></div>
+<p>Ubicaciones orientativas. La imagen satelital puede ser anterior a los últimos cambios. El estado de una plataforma procede del inventario y no confirma que esté disponible para lanzar.</p>
+<div id="pads"></div><a href="./platforms.html">Ver todas las plataformas →</a></section>
+<section id="yard"><h2>Última ubicación documentada</h2><p id="asof"></p><label>Vehículo <select id="unit"></select></label><div id="movement"></div>
+<p><a href="./operaciones.html#agenda">Calendario de pruebas y movimientos →</a></p></section>
+<section id="regulatory"><h2>FAA y FCC</h2><p>El registro distingue las solicitudes, los documentos ambientales y las autorizaciones de comunicaciones. Solo la autoridad emisora confirma el alcance de cada permiso.</p><div id="notices"></div>
+<a href="./intelligence.html">Revisar cobertura y fuentes →</a></section>
+</main><footer>Starship Tracker · Proyecto independiente</footer>
+<script defer src="./nav.js"></script><script defer src="./countdown.js"></script><script defer src="./base.js"></script></body></html>

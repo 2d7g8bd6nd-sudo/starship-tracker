@@ -1,13 +1,7 @@
 // Unattended recording on an external host. No writes to GitHub.
 const capture=require("./record.cjs");
 const url="https://2d7g8bd6nd-sudo.github.io/starship-tracker/data/countdown.json";
-function select(s,now){
-  const age=now-Date.parse(s.checked_at);
-  if(!Number.isSafeInteger(s.flight)||s.flight<=0||!(age>=0&&age<360000))return null;
-  if(["launched","elapsed"].includes(s.phase))return s.flight;
-  if(s.phase==="scheduled"&&Number.isFinite(s.target)&&s.target-now<=900000&&now-s.target<86400000)return s.flight;
-  return null;
-}
+const select=require("../worker/window.cjs");
 module.exports=select;
 if(require.main===module){
   let active=null,next=0,save;
@@ -23,7 +17,7 @@ if(require.main===module){
       }catch(e){active=null;console.warn("Sin contador verificado",e.message);}
       next=Date.now()+30000;
     }
-    if(active)await capture(active,save);
+    if(active)try{await capture(active,save);}catch(e){console.error("Error de registro",e.message);}
     setTimeout(poll,active?5000:30000);
   })().catch(e=>{console.error(e);process.exitCode=1;});
 }

@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 screens = Path(os.environ.get("TRACKER_SCREENS",root / "screens"))
 screens.mkdir(exist_ok=True)
 pages = ["index", "mission", "historial", "compare", "platforms", "intelligence", "alertas",
-         "raptor", "operaciones", "explorar#vehiculos", "explorar#pruebas", "vehiculo?id=Booster%2024"]
+         "raptor", "operaciones", "starbase", "explorar#vehiculos", "explorar#pruebas", "vehiculo?id=Booster%2024"]
 
 def route(request):
     url = urlparse(request.request.url)

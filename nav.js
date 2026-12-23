@@ -40,7 +40,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=204, version="2.0.4";
+  const build=210, version="2.1.0";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -82,6 +82,11 @@ if(typeof window!=="undefined"&&typeof matchMedia==="function"){
      const news=document.querySelector("#preview .news");
      if(!news)return;
      news.hidden=p.news===false;
+     document.querySelector("#preview .facts").hidden=p.facts===false;
+     const cta=document.querySelector("#preview .cta");
+     const titles=new Map([["mission","Mission Control"],["starbase","Starbase"],["raptor","Raptor 3D"],["operaciones","Operaciones"]]);
+     const page=titles.has(p.action)?p.action:"mission";
+     cta.href="./"+page+".html";cta.firstChild.textContent=titles.get(page)+" ";
      document.getElementById("starred-home")?.remove();
      if(p.favorites){
        const link=document.createElement("a");
