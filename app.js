@@ -186,5 +186,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   const remove=event.target.closest("[data-remove-favorite]");
   if(remove){const id=decodeURIComponent(remove.dataset.removeFavorite);write(read().filter(item=>item.id!==id));renderFavorites()}
  });
+ // The catalogues arrive after the initial render and are rebuilt on filter changes.
+ const observer=new MutationObserver(()=>{
+   renderFavorites();
+   if(input.value.trim())renderSearch();
+ });
+ document.querySelectorAll("#fleet-list,#test-timeline,#flight-list").forEach(list=>observer.observe(list,{childList:true}));
+ window.addEventListener("storage",event=>{if(!event.key||event.key===key)renderFavorites();});
  renderFavorites();
 })();

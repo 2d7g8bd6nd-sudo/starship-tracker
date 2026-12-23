@@ -70,5 +70,7 @@ bindMapLayerButtons();render();initMap();
  const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}};
  const refresh=()=>document.querySelectorAll("[data-favorite]").forEach(b=>{const active=read().some(x=>x&&x.id===b.dataset.favoriteId);b.textContent=active?"★":"☆";b.setAttribute("aria-pressed",String(active));});
  document.addEventListener("click",event=>{const b=event.target.closest("[data-favorite]");if(!b)return;const id=b.dataset.favoriteId,items=read(),exists=items.some(x=>x&&x.id===id);try{localStorage.setItem(key,JSON.stringify(exists?items.filter(x=>x.id!==id):[...items,{id,label:id,type:"Instalación"}]));}catch{}refresh();});
+ new MutationObserver(refresh).observe(list,{childList:true});
+ window.addEventListener("storage",event=>{if(!event.key||event.key===key)refresh();});
  refresh();
 })();

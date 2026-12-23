@@ -107,6 +107,8 @@ jobs:
         run: |
           python scripts/update_airspace.py
           python -c "from scripts.update_data import collect_uscg; print(collect_uscg()[1])"
+      - name: Check public telemetry availability without saving positions
+        run: python tests/feed-health.py
       - name: Live SpaceX read without publication
         run: python scripts/update_countdown.py
   update:
