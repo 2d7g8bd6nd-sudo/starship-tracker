@@ -40,7 +40,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=201, version="2.0.1";
+  const build=204, version="2.0.4";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -72,3 +72,28 @@
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
   check();
 })();
+
+if(typeof window!=="undefined"&&typeof matchMedia==="function"){
+ const system=matchMedia("(prefers-color-scheme: light)");
+ window.trackerTheme=()=>{
+   try{
+     const p=JSON.parse(localStorage.getItem("tracker.preferences")||"{}");
+     document.documentElement.classList.toggle("day",p.theme==="light"||p.theme==="auto"&&system.matches);
+     const news=document.querySelector("#preview .news");
+     if(!news)return;
+     news.hidden=p.news===false;
+     document.getElementById("starred-home")?.remove();
+     if(p.favorites){
+       const link=document.createElement("a");
+       link.id="starred-home";link.href="./explorar.html#buscador";
+       const list=JSON.parse(localStorage.getItem("starship-tracker-favorites-v1")||"[]");
+       link.textContent="☆  "+(list.slice(0,4).map(x=>x.label).join("   ·   ")||"Añadir favoritos")+"  →";
+       news.before(link);
+     }
+   }catch{}
+ };
+ window.trackerTheme();
+ system.addEventListener("change",window.trackerTheme);
+ window.addEventListener("pageshow",window.trackerTheme);
+ window.addEventListener("storage",window.trackerTheme);
+}

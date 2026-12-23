@@ -47,3 +47,6 @@ handlers.notificationclick({notification:{close(){}},waitUntil(task){task.then((
  assert.equal(notices[0][1].tag,"local-test");
  assert.equal(nodes["push-test"].disabled,false);
 })().catch(err=>{console.error(err);process.exitCode=1;});
+assert.deepEqual(changes(old,next,Date.now(),["news"]),["Test"]);
+assert.equal(changes(old,next,Date.now(),["air"]).length,1);
+assert.deepEqual(changes(old,next,Date.now(),[]),[]);

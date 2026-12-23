@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0}
+main,footer{max-width:1160px;margin:auto;padding:20px clamp(14px,4vw,48px) 48px;line-height:1.55}
+.mast{padding:42px 5% 32px;border-radius:22px;background:linear-gradient(90deg,#061321 12%,#06132188),url(./photos/earth.jpg) center/cover;color:white}
+.mast small,main a{color:var(--accent);font-weight:600}
+.mast a,.mast small{color:#79f1d4}
+h1{font-size:clamp(32px,7vw,74px);margin:0;letter-spacing:-.05em}
+main nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+section{padding:clamp(14px,3vw,30px);margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:20px;min-width:0;overflow-wrap:anywhere}
+h2{margin:0 0 16px;letter-spacing:-.035em}
+.columns,#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:0 18px}
+#totals{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+article{border-top:1px solid var(--line);padding:16px 0}
+p,article small{color:var(--muted)}
+article>*{display:block}
+article b{margin:4px 0;font-size:1.06rem}
+main button,main select,main input,main label{color:inherit;max-width:100%;font:inherit;cursor:pointer;accent-color:var(--accent)}
+main button,main select,main label{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;display:inline-block;margin:4px 0}
+main summary{cursor:pointer}
+main button[hidden]{display:none}
+#totals b{font-size:1.9rem;color:var(--accent)}

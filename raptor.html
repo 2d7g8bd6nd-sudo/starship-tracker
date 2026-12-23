@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<title>Raptor y Starship 3D · STARSHIP TRACKER</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./operations.css">
+<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./raptor.css"></head>
+<body class="operations">
+<a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
+<symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="hamb" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20"/></symbol>
+</svg><header class="tracker-header"><a class="tracker-brand" href="./index.html"><svg><use href="#logo"/></svg>STARSHIP TRACKER</a>
+<nav aria-label="Principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vuelos">Vuelos</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./platforms.html">Plataformas</a></nav>
+<div class="headtools"><button id="site-search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button class="menu-toggle" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
+<dialog id="site-menu" aria-labelledby="menu-title">
+<div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
+<a href="./index.html">Inicio</a>
+<a href="./explorar.html#buscador">Buscar y favoritos</a>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./mission.html">Vuelo en directo</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./platforms.html">Plataformas de lanzamiento</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./explorar.html#avisos">Avisos y documentación</a>
+<a href="./explorar.html#fuentes">Fuentes oficiales</a>
+<a href="./explorar.html#evidencia">Fiabilidad de datos</a>
+<a href="./explorar.html#calidad-datos">Control de calidad</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./raptor.html">Raptor y Starship 3D</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<details><summary>Fotos de archivo y licencias</summary>
+<p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
+<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:SpaceX_Starship_during_IFT-5.jpg">Starship en vuelo · Steve Jurvetson</a>
+<a href="https://commons.wikimedia.org/wiki/File:Starship_Booster_Landing_on_Mechzilla_(54064036815).jpg">Captura del booster · Steve Jurvetson</a>
+<a href="https://creativecommons.org/licenses/by/2.0/">Ambas fotografías · CC BY 2.0</a>
+<a href="https://commons.wikimedia.org/wiki/File:Sunset_from_the_ISS.JPG">Atardecer desde la ISS · NASA</a>
+</details></dialog>
+<main id="main-content">
+<div class="intro"><small>INGENIERÍA &nbsp; / &nbsp; 01 — 03</small>
+<h1>Raptor y Starship</h1>
+<nav><a href="#viewer">Comparar en 3D</a><a href="#engines">Motores</a><a href="#sources">Fuentes</a></nav></div>
+<section id="viewer">
+<div class="controls" id="generations" aria-label="Generaciones"><button data-v="0">Las tres</button><button data-v="1">V1</button><button data-v="2">V2</button><button data-v="3">V3</button></div>
+<div class="studio">
+<div class="controls" id="views"><button data-view="ship">Ship</button><button data-view="shield">Escudo</button><button data-view="stack">Con Booster</button><button data-view="base">Toberas</button></div>
+<canvas id="ships" tabindex="0" aria-label="Modelos tridimensionales de Starship. Arrastra para girar o usa las flechas. Usa más y menos para ampliar."></canvas>
+<label id="focus-label" hidden>Encuadre vertical <input type="range" min="-100" max="100" step="1" value="0" id="framing"></label>
+<div id="tags"></div>
+<div class="controls"><button id="spin" aria-pressed="false">Giro automático</button><button id="less" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="reset">Restablecer</button></div>
+</div>
+<p id="guide"></p>
+<div id="progress"></div><div id="specs" aria-live="polite"></div>
+<p>Modelos 3D ilustrativos a escala longitudinal común. La forma de las aletas, las losetas y las instalaciones es aproximada. Las alturas corresponden a configuraciones de referencia y pueden variar entre vuelos. <a href="#sources">Ver fuentes</a></p>
+</section>
+<section id="engines"><small>PROPULSIÓN &nbsp; / &nbsp; METANO Y OXÍGENO LÍQUIDOS</small>
+<h2>Familia Raptor</h2>
+<p>Compara generaciones de motor por separado de las versiones de la nave. El número de una Ship no identifica el modelo de sus motores.</p>
+<div class="controls" id="families"><button data-type="sl">Nivel del mar</button><button data-type="vac">Vacío</button><button data-type="layout">Montaje</button></div>
+<div id="metrics"><label>Comparar por <select id="measure"></select></label>
+<label>Empuje en <select id="units"><option>tf</option><option>kN</option></select></label></div>
+<div id="bars"></div><p id="result" aria-live="polite"></p>
+<div id="cards"></div>
+<p id="method"></p>
+<details><summary>Prototipos y siguientes generaciones</summary>
+<p><b>2019 · Starhopper.</b> El motor SN6 impulsó el primer salto libre del demostrador. <a href="https://starpath.global/news/starhopper-successfully-conducts-debut-boca-chica-hop/">Crónica del ensayo ↗</a></p>
+<p><b>2020 · Primer RVac.</b> SpaceX envió la primera unidad de vacío al banco de pruebas de McGregor. <a href="https://spaceflightnow.com/2020/09/09/after-second-hop-spacex-preps-for-next-phase-of-starship-testing/">Spaceflight Now ↗</a></p>
+<p><b>Raptor 4 · Objetivo anunciado.</b> Se ha hablado de 300 tf al nivel del mar. Se mantiene fuera de las comparaciones de motores construidos hasta disponer de una ficha verificable. <a href="#sources">Referencia secundaria</a></p>
+</details></section>
+<section id="sources"><h2>Fuentes y alcance</h2>
+<p>Catálogo por modelos y variantes funcionales. Las fuentes disponibles no permiten reconstruir la producción, los encendidos ni los fallos de cada número de serie.</p>
+<ul>
+<li><a href="https://www.nationalacademies.org/cdn/materials/a1f3af75-9ea8-40f0-a966-3ae70c7112e0#page=20">SpaceX · Vehicle Summary, pág. 20</a> — alturas y carga de propelente de diseño.</li>
+<li><a href="https://www.spacex.com/vehicles/starship?lv=true">SpaceX · Starship</a> — motores por etapa y ficha de vehículo.</li>
+<li><a href="https://www.spacex.com/launches/starship-flight-7/">SpaceX · Vuelo 7</a> y <a href="https://www.spacex.com/updates/starship-testing-may-2026">rediseño V3</a>.</li>
+<li>SpaceX en X · <a href="https://x.com/SpaceX/status/1819795288116330594">Raptor 1 y 2</a> y <a href="https://x.com/SpaceX/status/1819772716339339664">Raptor 3</a>. Cifras de agosto de 2024 consultadas en la <a href="https://superchargeddaily.com/dispatch/raptor-engines-explained.html">recopilación de Supercharged Daily</a>, que recoge también el objetivo de Raptor 4.</li>
+<li><a href="https://spacelaunchlive.com/engines/raptor-vacuum/">Space Launch Live · RVac</a> — estimaciones y objetivo de vacío. <a href="https://starpath.global/news/musk-outlines-starship-progress-towards-self-sustaining-mars-city/">Starpath · Center y Boost</a>.</li>
+</ul></section></main>
+<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./ship3d.js" defer></script><script src="./raptor.js" defer></script></body></html>

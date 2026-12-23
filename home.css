@@ -68,3 +68,9 @@ footer button{color:var(--mint);padding:8px}
 .hero img{width:47%;object-position:center top}
 .copy{padding-block:4cqw}
 }
+#starred-home{display:block;padding:18px 4%;font-weight:600;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.day body,.day #preview{background:#edf4f8;color:#112336;--line:#c8d6df;--mint:#006658}
+.day header,.day .hero,.day dialog{color:white;--mint:#79f1d4}
+.day #preview :is(.news,.facts,.shortcuts,footer) :is(small,span,p,a,b),.day #preview footer{color:#243a50}
+.day #preview .shortcuts a{background:#fff}
+.day #preview .news :is(time,i){color:#41556b}

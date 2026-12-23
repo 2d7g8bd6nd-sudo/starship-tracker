@@ -131,7 +131,9 @@
             const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.spd ?? candidate.speed ?? candidate.velocity);
             const vehicle = {flight,key:vehicleKey,kind,number,name,lat,lon,alt,gps,
               mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
-              rawSpeed,ecef};
+              rawSpeed,ecef,engines:Array.isArray(candidate.engine_states) &&
+                candidate.engine_states.length<=40 && candidate.engine_states.every(x=>typeof x==="boolean")
+                ?candidate.engine_states:null};
             vehicle.age=ageSeconds(gps);
             if(Number.isFinite(vehicle.age) && gpsDate(gps).getTime()<=Date.now()+5000) rows.push(vehicle);
           }
@@ -157,6 +159,8 @@
         headers: { "Accept": "application/json" }, signal: controller.signal
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
+      if(response.headers?.get?.("X-Tracker-Status")?.toLowerCase()==="stale")
+        throw Error("La pasarela señala que la copia ha caducado");
       return await response.json();
     } finally {
       clearTimeout(timer);
@@ -166,7 +170,7 @@
   async function readFeed(flight) {
     // Optional edge gateway: configure window.STARSHIP_TELEMETRY_GATEWAY_URL
     // before this script is loaded. The gateway itself prioritizes SpaceX feeds.
-    const gatewayUrl = typeof window.STARSHIP_TELEMETRY_GATEWAY_URL === "string"
+    const gatewayUrl = typeof window!=="undefined" && typeof window.STARSHIP_TELEMETRY_GATEWAY_URL === "string"
       ? window.STARSHIP_TELEMETRY_GATEWAY_URL.trim() : "";
     const sources = [
       ...(gatewayUrl.startsWith("https://") ? [{ name: "Pasarela propia · fuentes priorizadas", url: gatewayUrl }] : []),
@@ -181,7 +185,7 @@
         const all=parseDocument(doc);
         const matches=all.filter(v=>!flight || v.flight===flight ||
           (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url) &&
-            ["elapsed","launched"].includes(window.missionClock.phase)));
+            ["elapsed","launched"].includes(globalThis.window?.missionClock?.phase)));
         const rows=matches.filter(v=>v.age<=120);
         const age=matches.reduce((min,v)=>Math.min(min,v.age),Infinity);
         const empty=Object.keys(doc).length===0 || ["samples","vehicles","data","result","feed","tracker","payload"]
@@ -192,7 +196,7 @@
         const detail=rows.length+" válidas de "+all.length+(Number.isFinite(age)?" · antigüedad "+Math.round(age)+" s":"");
         return {name,url,rows,status,detail,issue:unknown||stale,message:name+": "+status+" · "+detail};
       }catch(e){
-        const status=e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
+        const status=e.message==="La pasarela señala que la copia ha caducado"?"Datos atrasados":e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
         return {name,url,rows:[],issue:true,status,detail:e.message,message:name+": "+e.message};
       }
     }));
@@ -211,6 +215,7 @@
     return {reports,rows:[...best.values()],diagnostics:reports.map(r=>r.message)};
   }
 
+  if(typeof module!=="undefined" && module.exports){module.exports={readFeed,gpsDate,derivedSpeed};return;}
   function project(lat,lon){return {x:450+lon*420/180,y:220-lat*210/90};}
   function updateTrail(vehicle) {
     const id = vehicle.kind + "-live-trail";

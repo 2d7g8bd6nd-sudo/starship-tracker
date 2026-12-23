@@ -61,7 +61,9 @@
         url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         credit:"Esri, Maxar, Earthstar Geographics y colaboradores"
       }));
-      viewer.scene.globe.enableLighting=false;
+      viewer.scene.globe.enableLighting=true;
+      if(viewer.clock && Cesium.JulianDate)viewer.clock.currentTime=Cesium.JulianDate.now();
+      if(viewer.clock)viewer.clock.shouldAnimate=true;
       viewer.scene.globe.showGroundAtmosphere=true;
       viewer.scene.skyAtmosphere.show=true;
       viewer.scene.globe.baseColor=Cesium.Color.fromCssColorString("#071522");

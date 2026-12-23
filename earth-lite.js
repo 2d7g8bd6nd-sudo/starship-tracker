@@ -24,6 +24,9 @@
  const images=[];
  let follow=true,pixels,center=-88,tilt=23,flat=false,enabled=false,dirty=true,frame,drag,latest;
  function texture(){
+   const now=new Date(),day=(now-Date.UTC(now.getUTCFullYear(),0,0))/86400000;
+   const declination=23.44*rad*Math.sin(2*Math.PI*(day-81)/365.2422);
+   const noon=180-360*(now.getTime()%86400000)/86400000;
    const out=surface.createImageData(size,size);
    for(let j=0;j<size;j++)for(let i=0;i<size;i++){
      const x=(i+.5-R)/R,y=(R-j-.5)/R,z2=1-x*x-y*y;
@@ -32,7 +35,7 @@
      const u=Math.floor(((lon+540)%360)/360*512);
      const v=Math.floor(256*(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,lat))*rad))/Math.PI));
      const p=4*(u+512*v),k=4*(i+j*size);
-     const z=Math.sqrt(z2),light=.55+.47*z-.29*x+.16*y,rim=(1-z)**3;
+     const z=Math.sqrt(z2),sun=Math.sin(lat*rad)*Math.sin(declination)+Math.cos(lat*rad)*Math.cos(declination)*Math.cos((lon-noon)*rad),light=.26+.76*Math.sqrt(Math.max(0,sun)),rim=(1-z)**3;
      for(let c=0;c<3;c++)out.data[k+c]=pixels[p+c]*light+rim*[48,124,193][c];
      out.data[k+3]=255;
    }
@@ -101,6 +104,7 @@
    tilt=Math.min(80,Math.max(-80,tilt+(e.key==="ArrowUp"?10:e.key==="ArrowDown"?-10:0)));
    dirty=true;queue();
  };
+ setInterval(()=>{dirty=true;if(enabled&&!flat&&!document.hidden)draw();},60000);
  window.lightEarth={
    update(data){
      latest=data;

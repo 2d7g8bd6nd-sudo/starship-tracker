@@ -175,3 +175,6 @@ body .skip-link:focus{position:fixed;top:8px;left:8px;background:var(--panel);pa
  .intel-page .intel-source-row>div{grid-column:1/-1}
  .intel-page .intel-panel .pill{white-space:normal}
 }
+.day body{--bg:#edf4f8;--panel:#fff;--line:#c9d6e0;--text:#112336;--muted:#41556b;--accent:#006856;--mint:#006856;background:var(--bg);color:var(--text)}
+.day body :is(.tracker-header,#site-menu,#review,.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading,.mission-topline,.mission-sidebar,.alert-feed-item,.vehicle,.test-event,.hero,.orbital-display,.mission-console,.dashboard-panel,.orbital-console,.ops-panel,.mission-column,.compare-select-card,.compare-method,.intel-panel,.intel-stat,.alerts-panel,.alerts-feed,.platform-map-section,.platform-card,.platform-overview article,.notice,.flight-card,.vehicle-history-card,.generation-card,.assignment-card,.history-entry-link,.vehicle-test-card,.stage-card,.stats-pair article,.timeline-pair article){--bg:#060b11;--panel:#0d1722;--line:#253442;--text:white;--muted:#acbccb;--accent:#79f1d4;--mint:#79f1d4;background-color:#0d1722;color:#fff}
+.day .operations main :is(button,select,label){color:#112336}

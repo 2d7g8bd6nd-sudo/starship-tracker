@@ -1,14 +1,14 @@
 """Non-publishing replay on desktop Chromium and mobile WebKit."""
-import sys
+import sys, os
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
-screens = root / "screens"
+screens = Path(os.environ.get("TRACKER_SCREENS",root / "screens"))
 screens.mkdir(exist_ok=True)
 pages = ["index", "mission", "historial", "compare", "platforms", "intelligence", "alertas",
-         "explorar#vehiculos", "explorar#pruebas", "vehiculo?id=Booster%2024"]
+         "raptor", "operaciones", "explorar#vehiculos", "explorar#pruebas", "vehiculo?id=Booster%2024"]
 
 def route(request):
     url = urlparse(request.request.url)
@@ -22,8 +22,8 @@ def route(request):
 engine = sys.argv[1]
 failures = []
 with sync_playwright() as pw:
-    with getattr(pw, engine).launch() as browser:
-        for width in ([320, 390] if engine == "webkit" else [390, 1440]):
+    with getattr(pw, engine).launch(executable_path=os.environ.get("TRACKER_BROWSER")) as browser:
+        for width in ([320, 390] if engine == "webkit" else [320, 390, 1440]):
             page = browser.new_page(viewport={"width":width, "height":844}, is_mobile=width<600,
                                     has_touch=width<600, service_workers="block")
             page.set_default_timeout(5000)

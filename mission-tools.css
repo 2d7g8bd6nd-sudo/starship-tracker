@@ -48,3 +48,7 @@
 .signal-panel>div span{color:#bdd0df;font:13px/1.6 system-ui;font-variant-numeric:tabular-nums}
 .signal-panel a{display:block;font:600 14px system-ui}
 @media(max-width:365px){.orbital-section .orbital-stage-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:365px){
+  #operations-tools>.ops-bar:first-child{display:grid;grid-template-columns:1fr 1fr}
+  #health-summary,#operations-tools button[data-panel="drill"]{grid-column:1/-1}
+}

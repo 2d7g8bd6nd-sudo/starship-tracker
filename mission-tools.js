@@ -88,6 +88,7 @@
     paintHealth();
   }
   async function record(flight,v,ms){
+    window.flightReview?.receive(flight,v,ms);
     gpsTimes[v.kind==="ship"?"Ship":"Booster"]=ms;
     try{
       const db=await database();
@@ -95,7 +96,7 @@
       tx.onabort=diskError;
       tx.oncomplete=()=>{diskFailed=false;if(!$("archive").hidden)refreshArchive();};
       tx.objectStore("samples").put({flight,stage:v.kind,gps:v.gps,utc:new Date(ms).toISOString(),
-        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source});
+        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source,engines:v.engines??null});
     }catch{diskError();}
   }
   const select=$("log-flight"),stage=$("log-stage");
@@ -124,6 +125,7 @@
       }):[];
       if(token!==request)return;
       selection=rows.filter(v=>!stage.value||v.stage===stage.value).sort((a,b)=>b.gps-a.gps);
+      window.flightReview?.archive(selection);
       renderTable();
     }catch{diskError();}
   }
@@ -150,6 +152,7 @@
   };
   window.trackerOps={report,record,reset(){
     gpsTimes={};
+    window.flightReview?.reset();
     for(const s of sources.values())if(s.name.startsWith("GPS · "))s.inactive=true;
     paintHealth();
   }};
