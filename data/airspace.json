@@ -1,0 +1,26 @@
+{
+  "source": "https://tfr.faa.gov/tfrapi/exportTfrList",
+  "checked_at": "2026-12-23T18:02:03.233416+00:00",
+  "restrictions": [
+    {
+      "notam_id": "6/4917",
+      "type": "HAZARDS",
+      "description": "BROWNSVILLE, TX, Monday, December 28, 2026 through Thursday, January 7, 2027 UTC"
+    },
+    {
+      "notam_id": "6/1123",
+      "type": "HAZARDS",
+      "description": "BROWNSVILLE, TX, Friday, December 4, 2026 through Friday, January 1, 2027 UTC"
+    },
+    {
+      "notam_id": "5/3679",
+      "type": "SECURITY",
+      "description": "Brownsville, TX, Thursday, January 1, 2026 through Friday, January 1, 2027 Local"
+    },
+    {
+      "notam_id": "5/3678",
+      "type": "SECURITY",
+      "description": "Brownsville, TX, Thursday, January 1, 2026 through Friday, January 1, 2027 Local"
+    }
+  ]
+}

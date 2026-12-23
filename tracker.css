@@ -142,3 +142,8 @@ body.home-page #vehiculos .fleet-card[data-stage="ship"] .symbol{background:#162
 #site-menu details p{color:#becdd9;line-height:1.55}
 body .orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(310px,62vh,660px)}
 @media(max-width:760px){body .orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(295px,92vw,460px)}}
+#airspace{margin:18px 0;padding:16px;display:block;overflow-wrap:anywhere}
+#airspace summary{cursor:pointer;font-weight:700;color:var(--mint)}
+#airspace ul{padding-left:20px}
+#airspace li{padding-block:8px;border-top:1px solid var(--line)}
+#airspace a{display:inline-block;padding-block:10px;color:var(--mint)}

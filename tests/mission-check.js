@@ -52,7 +52,13 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   feed=null;await step();assert.equal(element("#mission-target-date").textContent,frozen);
   feed={abc:x};
   check("#propellant-sequence",/pausa/);
-  x.TZeroPaused=false;x.Status="scrubbed";
+  x.TZeroPaused=false;x.Status="propellant_loading_in_progress";
+  await step();check("#propellant-sequence",/Carga en curso/);
+  x.Status="propellant loading completed";
+  await step();check("#propellant-sequence",/Carga completada/);
+  x.Status="propellant loading planned";
+  await step();check("#propellant-sequence",/Carga sin confirmar/);
+  x.Status="scrubbed";
   await step();check("#mission-state",/cancelado/);
   feed=null;await step();check("#mission-state",/cancelado/);
   feed={abc:x};
@@ -60,6 +66,9 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   await step();check("#mission-state",/sin confirmar/);
   const unidentified={...sample("ship42"),name:undefined};
   for(const payload of [
+    {simulated:true,samples:[sample("ship46")]},
+    {mode:"replay",samples:[sample("ship46")]},
+    {samples:[{...sample("ship46"),predicted:true}]},
     {data:{name:"Starship Flight 15",data:{samples:[unidentified]}}},
     {mission:{flight_number:15},result:{samples:[unidentified]}},
     {flightNumber:15,payload:{samples:[sample("ship46")]}},
@@ -77,6 +86,9 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   await step(10000);check("#telemetry-connection",/AMBAS/);
   check("#ship-telemetry-state",/SHIP 46/);
   check(".mission-status-panel .no-events span",/Muestras GPS recientes/);
+  sources["content.spacex.com"]={samples:[sample("ship48",17,-5)]};
+  sources["stardash.live"]={samples:[sample("ship46")]};
+  await step(10000);check("#ship-telemetry-state",/SHIP 48/);
   sources={};feed={};
   await step(125000);check("#mission-state",/PERDIDA/);
   check("#ship-altitude",/—/);check("#booster-telemetry-altitude",/—/);

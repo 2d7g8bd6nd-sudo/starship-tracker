@@ -418,42 +418,65 @@ class TableRowLinkParser(HTMLParser):
             self.in_row = False
 
 
-def collect_uscg():
-    index_url = "https://www.navcen.uscg.gov/subscribe-email-rss-feeds"
-    parser = TableRowLinkParser()
-    parser.feed(fetch(index_url, "text/html").decode("utf-8", errors="replace"))
-    targets = ("heartland district (gulf coast)", "sector houston/galveston", "sector corpus christi")
-    feed_urls = set()
-    for row_text, links in parser.rows:
-        if not any(target in row_text.lower() for target in targets):
-            continue
-        for href, label in links:
-            if not href:
-                continue
-            full_url = urllib.parse.urljoin(index_url, href)
-            if "rss" in (full_url + " " + label).lower() or "feed" in full_url.lower():
-                if full_url.startswith("https://"):
-                    feed_urls.add(full_url)
-    if not feed_urls:
-        raise RuntimeError("No se pudieron resolver los RSS oficiales del área Heartland/Gulf Coast desde NAVCEN")
+USCG_INDEX = "https://www.navcen.uscg.gov/subscribe-email-rss-feeds"
+CORPUS_RSS = "https://public.govdelivery.com/topics/USDHSCG_421/feed.rss"
 
+
+def maritime_feed(url):
+    root = ET.fromstring(fetch(url, "application/rss+xml, application/xml, text/xml"))
+    channel = root.find("channel")
+    if channel is None:
+        raise ValueError("Formato RSS marítimo desconocido")
+    if url == CORPUS_RSS and not re.search(r"corpus christi", channel.findtext("title", ""), re.I):
+        raise ValueError("El canal no identifica al sector Corpus Christi")
     items = []
-    for feed_url in sorted(feed_urls):
-        root = ET.fromstring(fetch(feed_url, "application/rss+xml, application/xml, text/xml"))
-        for entry in root.findall(".//item"):
-            title = entry.findtext("title", default="")
-            description = entry.findtext("description", default="")
-            combined = title + " " + description
-            if not is_starship_relevant({"title": title, "summary": description}):
-                continue
-            link = entry.findtext("link", default="")
-            guid = entry.findtext("guid", default=link)
-            item = make_item(guid, title, description, link,
-                             entry.findtext("pubDate"), "U.S. Coast Guard / NAVCEN",
-                             "maritime_notices")
-            if item:
-                items.append(item)
+    for entry in channel.findall("item"):
+        title = entry.findtext("title", "")
+        description = entry.findtext("description", "")
+        if not is_starship_relevant({"title": title, "summary": description}):
+            continue
+        link = entry.findtext("link", "")
+        item = make_item(entry.findtext("guid") or link, title, description, link,
+                         entry.findtext("pubDate"), "U.S. Coast Guard / NAVCEN", "maritime_notices")
+        if item:
+            items.append(item)
     return items
+
+
+def collect_uscg():
+    parser = TableRowLinkParser()
+    urls = {CORPUS_RSS}
+    failures = []
+    try:
+        parser.feed(fetch(USCG_INDEX, "text/html").decode("utf-8", errors="replace"))
+        for row_text, links in parser.rows:
+            if not re.search(r"heartland district \(gulf coast\)|sector houston[/ -]galveston|sector corpus christi", row_text, re.I):
+                continue
+            for href, label in links:
+                if not href:
+                    continue
+                url = urllib.parse.urljoin(USCG_INDEX, href)
+                parts = urllib.parse.urlparse(url)
+                if (parts.scheme == "https" and parts.hostname in {"www.navcen.uscg.gov", "navcen.uscg.gov", "public.govdelivery.com"}
+                        and re.search("rss|feed", url+" "+label, re.I)):
+                    urls.add(url)
+    except Exception as exc:
+        failures.append(exc)
+    found, answered = {}, 0
+    for url in sorted(urls):
+        try:
+            for item in maritime_feed(url):
+                found[item["id"]] = item
+            answered += 1
+        except Exception as exc:
+            failures.append(exc)
+    if not answered:
+        raise failures[0]
+    limited = bool(failures) or answered < 2
+    return list(found.values()), {
+        "status": "partial" if limited else "ok",
+        "note": f"{answered} canales RSS disponibles. Cobertura regional limitada a menciones explícitas del programa."
+    }
 
 
 def old_item_is_usable(item):
@@ -488,13 +511,16 @@ def main():
     for name, source_url, collector in collectors:
         try:
             found = collector()
+            metadata = {}
+            if isinstance(found, tuple):
+                found, metadata = found
             accepted = 0
             for item in found:
                 validate_item(item)
                 by_id[item["id"]] = item
                 accepted += 1
             source_results.append({"name": name, "url": source_url, "status": "ok",
-                                   "items_found": accepted})
+                                   "items_found": accepted, **metadata})
             print(f"{name}: {accepted} Starship records")
         except urllib.error.HTTPError as exc:
             blocked = exc.code in (403, 429)
@@ -581,7 +607,7 @@ def main():
         "generated_at": now_iso(),
         "interval_hours": 3,
         "status": "error" if errors and not successful else "partial" if errors or any(
-            s.get("status") in ("not_configured", "blocked") for s in source_results) else "ok",
+            s.get("status") in ("not_configured", "blocked", "partial", "access_required") for s in source_results) else "ok",
         "sources": source_results,
         "limitations": (
             "FAA NMS requiere solicitar acceso técnico a la FAA; no se usa la API NOTAM heredada tras la modernización. "

@@ -94,8 +94,10 @@
       if (n > 1.65e9) return (n*1000-GPS_EPOCH_MS)/1000+GPS_UTC_LEAP_S; // Unix seconds (2022+)
       return n; // GPS seconds (including current-era values around 1.4–1.6 billion)
     };
+    const synthetic = value=>value?.simulated===true || value?.predicted===true ||
+      value?.is_simulation===true || /simulat|predict|replay|forecast|synthetic/i.test([value?.mode,value?.source,value?.data_type].join(" "));
     const visit = (node, key="", inherited=null, depth=0, parentFlight=null) => {
-      if (!node || typeof node!=="object" || depth>11) return;
+      if (!node || typeof node!=="object" || depth>11 || synthetic(node)) return;
       if (Array.isArray(node)) {
         node.forEach((item,index)=>visit(item, item?.key || item?.name || item?.id || key+"_"+index, inherited, depth+1,parentFlight));
         return;
@@ -104,7 +106,7 @@
       if(envelope===false)return;
       const identity = typeFrom(key,node,inherited);
       const candidate = node.current || node.latest || node.position || node.telemetry || node.state || node;
-      if (identity && candidate && typeof candidate==="object") {
+      if (identity && candidate && typeof candidate==="object" && !synthetic(candidate)) {
         const flight = candidate===node ? envelope : flightOf(candidate,envelope);
         if(flight===false)return;
         const lat = num(candidate.latitude ?? candidate.lat ?? candidate.latitude_deg);
@@ -199,7 +201,10 @@
       for(const row of result.rows){
         const prev=best.get(row.kind);
         const rank=[OFFICIAL,OFFICIAL_CDN,gatewayUrl,BEYOND_STAGE_ZERO,MIRROR].indexOf(result.url);
-        if(!prev || row.gps>prev.gps || (row.gps===prev.gps && rank<prev.rank))
+        // Prefer direct SpaceX samples within the current freshness window.
+        const firstParty=rank<=1, previousFirst=prev?.rank<=1;
+        if(!prev || (firstParty && !previousFirst) || (firstParty===previousFirst &&
+            (row.gps>prev.gps || (row.gps===prev.gps && rank<prev.rank))))
           best.set(row.kind,{...row,source:result.name,rank});
       }
     }
@@ -416,8 +421,13 @@
       lastDiagnostics=result.diagnostics;
       for(const v of result.rows){
         const prior=lastGood.get(v.kind);
-        if(prior && prior.gps>=v.gps)continue;
-        v.speed=v.rawSpeed>0?v.rawSpeed:derivedSpeed(lastSamples.get(v.key),v);
+        if(prior && prior.gps>=v.gps && !(prior.rank>1 && v.rank<=1))continue;
+        if(prior && (prior.key!==v.key || prior.gps>=v.gps)){
+          trails.delete(prior.key);
+          lastSamples.delete(prior.key);
+          window.StarshipGlobe?.hideVehicle(v.kind);
+        }
+        v.speed=v.rawSpeed!=null && v.rawSpeed>=0?v.rawSpeed:derivedSpeed(lastSamples.get(v.key),v);
         lastSamples.set(v.key,v);
         const trail=trails.get(v.key)||[];
         trail.push({gps:v.gps,lat:v.lat,lon:v.lon});
@@ -447,6 +457,9 @@
       for(const [kind,v] of lastGood)if(ageSeconds(v.gps)>120){lastGood.delete(kind);publish();}
     },1000);
     window.setInterval(poll, 10000);
+    window.setInterval(()=>{
+      if(current && ["elapsed","launched"].includes(window.missionClock.phase))poll();
+    },2500);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});

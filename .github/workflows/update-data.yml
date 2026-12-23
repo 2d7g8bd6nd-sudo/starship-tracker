@@ -8,7 +8,10 @@ on:
   push:
     branches: [main, design/orbital-view]
     paths:
-      - "index.html"
+      - "*.html"
+      - "*.css"
+      - "tests/**"
+      - "scripts/**"
       - "explorar.html"
       - "home.css"
       - ".github/workflows/update-data.yml"
@@ -39,6 +42,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  layouts:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/design/orbital-view'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --quiet playwright==1.51.0
+          python -m playwright install --with-deps ${{ matrix.engine }}
+          python tests/layout.py ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout-${{ matrix.engine }}
+          path: screens/
+          retention-days: 5
   verify:
     if: github.event_name == 'push' && github.ref == 'refs/heads/design/orbital-view'
     permissions:
@@ -60,11 +90,21 @@ jobs:
           python -m unittest discover -s tests -v
           node tests/catalog-check.js
           node tests/mission-check.js
+          node tests/archive.js
+          node tests/activity.js
+          node tests/push.cjs
+          node tests/interiors.cjs
+          node tests/trajectory.cjs
           python -m pip install --quiet playwright==1.51.0
       - name: Mobile Chrome scenarios
         run: python tests/mission-browser.py
       - name: Cesium 3D
         run: python tests/orbit-3d.py
+      - name: Check official sources without publication
+        if: always()
+        run: |
+          python scripts/update_airspace.py
+          python -c "from scripts.update_data import collect_uscg; print(collect_uscg()[1])"
       - name: Live SpaceX read without publication
         run: python scripts/update_countdown.py
   update:
@@ -94,6 +134,11 @@ jobs:
           done
           node tests/catalog-check.js
           node tests/mission-check.js
+          node tests/archive.js
+          node tests/activity.js
+          node tests/push.cjs
+          node tests/interiors.cjs
+          node tests/trajectory.cjs
           for file in data/*.json schemas/*.json; do
             [ -f "$file" ] && python -m json.tool "$file" > /dev/null
           done
@@ -104,6 +149,19 @@ jobs:
         run: |
           python -m pip install --quiet playwright==1.51.0
           python scripts/update_countdown.py
+
+      - name: Check regional FAA restrictions
+        id: airspace
+        continue-on-error: true
+        run: |
+          python - <<'PYTHON'
+          import datetime as dt, json
+          from scripts.update_airspace import OUT, URL, save, fetch
+          last = dt.datetime.fromisoformat(json.loads(OUT.read_text())["checked_at"])
+          age = (dt.datetime.now(dt.timezone.utc) - last).total_seconds()
+          if age < 0 or age >= 900:
+              save(json.loads(fetch(URL, "application/json")))
+          PYTHON
 
       - name: Check document age
         id: age
@@ -136,13 +194,13 @@ jobs:
 
       - name: Commit changed public data
         run: |
-          if git diff --quiet -- data/updates.json data/countdown.json; then
+          if git diff --quiet -- data/updates.json data/countdown.json data/airspace.json; then
             echo "No public data changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/updates.json data/countdown.json
+          git add data/updates.json data/countdown.json data/airspace.json
           git commit -m "Refresh official Starship data and countdown"
           for attempt in 1 2 3; do
             git push origin HEAD:main && exit 0
@@ -151,7 +209,7 @@ jobs:
           exit 1
 
       - name: Report partial refresh after saving valid results
-        if: steps.clock.outcome == 'failure' || steps.documents.outcome == 'failure'
+        if: steps.airspace.outcome == 'failure' || steps.clock.outcome == 'failure' || steps.documents.outcome == 'failure'
         run: |
-          echo "::error::Failed refresh. Countdown ${{ steps.clock.outcome }}, documents ${{ steps.documents.outcome }}"
+          echo "::error::Failed refresh. TFR ${{ steps.airspace.outcome }}, countdown ${{ steps.clock.outcome }}, documents ${{ steps.documents.outcome }}"
           exit 1

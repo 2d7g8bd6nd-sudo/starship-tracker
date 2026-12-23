@@ -93,7 +93,11 @@
     }
     t0=s.target;
     sourceState=s.label;
-    if(t0 && flight===16)render();
+    if(t0 && s.loading){
+      const checked=clock(s.checked);
+      root.textContent="Flight "+flight+" · "+s.loading+" · Estado publicado por SpaceX · "+checked+" Madrid. Sin desglose por etapa.";
+    }
+    else if(t0 && flight===16)render();
     else if(t0)root.textContent="Flight "+flight+" · Carga sin confirmar. No hay un perfil de propelentes verificado para este vuelo.";
     else root.textContent=archive?"Operaciones finalizadas. "+s.label+".":s.label+" · Secuencia nominal detenida.";
   }

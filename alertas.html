@@ -53,7 +53,11 @@
 <p>Elige qué temas quieres priorizar en el registro de novedades. Tus preferencias se guardan en este dispositivo.</p>
 <div class="alerts-status"><i></i><span id="alerts-selection-summary">Cargando tus preferencias…</span></div>
 </section>
-<p class="notice" id="coverage" role="status" hidden></p>
+<details class="notice" id="airspace"><summary>Brownsville · Restricciones aéreas FAA</summary>
+<p role="status">Comprobando el listado regional…</p><ul></ul>
+<p>Solo TFR de Brownsville, Boca Chica y Starbase. Pueden corresponder a otras operaciones. La lista no confirma un lanzamiento ni sustituye la consulta completa de NOTAM.</p>
+<a href="https://tfr.faa.gov/" target="_blank" rel="noopener">Consultar FAA ↗</a> · <a href="https://www.navcen.uscg.gov/broadcast-notice-to-mariners-search?district=8" target="_blank" rel="noopener">Avisos marítimos del distrito 8 ↗</a></details>
+<script src="./airspace.js" defer></script><p class="notice" id="coverage" role="status" hidden></p>
 <style>#push-toggle[hidden],#push-save[hidden]{display:none}</style><section class="notice"><h2>Notificaciones push</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><button hidden id="push-toggle" type="button" class="btn primary"></button> <button hidden id="push-save" type="button" class="btn secondary">Guardar suscripción privada</button></section><script src="./push.js" defer></script>
 <section class="alerts-grid">
 <article class="alerts-panel">

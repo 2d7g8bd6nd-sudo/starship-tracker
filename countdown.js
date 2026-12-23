@@ -34,7 +34,16 @@
         : /^(launched|in flight|in_flight)$/.test(status) ? "launched"
         : m.TZeroPaused === true || status === "hold" ? "hold"
         : status === "postponed" ? "postponed" : target ? "scheduled" : "pending";
-      choices.push({flight,id,phase,target:phase==="scheduled" ? target : null,
+      // Only a direct, explicit mission status can attest to loading.
+      const loading=({
+        "propellant loading started":"Carga iniciada",
+        "propellant loading in progress":"Carga en curso",
+        "propellant loading complete":"Carga completada",
+        "propellant loading completed":"Carga completada",
+        "propellant loading stopped":"Carga detenida"
+      })[status.trim().replace(/[_-]+/g," ")];
+      const verified=typeof loading==="string" && phase==="scheduled" && numberOf(m)===flight;
+      choices.push({flight,id,phase,...(verified?{loading}:{}),target:phase==="scheduled" ? target : null,
         frozen:phase==="hold" && Number.isFinite(m.TZeroValue) ? Math.abs(m.TZeroValue) : null});
     }
     // A replacement attempt can coexist with its cancelled predecessor.
@@ -96,6 +105,7 @@
     if(s.phase==="scheduled" && now-s.checked> (s.cached?360000:20000)) s.phase="offline";
     if(s.phase==="scheduled" && s.target<=now) s.phase="elapsed";
     if(s.phase!=="scheduled") s.target=null;
+    if(!s.target || s.cached || s.disconnected || !s.checked || now-s.checked>15000 || now<s.checked)delete s.loading;
     const left=s.target ? Math.ceil((s.target-now)/1000) : s.phase==="hold"?s.frozen:null;
     const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60]
       .map(n=>left==null?"--":String(Math.floor(n)).padStart(2,"0"));
