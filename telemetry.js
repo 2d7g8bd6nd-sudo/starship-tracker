@@ -17,15 +17,12 @@
   const lastSamples = new Map();
   const trails = new Map();
   const lastGood = new Map();
-  let activeSource = "";
   let pollBusy = false;
-  let lastFeedAt = 0;
-  let failures = 0;
   let liveMode = false;
 
   const $ = (id) => document.getElementById(id);
   const num = (v) => {
-    if (v === null || v === undefined || v === "") return null;
+    if (!["number","string"].includes(typeof v) || String(v).trim()==="") return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
   };
@@ -172,7 +169,8 @@
       try {
         const all=parseDocument(await fetchJson(url));
         const rows=all.filter(v=>v.age<=120 && (v.flight===flight ||
-          (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url))));
+          (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url) &&
+            ["elapsed","launched"].includes(window.missionClock.phase))));
         return {name,url,rows,message:name+": "+rows.length+" válidas de "+all.length+" muestras"};
       }catch(e){return {name,url,rows:[],message:name+": "+e.message};}
     }));
@@ -330,7 +328,6 @@
       if ($("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
     }
     if (ship && booster && $("booster-position")) $("booster-position").textContent = fmt(booster.lat,4)+"°, "+fmt(booster.lon,4)+"°";
-    const elapsed = ship?.mission ?? booster?.mission;
 
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
@@ -353,7 +350,7 @@
     const h = Math.floor(n/3600), m = Math.floor((n%3600)/60), s=n%60;
     return sign + String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
   }
-  let current=null, lastSeen=null, lastDiagnostics=[];
+  let current=null, lastSeen=null, lastDiagnostics=[], generation=0;
   function publish(){
     const rows=[...lastGood.values()].map(v=>({...v,age:ageSeconds(v.gps)}))
       .filter(v=>v.age<=120);
@@ -368,6 +365,7 @@
     const flight=["completed","cancelled","postponed"].includes(s.phase)?null:s.flight||null;
     if(current===flight)return;
     current=flight;
+    generation++;
     lastGood.clear();lastSamples.clear();trails.clear();
     lastSeen=null;lastDiagnostics=[];
     window.StarshipGlobe?.resetLive();
@@ -380,11 +378,11 @@
   }
   async function poll(){
     if(!current || pollBusy || document.hidden)return;
-    const flight=current;
+    const flight=current, request=generation;
     pollBusy=true;
     try{
       const result=await readFeed(flight);
-      if(flight!==current)return;
+      if(request!==generation)return;
       lastDiagnostics=result.diagnostics;
       for(const v of result.rows){
         const prior=lastGood.get(v.kind);
@@ -398,7 +396,10 @@
         lastSeen=Math.max(lastSeen||0,gpsDate(v.gps).getTime());
       }
       publish();
-    }finally{pollBusy=false;}
+    }finally{
+      pollBusy=false;
+      if(request!==generation && current)poll();
+    }
   }
   function start() {
     if (!$("telemetry-panel")) return;

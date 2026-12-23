@@ -29,9 +29,13 @@
       choices.push({flight,id,phase,target:phase==="scheduled" ? target : null,
         frozen:phase==="hold" && Number.isFinite(m.TZeroValue) ? Math.abs(m.TZeroValue) : null});
     }
-    return choices.sort((a,b)=>a.flight-b.flight)[0] || {phase:"waiting"};
+    // A replacement attempt can coexist with its cancelled predecessor.
+    const closed=m=>Number(["completed","cancelled","postponed"].includes(m.phase));
+    return choices.sort((a,b)=>closed(a)-closed(b)||a.flight-b.flight)[0] || {phase:"waiting"};
   }
   function reconcile(next, previous, now) {
+    if (previous?.flight && previous.phase==="completed" &&
+        (next.flight===previous.flight || !next.flight)) return previous;
     if (next.phase === "waiting" && previous?.flight) {
       if (["completed","cancelled","launched"].includes(previous.phase)) return previous;
       return {flight:previous.flight,id:previous.id,phase:"unverified"};
@@ -53,7 +57,8 @@
     elapsed:"T-0 alcanzado · despegue sin confirmar",unverified:"Intento sin confirmar",offline:"Fuente no disponible",
     completed:"Misión completada",launched:"Despegue confirmado",loading:"Consultando SpaceX"};
   let state={phase:"loading"}, busy=false, backup={}, lastBackup=0;
-  try {state=JSON.parse(sessionStorage.getItem("attempt")) || state;} catch {}
+  try {const stored=JSON.parse(sessionStorage.getItem("attempt"));
+    if(stored && Date.now()-stored.savedAt<48*3600000) state=stored;} catch {}
   const q = s=>document.querySelector(s);
   function put(selector,value) {
     const el=q(selector);
@@ -100,7 +105,7 @@
       try{
         if(live.status!=="fulfilled")throw Error();
         next=select(live.value,backup.flight?backup:state);
-        if(next.phase==="waiting" && recent && backup.flight) {
+        if(next.phase==="waiting" && recent && backup.flight && (!state.flight || backup.flight>=state.flight)) {
           const phase=["completed","launched","cancelled","pending"].includes(backup.phase)?backup.phase:"unverified";
           next={flight:backup.flight,id:backup.id,phase};
         }
@@ -108,8 +113,10 @@
       }catch{
         next=recent && backup.phase ? {...backup,checked,cached:true} : {phase:"offline",flight:state.flight,id:state.id};
       }
+      if(next.cached && state.flight && next.flight && next.flight<state.flight)
+        next={phase:"offline",flight:state.flight,id:state.id};
       state=reconcile(next,state,Date.now());
-      try{sessionStorage.setItem("attempt",JSON.stringify(state));}catch{}
+      try{sessionStorage.setItem("attempt",JSON.stringify({...state,savedAt:Date.now()}));}catch{}
     }finally{busy=false;paint();}
   }
   paint();refresh();setInterval(refresh,5000);setInterval(paint,1000);

@@ -11,10 +11,26 @@ Aplicación web progresiva (PWA) en español para seguir el programa Starship y 
 - La ingesta automática se desarrolla como pipeline independiente; la interfaz no contiene claves privadas.
 
 ## Actualización automática
-- Un único workflow programado, `.github/workflows/update-data.yml`, consulta y publica el contador oficial de SpaceX cada cinco minutos (mínimo admitido por GitHub Actions) y ejecuta el recolector documental.
-- El pipeline ejecuta pruebas, consulta `scripts/update_countdown.py` directamente contra el endpoint oficial de SpaceX, valida JSON y publica `data/countdown.json` y `data/updates.json`.
-- El workflow antiguo que ejecutaba `scripts/update_feed.py` se ha retirado para evitar que dos procesos escriban sobre el mismo feed.
-- Las fuentes bloqueadas o que requieren credenciales se muestran con su estado real; no se consideran consultadas correctamente ni se sustituyen por datos inventados.
+La portada y Mission Control ejecutan el mismo motor de cuenta atrás que el recolector. Se consulta SpaceX cada cinco segundos con la pestaña visible. En caso de fallo de red, el respaldo caduca a los seis minutos. La ausencia de una misión no acredita una cancelación ni un despegue.
+
+El trabajo programado de main solicita el contador cada cinco minutos y separa la recogida de documentos cada tres horas. El intervalo depende de GitHub Actions. Si falla una fuente, se guarda la otra y se informa del error. La web elige la copia más reciente entre Pages y los datos de main.
+
+Cuando SpaceX deja nombres vacíos, el recolector busca una coincidencia de identificador en los registros públicos del sitio oficial. Un enlace de la misión permite identificar el vuelo, pero sin correspondencia inequívoca queda sin hora. La hora de apertura de la ventana no sustituye al T-0. La telemetría admite muestras recientes de la misión seleccionada y, tras T-0, muestras sin número de vuelo de los canales oficiales. La pérdida de señal nunca confirma el fin del vuelo.
+
+El último informe incorporado al catálogo es el del vuelo 16. Al archivar otro vuelo, verificar el informe de SpaceX y actualizar el catálogo, las fichas y la referencia de archivo en countdown.js, mission-ops.js y las vistas. Las asignaciones de serie se etiquetan por separado.
+
+## Pruebas
+Ejecutar desde la raíz con Node 22 o superior y Python 3.12.
+
+```sh
+python -m unittest discover -s tests -v
+node tests/catalog-check.js
+node tests/mission-check.js
+# Con Playwright para Python y Chrome o Chromium disponibles
+python tests/mission-browser.py
+```
+
+Las pruebas usan respuestas controladas. La verificación en directo requiere una misión con telemetría pública. El trabajo de comprobación de la rama de preparación no publica datos.
 
 ## Módulos
 - Mission Control y mapa orbital conceptual.

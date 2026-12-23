@@ -33,3 +33,12 @@ class CountdownTests(unittest.TestCase):
         record.update(Status="scrubbed")
         self.assertEqual(resolve([record], {})["phase"],"cancelled")
         self.assertIsNone(resolve([record], {})["target"])
+
+    def test_replacement_after_scrub(self):
+        old = {"Name":"Starship Flight 17","Status":"scrubbed"}
+        new = {"Name":"Starship Flight 17","TZeroLaunchDate":1800000000}
+        self.assertEqual(resolve({"old": old, "new": new}, {})["id"], "new")
+
+    def test_no_anonymous_time_by_proximity(self):
+        data = {"abc":{"TZeroLaunchDate":1800000000}}
+        self.assertEqual(resolve(data, {"flight":17, "id":"different"})["phase"], "waiting")
