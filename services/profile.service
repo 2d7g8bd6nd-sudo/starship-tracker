@@ -1,0 +1,16 @@
+[Unit]
+Description=Starship Tracker private profile
+After=network.target
+[Service]
+DynamicUser=yes
+StateDirectory=starship-profile
+Environment=TRACKER_DATA=/var/lib/starship-profile
+EnvironmentFile=/etc/starship-profile.env
+ExecStart=/usr/bin/node /opt/starship-tracker/services/profile.cjs
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+UMask=0077
+[Install]
+WantedBy=multi-user.target

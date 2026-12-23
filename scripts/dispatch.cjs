@@ -19,6 +19,10 @@ function changes(before,after,now=Date.now(),categories=["launch","air","news"])
    const added=after.airspace.restrictions.filter(r=>!known.has(r.notam_id));
    if(added.length)result.push("TFR regional · "+added.map(r=>r.notam_id).join(", ")+" · Sin atribución a una misión");
  }
+ const a=before.airspace.access,b=after.airspace.access;
+ if(categories.includes("access")&&a&&b&&!b.error&&fresh(b.checked_at,1800000)&&
+    ["beach","road","orders"].some(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])))
+   result.push("Starbase · Cambio en accesos u órdenes municipales. Consulta el aviso vigente.");
  if(categories.includes("news")&&after.updates.generated_at!==before.updates.generated_at&&fresh(after.updates.generated_at,11700000)&&["ok","partial"].includes(after.updates.status)){
    const existing=new Set(before.updates.items.map(x=>x.id));
    const news=after.updates.items.filter(x=>x.evidence_level==="official"&&!existing.has(x.id));
@@ -37,5 +41,5 @@ if(require.main===module)(async()=>{
  const {VAPID_CONTACT,VAPID_PUBLIC,VAPID_PRIVATE}=process.env;
 
  webpush.setVapidDetails(VAPID_CONTACT,VAPID_PUBLIC,VAPID_PRIVATE);
- await webpush.sendNotification(sub,JSON.stringify({title:messages.join(" · ").slice(0,180),id:"tracker-"+process.env.GITHUB_RUN_ID}),{TTL:900});
+ await webpush.sendNotification(sub,JSON.stringify({target:messages.some(x=>x.startsWith("Starbase ·"))?"starbase":"alerts",title:messages.join(" · ").slice(0,180),id:"tracker-"+process.env.GITHUB_RUN_ID}),{TTL:900});
 })().catch(err=>{console.error("Envío push fallido",err.statusCode||err.name);process.exitCode=1;});

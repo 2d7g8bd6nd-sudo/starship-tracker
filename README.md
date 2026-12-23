@@ -2,6 +2,8 @@
 
 Aplicación web progresiva (PWA) en español para seguir el programa Starship y Super Heavy.
 
+[Preparación de la versión 2.1 y pruebas](docs/PREPARACION-2.1.md)
+
 ## Arquitectura
 - Frontend estático y adaptable, publicado con GitHub Pages.
 - Datos públicos normalizados en JSON bajo `data/`.

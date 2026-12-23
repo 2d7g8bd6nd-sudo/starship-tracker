@@ -39,3 +39,12 @@ main dd{margin:0;font-weight:650;text-align:right}
 #focus-label:not([hidden]){display:flex;gap:12px;align-items:center;margin:auto;width:min(95%,390px);background:#152435;color:#fff;font-size:13px}
 #framing{min-width:0;flex:1;accent-color:#79f1d4}
 #focus-label[hidden]{display:none}
+#lab-view{display:block;width:100%;height:clamp(330px,49vw,480px);touch-action:none;cursor:grab}
+#phase{width:90%;margin:16px 5%;accent-color:#79f1d4}
+#engine-choice[hidden],#phase[hidden]{display:none}
+#scale{display:flex;align-items:flex-end;gap:4px;padding-top:20px;overflow-x:auto}
+#scale>div{flex:1;text-align:center;font-size:.8rem;min-width:49px;line-height:1.2}
+#scale i{display:block;margin:8px auto;width:clamp(15px,4vw,36px);clip-path:polygon(50% 0,95% 10%,95% 100%,5% 100%,5% 10%);background:linear-gradient(90deg,#557891,#c0d0de,#35516d)}
+#scale div:last-child i{background:linear-gradient(90deg,#167967,#9cffe0,#306761)}
+#scale b{display:block;min-height:3em}
+#lab summary{font-weight:bold;color:var(--accent)}

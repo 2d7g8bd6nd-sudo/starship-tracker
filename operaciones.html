@@ -33,6 +33,7 @@
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
 <a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./starbase.html">Starbase en directo</a>
 <a href="./raptor.html">Raptor y Starship 3D</a>
 <a href="./operaciones.html">Operaciones y estadísticas</a>
 <a href="./intelligence.html">Inteligencia de misión</a>
@@ -49,7 +50,7 @@
 </details></dialog>
 <main id="main-content">
 <div class="mast"><small>STARBASE &nbsp; / &nbsp; TEXAS</small><h1>Operaciones</h1>
-<nav><a href="#agenda">Agenda</a><a href="#stats">Estadísticas</a><a href="#prefs">Ajustes</a><a href="./mission.html">Mission Control ↗</a></nav></div>
+<nav><a href="./starbase.html">Starbase</a><a href="#agenda">Agenda</a><a href="#stats">Estadísticas</a><a href="#prefs">Ajustes</a><a href="./mission.html">Mission Control ↗</a></nav></div>
 <section id="agenda"><h2>Calendario y actividad</h2>
 <p id="next"></p><a href="./mission.html">Abrir seguimiento del vuelo →</a><p id="inventory-status" role="status"></p>
 <label>Mostrar <select id="category"><option>Todo</option><option>Movimientos</option><option>Pruebas</option><option>Hitos</option><option>FAA y FCC</option><option>Marítimo</option><option>Documentos</option></select></label>
@@ -64,12 +65,34 @@
 <p>Las capturas se calculan sobre vuelos realizados. El catálogo no especifica todos los intentos ni el éxito global de cada misión. Los intervalos usan el primer día de cada ficha.</p>
 <div id="generations"></div><p id="reuse"></p><details><summary>Evolución vuelo a vuelo</summary><div id="history"></div></details>
 <p><a href="./mission.html#review">Ver máximos de velocidad y altitud de una grabación ↗</a></p></section>
+<section id="performance"><h2>Raptor en vuelo</h2>
+<p>Encendidos logrados frente a los previstos en cada maniobra. Los porcentajes describen únicamente los intentos documentados. No miden la fiabilidad de toda la flota ni la vida útil de cada motor.</p>
+<label>Generación del vehículo <select id="generation"><option value="">Todas</option><option>V1</option><option>V2</option><option>V3</option></select></label>
+<label>Maniobra <select id="burn"><option value="">Todas</option><option>Retorno</option><option>Aterrizaje</option><option>Inserción</option></select></label>
+<p id="ratio" role="status"></p><div id="burns"></div>
+<h3>Reutilización</h3><p>El primer Super Heavy que voló dos veces participó en F7 y F9. En su segundo vuelo, 29 de los 33 motores habían volado antes. Es una referencia documentada, no un máximo histórico verificado.</p>
+<a href="https://www.spacex.com/updates/starship-2025">SpaceX · F9 ↗</a> · <a href="https://www.space.com/space-exploration/launches-spacecraft/spacex-fires-up-used-super-heavy-booster-ahead-of-9th-starship-test-flight-photos-videos">Space.com · motores reutilizados ↗</a>
+<h3>Capacidad orbital de diseño</h3>
+<div id="payload"></div><p>Estimaciones por generación de la presentación de SpaceX. Las cargas en masa y el número de satélites desplegados son métricas diferentes. <a href="https://www.nationalacademies.org/cdn/materials/a1f3af75-9ea8-40f0-a966-3ae70c7112e0#page=20">Vehicle Summary, pág. 20 ↗</a></p>
+<h3>De Starhopper a Starship V3</h3>
+<p><a href="https://www.youtube.com/watch?v=bYb3bfA6_sQ">2019 · Starhopper, salto de 150 m ↗</a></p>
+<p><a href="https://www.spacex.com/updates/starship-sn9-flight-test">2021 · Ensayos de gran altitud ↗</a></p>
+<label>Resultado <select id="outcome"><option value="">Todos los vuelos</option><option>Captura</option><option>Amerizaje</option><option>Pérdida</option><option>Reencendido</option></select></label>
+<div id="evolution"></div></section>
 <section id="prefs"><h2>Mi Tracker</h2>
 <label>Aspecto <select id="theme"><option value="dark">Oscuro</option><option value="light">Claro</option><option value="auto">Sistema</option></select></label>
 <label><input id="news" type="checkbox" checked> Novedades en portada</label>
 <label><input id="favorites" type="checkbox"> Favoritos en portada</label>
 <p><a href="./explorar.html#buscador">Gestionar favoritos</a> · <a href="./alertas.html">Configurar avisos</a></p>
+<label><input id="facts" type="checkbox" checked> Resumen de misión en portada</label>
+<label>Acceso principal <select id="home-action"><option value="mission">Mission Control</option><option value="starbase">Starbase</option><option value="raptor">Raptor 3D</option><option value="operaciones">Operaciones</option></select></label>
 <h3>Transferir ajustes y favoritos</h3><p>El archivo no contiene suscripciones ni datos GPS. Al importar se combinan los favoritos y se sustituyen los ajustes de aspecto.</p>
 <button id="export">Exportar</button> <label>Importar <input type="file" id="import" accept=".json"></label><p role="status" id="feedback"></p>
-</section></main>
-<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script src="./operations.js" defer></script></body></html>
+</section><section id="account"><h2>Cuenta privada</h2>
+<p>Sincroniza favoritos y preferencias entre tus dispositivos. No se transfieren el historial GPS ni las suscripciones.</p>
+<p id="sync-info" role="status"></p><form id="connect" hidden>
+<label>Clave personal <input id="private-key" type="password" autocomplete="current-password" required></label> <button>Conectar</button></form>
+<div id="resolve" hidden><button id="download-profile">Conservar la copia del servidor</button>
+<button id="upload-profile">Conservar la copia de este dispositivo</button></div>
+<button id="logout" hidden>Cerrar sesión</button></section></main>
+<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script src="./operations.js" defer></script><script defer src="./stats.js"></script><script defer src="./account.js"></script></body></html>

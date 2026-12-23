@@ -50,3 +50,9 @@ handlers.notificationclick({notification:{close(){}},waitUntil(task){task.then((
 assert.deepEqual(changes(old,next,Date.now(),["news"]),["Test"]);
 assert.equal(changes(old,next,Date.now(),["air"]).length,1);
 assert.deepEqual(changes(old,next,Date.now(),[]),[]);
+const previousRoad={airspace:{access:{road:"Road Delay",orders:["Order 1"]}}};
+const newRoad={airspace:{access:{checked_at:stamp,road:"No road delays.",orders:["Revocation"]}}};
+assert.equal(changes(previousRoad,newRoad,Date.now(),["access"]).length,1);
+assert.deepEqual(changes(newRoad,newRoad,Date.now(),["access"]),[]);
+newRoad.airspace.access.error=true;
+assert.deepEqual(changes(previousRoad,newRoad,Date.now(),["access"]),[]);

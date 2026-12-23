@@ -19,3 +19,6 @@ main button,main select,main label{border:1px solid var(--line);background:var(-
 main summary{cursor:pointer}
 main button[hidden]{display:none}
 #totals b{font-size:1.9rem;color:var(--accent)}
+main progress{display:block;width:100%;height:14px;accent-color:var(--accent);margin:8px 0 16px}#ratio{font-weight:bold;color:var(--accent)}#evolution a{display:inline-block;margin:4px 14px 0 0}
+#account [hidden]{display:none}
+#private-key{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;max-width:100%;padding:10px}

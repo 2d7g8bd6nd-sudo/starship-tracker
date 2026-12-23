@@ -33,6 +33,7 @@
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
 <a href="./explorar.html#objetivos">Objetivos del programa</a>
+<a href="./starbase.html">Starbase en directo</a>
 <a href="./raptor.html">Raptor y Starship 3D</a>
 <a href="./operaciones.html">Operaciones y estadísticas</a>
 <a href="./intelligence.html">Inteligencia de misión</a>
@@ -50,7 +51,7 @@
 <main id="main-content">
 <div class="intro"><small>INGENIERÍA &nbsp; / &nbsp; 01 — 03</small>
 <h1>Raptor y Starship</h1>
-<nav><a href="#viewer">Comparar en 3D</a><a href="#engines">Motores</a><a href="#sources">Fuentes</a></nav></div>
+<nav><a href="#viewer">Comparar en 3D</a><a href="#lab">Laboratorio 3D</a><a href="#engines">Motores</a><a href="#sources">Fuentes</a></nav></div>
 <section id="viewer">
 <div class="controls" id="generations" aria-label="Generaciones"><button data-v="0">Las tres</button><button data-v="1">V1</button><button data-v="2">V2</button><button data-v="3">V3</button></div>
 <div class="studio">
@@ -63,6 +64,16 @@
 <p id="guide"></p>
 <div id="progress"></div><div id="specs" aria-live="polite"></div>
 <p>Modelos 3D ilustrativos a escala longitudinal común. La forma de las aletas, las losetas y las instalaciones es aproximada. Las alturas corresponden a configuraciones de referencia y pueden variar entre vuelos. <a href="#sources">Ver fuentes</a></p>
+</section>
+<section id="lab">
+<small>SIMULACIÓN ILUSTRATIVA</small><h2>Laboratorio 3D</h2>
+<div class="controls" id="modes"><button data-mode="engine">Motor</button><button data-mode="tanks">Depósitos</button><button data-mode="separate">Separación</button><button data-mode="catch">Captura</button></div>
+<label id="engine-choice">Modelo <select id="motor"><option value="1">Raptor 1</option><option value="2">Raptor 2</option><option value="3" selected>Raptor 3</option><option value="4">Raptor Vacuum</option></select></label>
+<div class="studio"><canvas id="lab-view" tabindex="0" aria-label="Modelo tridimensional. Usa las flechas o arrastra para girar."></canvas>
+<div class="controls"><button id="restart">Reiniciar</button><button id="run">Girar</button></div>
+<input id="phase" type="range" min="0" max="1000" value="0" aria-label="Progreso de la maniobra" hidden></div>
+<p id="lab-note"></p><p>Geometría simplificada. Las trayectorias y los tiempos son didácticos. El visor no utiliza telemetría ni planos de fabricación.</p>
+<details><summary>Comparar alturas a escala</summary><div id="scale"></div><p>Alturas orientativas del conjunto. Fuentes <a href="https://www.spacex.com/vehicles/falcon-9/">SpaceX</a>, <a href="https://www.blueorigin.com/new-glenn">Blue Origin</a> y <a href="https://www.nasa.gov/wp-content/uploads/2024/02/sls-4839-sls-outreach-litho-jan2024.pdf#page=2">NASA</a>.</p></details>
 </section>
 <section id="engines"><small>PROPULSIÓN &nbsp; / &nbsp; METANO Y OXÍGENO LÍQUIDOS</small>
 <h2>Familia Raptor</h2>
@@ -87,4 +98,4 @@
 <li>SpaceX en X · <a href="https://x.com/SpaceX/status/1819795288116330594">Raptor 1 y 2</a> y <a href="https://x.com/SpaceX/status/1819772716339339664">Raptor 3</a>. Cifras de agosto de 2024 consultadas en la <a href="https://superchargeddaily.com/dispatch/raptor-engines-explained.html">recopilación de Supercharged Daily</a>, que recoge también el objetivo de Raptor 4.</li>
 <li><a href="https://spacelaunchlive.com/engines/raptor-vacuum/">Space Launch Live · RVac</a> — estimaciones y objetivo de vacío. <a href="https://starpath.global/news/musk-outlines-starship-progress-towards-self-sustaining-mars-city/">Starpath · Center y Boost</a>.</li>
 </ul></section></main>
-<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./ship3d.js" defer></script><script src="./raptor.js" defer></script></body></html>
+<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./ship3d.js" defer></script><script src="./raptor.js" defer></script><script defer src="./lab.js"></script></body></html>

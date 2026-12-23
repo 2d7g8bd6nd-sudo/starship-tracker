@@ -1,2 +1,6 @@
 flight-*.ndjson
 __pycache__/
+.env
+*.private.json
+*.env
+screens/

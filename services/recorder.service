@@ -1,0 +1,17 @@
+[Unit]
+Description=Starship Tracker GPS
+After=network-online.target
+Wants=network-online.target
+[Service]
+DynamicUser=yes
+StateDirectory=starship-gps
+WorkingDirectory=/var/lib/starship-gps
+ExecStart=/usr/bin/node /opt/starship-tracker/scripts/watch.cjs
+Restart=always
+RestartSec=20
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+UMask=0077
+[Install]
+WantedBy=multi-user.target

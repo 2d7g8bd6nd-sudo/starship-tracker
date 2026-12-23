@@ -74,3 +74,4 @@ footer button{color:var(--mint);padding:8px}
 .day #preview :is(.news,.facts,.shortcuts,footer) :is(small,span,p,a,b),.day #preview footer{color:#243a50}
 .day #preview .shortcuts a{background:#fff}
 .day #preview .news :is(time,i){color:#41556b}
+#preview .facts[hidden],#preview .news[hidden]{display:none}

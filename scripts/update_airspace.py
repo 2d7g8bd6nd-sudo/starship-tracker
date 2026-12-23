@@ -3,8 +3,10 @@ import json
 import re
 from datetime import datetime, timezone
 if __package__:
+    from . import starbase
     from .update_data import ROOT, fetch
 else:
+    import starbase
     from update_data import ROOT, fetch
 
 URL = "https://tfr.faa.gov/tfrapi/exportTfrList"
@@ -30,6 +32,8 @@ def select(rows):
 def save(rows):
     result = {"source": URL, "checked_at": datetime.now(timezone.utc).isoformat(),
               "restrictions": select(rows)}
+    previous = json.loads(OUT.read_text()).get("access") if OUT.exists() else None
+    result["access"] = starbase.update(fetch, previous)
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     tmp.replace(OUT)

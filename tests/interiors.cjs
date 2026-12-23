@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const read=name=>fs.readFileSync(name,"utf8");
-const inside=["explorar","mission","historial","compare","platforms","vehiculo","intelligence","alertas","raptor","operaciones"];
+const inside=["explorar","mission","historial","compare","platforms","vehiculo","intelligence","alertas","raptor","operaciones","starbase"];
 const menu=read("index.html").split('<template id="links">')[1].split('</template>')[0];
 let head;
 for(const name of inside){
