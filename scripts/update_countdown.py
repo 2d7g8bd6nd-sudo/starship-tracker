@@ -79,11 +79,17 @@ def resolve(data, hint):
 
 
 def fetch_snapshot():
-    req = urllib.request.Request(T0_URL, headers={"Cache-Control": "no-cache"})
+    checked = datetime.now(timezone.utc)
+    req = urllib.request.Request(
+        f"{T0_URL}?_={int(checked.timestamp())}",
+        headers={"User-Agent": "STARSHIP-TRACKER/2.0 (+https://github.com/2d7g8bd6nd-sudo/starship-tracker)",
+                 "Accept": "application/json", "Cache-Control": "no-cache"})
+
     with urllib.request.urlopen(req, timeout=20) as response:
         data = json.load(response)
     previous = json.loads(OUT.read_text()) if OUT.exists() else {}
     result = resolve(data, previous)
+    print(f"SpaceX HTTP 200 · {len(data)} registros leídos")
     if result["phase"] == "waiting":
         catalogue = json.loads((ROOT / "data/flights.json").read_text())
         latest = max(f["id"] for f in catalogue["flights"] if f["stages"])
@@ -95,7 +101,7 @@ def fetch_snapshot():
         elif previous.get("flight"):
             phase = previous["phase"] if previous["phase"] in ("completed", "cancelled", "launched") else "unverified"
             result = {"flight": previous["flight"], "id": previous.get("id"), "phase": phase}
-    return {**result, "source": T0_URL, "checked_at": datetime.now(timezone.utc).isoformat()}
+    return {**result, "source": T0_URL, "checked_at": checked.isoformat()}
 
 
 if __name__ == "__main__":

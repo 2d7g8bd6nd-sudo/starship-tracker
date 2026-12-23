@@ -13,6 +13,8 @@ on:
       - "scripts/update_countdown.py"
       - "tests/test_update_data.py"
       - "tests/test_update_countdown.py"
+      - "tests/mission-browser.py"
+      - "tests/mission-check.js"
       - "data/sources.json"
       - "schemas/update.schema.json"
       - "README.md"
@@ -46,13 +48,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: |
+      - name: Offline regression suite
+        run: |
           python -m unittest discover -s tests -v
           node tests/catalog-check.js
           node tests/mission-check.js
           python -m pip install --quiet playwright==1.51.0
-          python tests/mission-browser.py
-          python scripts/update_countdown.py
+      - name: Mobile Chrome scenarios
+        run: python tests/mission-browser.py
+      - name: Live SpaceX read without publication
+        run: python scripts/update_countdown.py
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
