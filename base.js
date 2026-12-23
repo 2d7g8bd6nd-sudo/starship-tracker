@@ -59,7 +59,8 @@
    const a=data?.access;
    const valid=!!a&&!a.error&&fresh(a.checked_at,1800000);
    report("Ayuntamiento",valid,valid?"Consulta reciente":"Sin confirmar");
-   report("FAA · TFR",fresh(data?.checked_at,1800000),fresh(data?.checked_at,1800000)?"Registro reciente":"Revisar vigencia");
+   const faaValid=!data?.error&&fresh(data?.checked_at,1800000);
+   report("FAA · TFR",faaValid,faaValid?"Registro reciente":"Revisar vigencia");
    if(!valid)add(el,"p","Estado actual sin confirmar.").className="stale";
    if(!a?.checked_at)return;
    const root=valid?el:add(el,"details");

@@ -1,11 +1,6 @@
 // One private owner per deployment. Bind only to loopback behind an HTTPS reverse proxy.
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),{timingSafeEqual}=require("node:crypto");
-function valid(profile){
- const p=profile?.settings;
- return !!p&&["light","dark","auto"].includes(p.theme)&&["starbase","mission","raptor","operaciones"].includes(p.action)&&
- ["news","facts","favorites"].every(k=>typeof p[k]==="boolean")&&Array.isArray(profile.stars)&&profile.stars.length<=300&&
- profile.stars.every(v=>["id","label","type"].every(k=>typeof v?.[k]==="string"&&v[k].length<=300));
-}
+const valid=require("../worker/profile.cjs");
 function server({token,origin,file}){
  if(!token||token.length<32||!origin||new URL(origin).origin!==origin||!file)throw Error("Falta configuración privada");
  const key=Buffer.from("Bearer "+token);

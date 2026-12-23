@@ -17,11 +17,11 @@ def router(route):
         p=(root/u.path.lstrip("/")).resolve()
         if u.path=="/data/airspace.json":
             return route.fulfill(json={"checked_at":stamp,"restrictions":[],"access":{"checked_at":stamp,"road":"No road delays.","beach":"Boca Chica Beach is open.","orders":["Revocation"]}})
-        if u.path=="/account.js":
-            return route.fulfill(content_type="text/javascript",body=p.read_text().replace('const endpoint="";','const endpoint="https://profile.test/profile";'))
         if root in p.parents and p.is_file():return route.fulfill(path=p)
     if "future_missions" in u.path:return route.fulfill(json=mission)
-    if u.hostname=="profile.test":
+    if u.hostname=="starship-tracker-telemetry.2d7g8bd6nd.workers.dev":
+        if u.path=="/status":return route.fulfill(json={"profile":True,"recorder":{"state":"waiting","checked_at":stamp}},headers={"access-control-allow-origin":"*"})
+        if u.path=="/archive":return route.fulfill(json={"rows":[{"flight":17}],"next":None},headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization"})
         if route.request.method=="PUT":
             profile.update(route.request.post_data_json)
             profile["revision"]+=1
@@ -63,8 +63,13 @@ with sync_playwright() as pw:
     p.fill("#private-key","test-only")
     p.click("#connect button")
     expect(p.locator("#sync-info")).to_contain_text("sincronizado")
-    assert profile["profile"]["settings"]["action"]=="starbase"
+    expect(p.locator("#recorder-status")).to_contain_text("En espera")
+    p.fill("#gps-flight","17")
+    with p.expect_download() as save:p.click("#gps-save")
+    assert save.value.suggested_filename=="flight-17.ndjson"
     p.click("#logout")
+    expect(p.locator("#gps-export")).to_be_hidden()
+    assert profile["profile"]["settings"]["action"]=="starbase"
     p.goto("http://localhost/index.html")
     expect(p.locator(".facts")).to_be_hidden()
     expect(p.locator(".cta")).to_have_attribute("href","./starbase.html")

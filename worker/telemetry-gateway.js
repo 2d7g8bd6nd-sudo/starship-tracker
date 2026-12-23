@@ -90,8 +90,15 @@ async function readSource(source) {
     clearTimeout(timer);
   }
 }
+import {Archive,route} from "./archive.mjs";
+export { Archive };
 export default {
+  async scheduled(event,env) {
+    await env.ARCHIVE.getByName("tracker").fetch("https://internal/tick");
+  },
   async fetch(request, env, ctx) {
+    const path = new URL(request.url).pathname;
+    if (["/profile","/archive","/status"].includes(path))return route(request,env);
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "*";
     const cors = corsHeaders(origin, allowed);

@@ -6,7 +6,7 @@
  let current=null,busy=false;
  function paint(){
    const stamp=Date.parse(current?.checked_at),age=Date.now()-stamp;
-   const recent=age>=-60000&&age<30*60000;
+   const recent=!current?.error&&age>=-60000&&age<30*60000;
    title.textContent="Brownsville · Restricciones aéreas FAA"+(recent?" ("+current.restrictions.length+")":"");
    label.textContent=current?(recent?"Consulta regional":"Copia anterior · vigencia sin verificar")+" · "+new Date(stamp).toLocaleString("es-ES",{timeZone:"Europe/Madrid"})+" Madrid":"Sin registro disponible. Consulta la FAA.";
    list.hidden=!recent;

@@ -56,3 +56,13 @@ assert.equal(changes(previousRoad,newRoad,Date.now(),["access"]).length,1);
 assert.deepEqual(changes(newRoad,newRoad,Date.now(),["access"]),[]);
 newRoad.airspace.access.error=true;
 assert.deepEqual(changes(previousRoad,newRoad,Date.now(),["access"]),[]);
+
+// A municipal notice by itself must also pass the sender's preflight.
+const changedRoad=structuredClone(old);
+changedRoad.airspace.access={...newRoad.airspace.access,error:false};
+const priorRoad=structuredClone(old);
+priorRoad.airspace.access=previousRoad.airspace.access;
+const alert=changes(priorRoad,changedRoad,Date.now(),["launch","air","access","news"]);
+assert.equal(alert.length,1);
+assert.ok(alert[0].startsWith("Starbase ·"));
+assert.deepEqual(changes(priorRoad,changedRoad,Date.now(),["air"]),[]);

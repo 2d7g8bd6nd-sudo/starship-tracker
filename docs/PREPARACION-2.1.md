@@ -1,13 +1,13 @@
 # Starship Tracker 2.1 · Preparación y verificación
 
-Rama de pruebas. Los cambios solo llegan a la web pública después de su integración y despliegue. Los servicios privados se instalan por separado.
+Rama de pruebas. Los cambios solo llegan a la web pública después de su integración y despliegue. La pasarela usa el Worker del proyecto. La sincronización privada y los avisos necesitan configuración aparte.
 
 ## 1. Preparación del próximo vuelo
 
-- El flujo de actualización de main consulta la cuenta atrás periódicamente. Intenta actualizar las restricciones FAA y los accesos municipales cuando el registro tiene al menos 15 minutos. Si falla la descarga de la FAA puede retrasarse también la consulta municipal. Los documentos se comprueban aproximadamente cada tres horas. Las ejecuciones programadas pueden retrasarse.
+- El flujo de actualización de main consulta la cuenta atrás periódicamente. Intenta actualizar las restricciones FAA y los accesos municipales cuando el registro tiene al menos 15 minutos. Cada fuente conserva su propia fecha y se reintenta por separado si falla. Los documentos se comprueban aproximadamente cada tres horas. Las ejecuciones programadas pueden retrasarse.
 - Confirmar que data/airspace.json contiene access después de actualizar. Revisar la vigencia en Starbase y contrastar las órdenes en la fuente municipal. Para ECFS configurar el secreto FCC_ECFS_API_KEY y la variable FCC_ECFS_DOCKETS. Ninguna alerta equivale por sí sola a una autorización del vuelo.
-- En un servidor persistente con Node 22 en /usr/bin/node, copiar el proyecto a /opt/starship-tracker. Instalar services/recorder.service en /etc/systemd/system y ejecutar systemctl daemon-reload y systemctl enable --now recorder.service. Comprobar journalctl -u recorder y el espacio disponible en /var/lib/starship-gps. Programar copias privadas y rotación según capacidad.
-- El servicio revisa el contador cada 30 segundos. Inicia el registro desde T−15 min con un contador reciente o en fase de vuelo admitida. Solo guarda muestras identificadas con el vuelo correcto. Un contador obsoleto interrumpe el registro. Ensayar antes del lanzamiento con tests/record.cjs. Verificar los archivos durante una emisión y conservar todas las partes.
+- El despliegue del Worker desde main requiere los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID y la variable STARSHIP_TRACKER_ORIGIN con el origen exacto de Pages. Antes de desplegar verificar que la cuenta admite Durable Objects con SQLite y revisar sus límites. El servicio programado revisa el contador cada minuto. El registro empieza a partir de T−15 min con un contador reciente o en fase de vuelo admitida. Durante la grabación programa otra consulta cinco segundos después de cada ciclo. Solo admite GPS reciente con identificador de vuelo coincidente. Si el contador caduca, deja de grabar. Revisar el estado y la hora en Operaciones. Los datos se guardan en SQLite sin borrado automático.
+- En Operaciones, tras iniciar sesión, descargar el vuelo como NDJSON para abrirlo en Mission Control. El límite por descarga es de 50 000 muestras y 24 MB. Conservar copias antes de eliminar el almacenamiento. El grabador local opcional services/recorder.service es independiente y escribe en /var/lib/starship-gps.
 - Para avisos personales, guardar VAPID_PUBLIC como variable de Actions y VAPID_PRIVATE y VAPID_CONTACT como secretos. Tras actualizar data/push-config.json, abrir la PWA instalada en el iPhone, activar las categorías y guardar la suscripción exportada en el secreto PUSH_SUBSCRIPTION. Activar ENABLE_PERSONAL_PUSH=true como variable. Comprobar recepción con la aplicación cerrada durante un cambio real. Repetir la inscripción al cambiar de dispositivo o categorías. No subir secretos al repositorio.
 
 ## 2–4. Exploración, Starbase y estadísticas
@@ -18,9 +18,9 @@ En Operaciones los recuentos se agrupan por generación del vehículo y fase. Lo
 
 ## 5. Perfil y clientes móviles
 
-La personalización local funciona sin cuenta. Para sincronizar un único perfil privado, instalar services/profile.service como el grabador. Crear /etc/starship-profile.env con permisos 0600 y dos líneas, TRACKER_ORIGIN=https://2d7g8bd6nd-sudo.github.io y TRACKER_TOKEN con un secreto aleatorio de al menos 32 caracteres. El servicio escribe en /var/lib/starship-profile. Exponer exclusivamente /profile mediante un proxy HTTPS hacia 127.0.0.1 puerto 8787. Limitar solicitudes y evitar registrar cabeceras de autorización. Configurar la URL HTTPS completa en account.js sin incluir la clave. Reiniciar el servicio y probar desde dos navegadores con revisiones distintas.
+La personalización local funciona sin cuenta. Para activar un único perfil privado, asignar un secreto TRACKER_TOKEN aleatorio de al menos 32 caracteres al Worker mediante el panel privado de Cloudflare. No guardar la clave en GitHub Pages. El origen permitido debe ser exactamente https://2d7g8bd6nd-sudo.github.io. Si falta la clave, el perfil y las descargas se mantienen cerrados. El estado del grabador se consulta sin clave desde la web.
 
-La clave se introduce en Operaciones y se conserva en memoria mientras se usa esa pantalla. Solo se sincronizan ajustes y favoritos. Al detectar versiones distintas, escoger la copia que se desea conservar. Para revocar el acceso, rotar la clave y reiniciar el servicio.
+Introducir la clave en Operaciones. Solo se conserva en memoria mientras se usa esa pantalla. Se sincronizan ajustes y favoritos. Probar desde dos navegadores y elegir la copia que se desea conservar al detectar diferencias. Para revocar el acceso, rotar la clave. El servidor de Node en services/profile.cjs es una alternativa de desarrollo independiente para probar el perfil.
 
 - iOS 17 o superior. En macOS ejecutar xcodegen generate dentro de native/ios, abrir StarshipTracker.xcodeproj, configurar firma y los identificadores de ambos destinos y probar la app, el widget y la actividad de bloqueo. La app actualiza la actividad en primer plano. La actividad marca el dato caducado al vencer su vigencia. No incluye actualizaciones remotas APNs.
 - Android. Con JDK 17, SDK 36 y Gradle 8.13 ejecutar gradle :app:assembleDebug en native/android. Probar inicio, pérdida de red, vuelta al primer plano y apertura de enlaces.
@@ -41,3 +41,6 @@ python tests/layout.py webkit
 ```
 
 Las pruebas aisladas simulan respuestas de red y no envían notificaciones. Comprobar la disponibilidad de las fuentes y la entrega al dispositivo por separado.
+
+
+La comprobación de la rama ejecuta también la pasarela empaquetada con Miniflare y respuestas locales. Ver .github/workflows/prepare-check.yml para reproducir el ensayo. Los trabajos de mobile-check.yml compilan sin publicar en las tiendas.

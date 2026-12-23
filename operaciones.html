@@ -94,5 +94,9 @@
 <label>Clave personal <input id="private-key" type="password" autocomplete="current-password" required></label> <button>Conectar</button></form>
 <div id="resolve" hidden><button id="download-profile">Conservar la copia del servidor</button>
 <button id="upload-profile">Conservar la copia de este dispositivo</button></div>
-<button id="logout" hidden>Cerrar sesión</button></section></main>
+<button id="logout" hidden>Cerrar sesión</button></section>
+<section><h2>Grabador GPS</h2><p id="recorder-status" role="status">Comprobando el servicio…</p>
+<p>El grabador conserva las muestras identificadas por vuelo. Conecta tu cuenta privada para descargarlas y abrirlas en <a href="./mission.html">Mission Control</a>.</p>
+<form id="gps-export" hidden><label>Vuelo <input id="gps-flight" type="number" min="1" step="1" required placeholder="17"></label>
+<button id="gps-save">Descargar NDJSON</button><p id="gps-result" role="status"></p></form></section></main>
 <footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script src="./operations.js" defer></script><script defer src="./stats.js"></script><script defer src="./account.js"></script></body></html>
