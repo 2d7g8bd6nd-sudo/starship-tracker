@@ -39,18 +39,44 @@ with sync_playwright() as pw:
                         expect(page.locator("#site-menu")).to_be_visible()
                         page.locator("#site-menu button").click()
                         expect(page.locator("#site-menu")).to_be_hidden()
+                    if slug.endswith("#vehiculos"):
+                        cards=page.locator("#fleet-list .fleet-card")
+                        expect(cards).to_have_count(14)
+                        star=cards.first.locator("[data-favorite]")
+                        star.click()
+                        expect(star).to_have_attribute("aria-pressed","true")
+                        page.reload()
+                        expect(star).to_have_attribute("aria-pressed","true")
+                        star.click()
+                        expect(star).to_have_attribute("aria-pressed","false")
+                        page.locator("#global-search-input").fill("Booster 23")
+                        expect(page.locator("#global-search-results .search-result").first).to_be_visible()
+                    if path=="platforms":
+                        expect(page.locator(".platform-card")).to_have_count(5)
                     if slug.endswith("#pruebas"):
                         page.locator('button[data-kind=ship]').click()
                         expect(page.locator(".test-event[data-kind=booster]:visible")).to_have_count(0)
                         expect(page.locator(".test-event[data-kind=ship]:visible").first).to_be_visible()
                     if path=="compare":
+                        expect(page.locator("#flight-a option")).to_have_count(16)
+                        page.locator("#flight-a").select_option("1")
+                        expect(page.locator("#flight-a")).to_have_value("1")
+                        expect(page.locator(".mission-column")).to_have_count(2)
                         expect(page.locator(".recovery-bars")).to_have_count(2)
                     if path=="mission":
                         expect(page.locator(".orbital-map")).to_be_visible()
                     if path=="alertas":
                         page.locator("#airspace summary").click()
+                        pref=page.locator('[data-alert-pref="launches"]')
+                        page.locator('label:has([data-alert-pref="launches"]) b').click()
+                        expect(page.locator("#alerts-selection-summary")).to_contain_text("4 de 5")
+                        page.reload()
+                        expect(pref).not_to_be_checked()
+                        page.locator("#reset-alert-prefs").click()
+                        expect(pref).to_be_checked()
                     if page.evaluate("document.documentElement.scrollWidth > innerWidth+1"):
-                        failures.append((width,slug,"horizontal overflow"))
+                        offenders=page.evaluate("""[...document.body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.className.toString(),e.getBoundingClientRect().right])""")
+                        failures.append((width,slug,"horizontal overflow",offenders))
                 except Exception as exc:
                     failures.append((width,slug,str(exc)))
                 finally:

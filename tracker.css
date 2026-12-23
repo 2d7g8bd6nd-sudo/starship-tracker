@@ -166,3 +166,12 @@ body .skip-link:focus{position:fixed;top:8px;left:8px;background:var(--panel);pa
 @media(max-width:480px){
  body .state,body .pill{white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.45}
 }
+@media(max-width:480px){
+ .intel-page .intel-panel-head{align-items:flex-start;flex-direction:column;gap:8px}
+ .intel-page .intel-panel{padding:16px}
+ .intel-page .intel-panel *, .intel-page .intel-stat, .intel-page .intel-hero>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .intel-page .intel-filters,.intel-page .intel-event,.intel-page .intel-grid,.intel-page .intel-readiness-grid{grid-template-columns:minmax(0,1fr)}
+ .intel-page .intel-source-row{grid-template-columns:minmax(0,1fr) 24px}
+ .intel-page .intel-source-row>div{grid-column:1/-1}
+ .intel-page .intel-panel .pill{white-space:normal}
+}
