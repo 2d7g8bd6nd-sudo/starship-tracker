@@ -96,7 +96,7 @@
       tx.onabort=diskError;
       tx.oncomplete=()=>{diskFailed=false;if(!$("archive").hidden)refreshArchive();};
       tx.objectStore("samples").put({flight,stage:v.kind,gps:v.gps,utc:new Date(ms).toISOString(),
-        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source});
+        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source,engines:v.engines??null});
     }catch{diskError();}
   }
   const select=$("log-flight"),stage=$("log-stage");
@@ -152,6 +152,7 @@
   };
   window.trackerOps={report,record,reset(){
     gpsTimes={};
+    window.flightReview?.reset();
     for(const s of sources.values())if(s.name.startsWith("GPS · "))s.inactive=true;
     paintHealth();
   }};

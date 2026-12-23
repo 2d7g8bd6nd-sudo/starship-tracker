@@ -13,3 +13,6 @@
 #review .dashboard-panel-head,#review .ops-bar{display:flex;flex-wrap:wrap;gap:10px}
 #review label,#review input{min-width:0;max-width:100%;box-sizing:border-box;margin-inline:0}
 #review input[type=file]{width:100%}
+#review select{background:#162434;color:white;border:1px solid #435265;min-height:44px;padding:8px;font:inherit;border-radius:10px}
+#review :is(button,select){cursor:pointer}
+#review :disabled{cursor:default}

@@ -72,7 +72,7 @@
    }
    return mesh;
  }
- function draw(canvas,models,view,yaw,pitch,zoom){
+ function draw(canvas,models,view,yaw,pitch,zoom,framing=0){
    const ratio=Math.min(2,Math.max(1.35,window.devicePixelRatio||1));
    const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
    if(!w||!h)return;
@@ -81,6 +81,7 @@
    const depth=new Float32Array(w*h).fill(-Infinity);
    const slice=w/models.length,stack=view==="stack",bottom=view==="base";
    const extent=stack?124.4:52.1,scale=Math.min(slice/19.5,h/(bottom?19:extent+6))*zoom;
+   const shift=framing*Math.max(0,(extent*Math.abs(C(pitch))+18*Math.abs(S(pitch)))*scale-h+24)/2;
    const ca=C(yaw),sa=S(yaw),cp=C(pitch),sp=S(pitch);
    let left,right;
    function triangle(a,b,c,color,skin){
@@ -112,7 +113,7 @@
      left=Math.round(i*slice);right=Math.round((i+1)*slice);
      function transform([x,y,z]){
        const d=z*ca-x*sa,t=y-extent/2;
-       return [slice*(i+.5)+(x*ca+z*sa)*scale,h/2-(t*cp-d*sp)*scale,d*cp+t*sp,y];
+       return [slice*(i+.5)+(x*ca+z*sa)*scale,h/2+shift-(t*cp-d*sp)*scale,d*cp+t*sp,y];
      }
      for(const f of mesh){
        const angle=f.angle+yaw,l=Math.max(0,C(angle+.65)),spec=l**14;

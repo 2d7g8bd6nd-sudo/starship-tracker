@@ -159,6 +159,8 @@
         headers: { "Accept": "application/json" }, signal: controller.signal
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
+      if(response.headers?.get?.("X-Tracker-Status")?.toLowerCase()==="stale")
+        throw Error("La pasarela señala que la copia ha caducado");
       return await response.json();
     } finally {
       clearTimeout(timer);
@@ -194,7 +196,7 @@
         const detail=rows.length+" válidas de "+all.length+(Number.isFinite(age)?" · antigüedad "+Math.round(age)+" s":"");
         return {name,url,rows,status,detail,issue:unknown||stale,message:name+": "+status+" · "+detail};
       }catch(e){
-        const status=e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
+        const status=e.message==="La pasarela señala que la copia ha caducado"?"Datos atrasados":e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
         return {name,url,rows:[],issue:true,status,detail:e.message,message:name+": "+e.message};
       }
     }));

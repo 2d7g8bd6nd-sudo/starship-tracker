@@ -7,17 +7,25 @@
    {v:3,h:52.1,b:72.3,fuel:1600,year:2026,flight:12,detail:"Con la misma altura de nave, el rediseño de la propulsión deja más espacio para propelentes. Cambian los actuadores traseros y el Booster integra la sección de separación. Sus tres aletas de rejilla son un 50 % más grandes por unidad."}
  ];
  const canvas=$("ships"),cache=new Map();
- let selected=0,view="ship",yaw,pitch,zoom,spin=false,frame=0,last=0,drag,models;
+ let selected=0,view="ship",yaw,pitch,zoom,spin=false,frame=0,last=0,models,visible=true;
+ const pointers=new Map();
+ const framing=$("framing");
+ framing.oninput=()=>queue();
+ new IntersectionObserver(([entry])=>{
+   visible=entry.isIntersecting;
+   if(visible){last=0;queue();}
+ }).observe(canvas);
  function draw(t){
    frame=0;
+   if(!visible)return;
    if(spin&&last)yaw+=Math.min(.08,(t-last)/1000)*.48;
    last=t;
-   ShipModel.draw(canvas,models,view,yaw,pitch,zoom);
+   ShipModel.draw(canvas,models,view,yaw,pitch,zoom,+framing.value/100);
    if(spin)queue();
  }
  function queue(){if(!frame)frame=requestAnimationFrame(draw);}
  function rotate(on){spin=on;last=0;$("spin").setAttribute("aria-pressed",on);$("spin").textContent=on?"Pausar giro":"Giro automático";queue();}
- function reset(){yaw=view==="base"?0:view==="shield"?Math.PI+.25:.46;pitch=view==="base"?-Math.PI/2:-.055;zoom=1;rotate(false);}
+ function reset(){yaw=view==="base"?0:view==="shield"?Math.PI+.25:.46;pitch=view==="base"?-Math.PI/2:-.055;zoom=1;framing.value=0;$("focus-label").hidden=true;rotate(false);}
  function press(group,key,value){
    for(const b of $(group).querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset[key]===String(value));
  }
@@ -33,6 +41,7 @@
    $("tags").innerHTML=list.map(x=>'<span><b>V'+x.v+'</b>'+(view==="base"?"3 + 3":fmt(x.h+(view==="stack"?x.b:0))+" m")+"</span>").join("");
    $("guide").textContent=view==="base"?"Vista inferior de la Ship. Las tres toberas exteriores de mayor diámetro son las de vacío. Las tres centrales son atmosféricas.":"Arrastra para girar en dos ejes. Elige una generación para verla en detalle. Los tres modelos comparten el mismo diámetro de 9 m.";
    if(view==="shield")$("guide").textContent="Cara del escudo térmico. Gira la nave para comparar la posición de las aletas delanteras respecto a las losetas.";
+   $("guide").textContent+=" Amplía con dos dedos o con + y ajusta el encuadre vertical.";
    $("progress").innerHTML=list.map(x=>'<div><b>V'+x.v+'</b><i style="width:'+100*x.fuel/1600+'%"></i><span>'+fmt(x.fuel)+' t</span></div>').join("")+'<p>Capacidad de propelente de la Ship · V1 a V3 <b>+33,3 %</b></p>';
    $("specs").innerHTML=list.map(x=>'<article><small>'+x.year+' · DESDE F'+x.flight+'</small><h3>Starship V'+x.v+'</h3><strong>'+fmt(x.fuel)+' t</strong><p>Propelente de la Ship</p>'+dl([["Nave",fmt(x.h)+" m"],["Super Heavy",fmt(x.b)+" m"],["Conjunto",fmt(x.h+x.b)+" m"],["Aletas de rejilla",x.v===3?3:4]])+'<p>'+x.detail+'</p></article>').join("");
    reset();
@@ -40,14 +49,27 @@
  for(const b of document.querySelectorAll("[data-v]"))b.onclick=()=>{selected=+b.dataset.v;update();};
  for(const b of document.querySelectorAll("[data-view]"))b.onclick=()=>{view=b.dataset.view;update();};
  $("spin").onclick=()=>rotate(!spin);$("reset").onclick=reset;
- function resize(f){zoom=Math.max(.6,Math.min(3,zoom*f));queue();}
+ function resize(f){zoom=Math.max(.6,Math.min(3,zoom*f));$("focus-label").hidden=zoom<=1;if(zoom<=1)framing.value=0;queue();}
  $("plus").onclick=()=>resize(1.2);$("less").onclick=()=>resize(1/1.2);
  function turn(dx,dy){
    yaw+=dx;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+dy));rotate(false);
  }
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e;rotate(false);};
- canvas.onpointermove=e=>{if(drag?.pointerId===e.pointerId){turn((e.clientX-drag.clientX)*.013,(e.clientY-drag.clientY)*.008);drag=e;}};
- canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null;};
+ const distance=()=>{
+   const [a,b]=pointers.values();
+   return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ };
+ canvas.onpointerdown=e=>{
+   if(pointers.size>=2)return;
+   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e);rotate(false);
+ };
+ canvas.onpointermove=e=>{
+   const prev=pointers.get(e.pointerId);if(!prev)return;
+   const before=pointers.size===2?distance():0;
+   pointers.set(e.pointerId,e);
+   if(pointers.size===1)turn((e.clientX-prev.clientX)*.013,(e.clientY-prev.clientY)*.008);
+   else if(before>1)resize(distance()/before);
+ };
+ canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
  canvas.onkeydown=e=>{
    const keys={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};
    if(keys[e.key])turn(...keys[e.key]);else if(["+","-"].includes(e.key))resize(e.key==="+"?1.2:1/1.2);else return;

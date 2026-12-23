@@ -35,3 +35,7 @@ main dd{margin:0;font-weight:650;text-align:right}
 #progress i{background:linear-gradient(90deg,#2c82bd,#65eacb);height:7px;border-radius:4px}
 #progress p b{color:var(--accent)}
 @media(max-width:425px){#views button{font-size:12px;padding:4px 7px}}
+
+#focus-label:not([hidden]){display:flex;gap:12px;align-items:center;margin:auto;width:min(95%,390px);background:#152435;color:#fff;font-size:13px}
+#framing{min-width:0;flex:1;accent-color:#79f1d4}
+#focus-label[hidden]{display:none}

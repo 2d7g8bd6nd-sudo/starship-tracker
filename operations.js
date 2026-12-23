@@ -30,13 +30,21 @@
  const kind=(s,fallback)=>/transport|transfer|movim|traslad|rollout|roll out|heads to/i.test(s)?"Movimientos":
    /prueba|estátic|criog|static fire|test firing|cryogenic/i.test(s)?"Pruebas":fallback;
  trackerData("vehicles").then(({vehicles})=>{
-   for(const v of vehicles)for(const m of v.milestones||[]){
-     events.push({date:m.date,kind:kind(m.event,"Hitos"),title:v.id+" · "+m.event,source:m.level||v.evidence,url:v.source});
+   for(const v of vehicles){
+     const tests=v.tests||[];
+     for(const test of tests)events.push({date:test.date,kind:"Pruebas",title:v.id+" · "+test.title,
+       source:test.evidence||v.evidence,url:test.officialUrl||test.source||v.source});
+     for(const m of v.milestones||[]){
+       // Prefer dated tests to the same test summarised in the vehicle history.
+       const covered=tests.some(t=>stamp(t.date)===stamp(m.date)&&
+         (/criog/i.test(m.event)&&/criog/i.test(t.title)||/estátic/i.test(m.event)&&/estátic/i.test(t.title)));
+       if(!covered)events.push({date:m.date,kind:kind(m.event,"Hitos"),title:v.id+" · "+m.event,source:m.level||v.evidence,url:v.source});
+     }
    }
    const repeat=vehicles.filter(v=>new Set(v.flights?.map(x=>x.name)).size>1);
    $("reuse").textContent="Reutilización registrada en "+vehicles.length+" fichas · "+(repeat.map(v=>v.id).join(", ")||"ninguna unidad con dos vuelos documentados en este inventario parcial.");
    render();
- }).catch(()=>{$("reuse").textContent="Inventario no disponible.";});
+ }).catch(()=>{$("inventory-status").textContent="Agenda parcial · inventario sin conexión.";$("reuse").textContent="Inventario no disponible.";});
  trackerData("updates").then(d=>{
    $("coverage").textContent="Registro documental · "+d.status+" · "+local(d.generated_at);
    for(const x of d.items){
@@ -51,10 +59,14 @@
    for(const x of d.restrictions)item($("air"),x.description,x.notam_id+" · "+x.type,d.source);
    if(!d.restrictions.length)add($("air"),"p","Sin coincidencias en el último informe.");
  }).catch(()=>{$("air").textContent="FAA no disponible.";});
- trackerData("countdown").then(d=>{
-   $("next").textContent=d.phase==="scheduled"&&d.target>Date.now()&&Date.now()-Date.parse(d.checked_at)<360000?
-     "Flight "+d.flight+" · "+local(d.target)+" · consulta Mission Control para cambios":"Sin próximo T-0 verificado en el registro.";
- }).catch(()=>{$("next").textContent="Calendario sin conexión.";});
+ // Use the same five-second SpaceX clock and fallback policy as Mission Control.
+ function clock(s){
+   if(!s)return;
+   const text=[s.flight?"Flight "+s.flight:"",s.label,s.date,s.phase==="scheduled"?"T− "+s.clock:""].filter(Boolean).join(" · ");
+   if($("next").textContent!==text)$("next").textContent=text;
+ }
+ window.addEventListener("missionclock",e=>clock(e.detail));
+ clock(window.missionClock);
  $("forecast").onclick=async()=>{
    const out=$("weather");out.textContent="Consultando NWS…";
    async function get(url){
@@ -74,18 +86,18 @@
  trackerData("flights").then(({flights})=>{
    const list=flights.slice().sort((a,b)=>a.id-b.id);
    const caught=(f,type)=>f.stages.some(s=>s.type===type&&/^Capturad/i.test(s.recovery));
-   const days=(f,i)=>i?Math.round((stamp(f.date)-stamp(list[i-1].date))/86400000):null;
+   const interval=(later,earlier)=>Math.round((stamp(later.date)-stamp(earlier.date))/86400000);
    const groups=new Map();
    list.forEach((f,i)=>{
      const g=f.comparison?.version?.match(/\bV\d+\b/)?.[0]||"Sin versión explícita";
      if(!groups.has(g))groups.set(g,[]);
      groups.get(g).push(f);
-     item($("history"),f.summary+" · "+f.stages.map(s=>s.name+" · "+s.recovery).join(" / "),f.name+" · "+f.date+(i?" · "+days(f,i)+" días desde el anterior":""),f.url);
+     item($("history"),f.summary+" · "+f.stages.map(s=>s.name+" · "+s.recovery).join(" / "),f.name+" · "+f.date+(i?" · "+interval(f,list[i-1])+" días desde el anterior":""),f.url);
    });
    const total=(label,n)=>item($("totals"),n,label);
    total("Vuelos",list.length);
    for(const stage of ["booster","ship"])total("Capturas · "+stage,list.filter(f=>caught(f,stage)).length);
-   if(list.length>1)total("Intervalo medio",(days(list.at(-1),1)/(list.length-1)).toFixed(1)+" días");
+   if(list.length>1)total("Intervalo medio",(interval(list.at(-1),list[0])/(list.length-1)).toFixed(1)+" días");
    for(const [g,rows] of groups){
      const n=rows.filter(f=>caught(f,"booster")&&caught(f,"ship")).length;
      item($("generations"),n+" de "+rows.length+" · "+Math.round(n*100/rows.length)+" %",g+" · doble captura");

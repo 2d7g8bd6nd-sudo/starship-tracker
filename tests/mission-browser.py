@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     load("index")
     check("#status","Misión completada")
     check("#app-version","Al día")
-    version={"version":"2.0.4","build":204}
+    version={"version":"2.0.5","build":205}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 2.0.4")
+    check("#app-version","Disponible 2.0.5")
     version=None
     for width in [390,1440,320]:
         page.set_viewport_size({"width":width,"height":844})
@@ -71,10 +71,18 @@ with sync_playwright() as pw:
     check("#title","Flight 17")
     check("#meta","Madrid")
     check("#summary","T−")
+    load("operaciones")
+    check("#next","Flight 17")
+    check("#next","T−")
+    mission["abc"]["TZeroPaused"]=True
+    step()
+    check("#next","en pausa")
+    load("index")
     mission={}
     page.evaluate("sessionStorage.clear()")
     page.locator("#search").click()
     expect(page.locator("#global-search-input")).to_be_focused()
+    page.evaluate("sessionStorage.clear()")
     load("explorar")
     check("#vuelos","24 Starlink V3")
     check("#vehiculos","Recuperación")
@@ -215,6 +223,7 @@ with sync_playwright() as pw:
     step(10500)
     check("#telemetry-connection","AMBAS")
     check("#signal-ship","UTC")
+    check("#review-state","Flight 17")
     check("#signal-booster","UTC")
     check("#ship-telemetry-state","SHIP 46")
     signals.clear()
@@ -237,6 +246,8 @@ with sync_playwright() as pw:
     step()
     check("#mission-state","COMPLETADA")
     check("#ship-altitude","—")
+    check("#review-state","Sin muestras")
+    expect(page.locator("#plots canvas")).to_have_count(0)
     print("GPS isolation, merging, expiry, loss, return and completion OK")
     signals.clear()
     load("mission")
@@ -287,6 +298,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             page.locator("#step-drill").click()
             check("#drill-title","Carga")
             check("#mission-state","COMPLETADA")
+            assert not errors,errors
+            page.goto(origin+"raptor.html")
+            expect(page.locator("#specs article")).to_have_count(3)
+            page.click('[data-view="base"]')
+            check("#guide","toberas")
+            page.goto(origin+"operaciones.html")
+            check("#totals","16")
             assert not errors,errors
             print("Offline Chrome service worker, version state, history and rehearsal OK")
             browser.close()

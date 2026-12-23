@@ -1,5 +1,4 @@
 // Unattended recording on an external host. No writes to GitHub.
-const fs=require("node:fs");
 const capture=require("./record.cjs");
 const url="https://2d7g8bd6nd-sudo.github.io/starship-tracker/data/countdown.json";
 function select(s,now){
@@ -11,7 +10,7 @@ function select(s,now){
 }
 module.exports=select;
 if(require.main===module){
-  let active=null,next=0,file;
+  let active=null,next=0,save;
   (async function poll(){
     if(Date.now()>=next){
       try{
@@ -19,12 +18,12 @@ if(require.main===module){
         if(!res.ok)throw Error("HTTP "+res.status);
         const snapshot=await res.json();
         const flight=select(snapshot,Date.now());
-        if(flight&&flight!==active)file="flight-"+flight+"-"+Date.now()+".ndjson";
+        if(flight&&flight!==active)save=capture.writer(flight);
         active=flight;
       }catch(e){active=null;console.warn("Sin contador verificado",e.message);}
       next=Date.now()+30000;
     }
-    if(active)await capture(active,row=>fs.appendFileSync(file,JSON.stringify(row)+"\n"));
+    if(active)await capture(active,save);
     setTimeout(poll,active?5000:30000);
   })().catch(e=>{console.error(e);process.exitCode=1;});
 }

@@ -72,14 +72,14 @@
   </section>
   <section id="archive" hidden>
     <h3>Historial de telemetría</h3>
-    <p>Solo incluye muestras recibidas con este panel abierto y visible. Se guardan en este navegador. Exporta una copia para conservarlas si borras sus datos.</p>
+    <p>Incluye las muestras recibidas mientras la página de vuelo está visible. Se guardan en este navegador. Exporta una copia para conservarlas si borras sus datos.</p>
     <div class="ops-bar">
       <select aria-label="Seleccionar vuelo" id="log-flight"></select>
       <select aria-label="Filtrar etapa" id="log-stage"><option value="">Ambas etapas</option><option value="booster">Booster</option><option value="ship">Ship</option></select>
       <button id="export-gps" disabled>Exportar CSV</button>
     </div>
     <p id="log-count" role="status"></p>
-    <button id="review-log">Reproducir selección en gráficas</button>
+    <button id="review-log" disabled>Reproducir selección en gráficas</button>
     <div id="log-table"></div>
     <button id="older" hidden>Ver anteriores</button>
   </section>
@@ -98,6 +98,7 @@
 <section class="dashboard-panel" id="review">
 <div class="dashboard-panel-head"><h2>Datos por etapa</h2><button id="tv">Pantalla completa</button></div>
 <div class="ops-bar"><button id="follow">Últimas muestras</button><button id="playback" disabled>Reproducir ×10</button>
+<label>Velocidad <select id="rate"><option value="1">×1</option><option value="10" selected>×10</option><option value="60">×60</option><option value="600">×600</option></select></label>
 <label>Abrir grabación <input type="file" id="recording" accept=".ndjson"></label></div>
 <p id="review-state" role="status">En espera de telemetría. También puedes abrir el historial GPS.</p>
 <input aria-label="Tiempo de la grabación" type="range" min="0" max="0" value="0" disabled id="seek">

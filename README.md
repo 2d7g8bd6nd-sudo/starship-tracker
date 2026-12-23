@@ -82,3 +82,11 @@ Pruebas adicionales con respuestas controladas
 La página `raptor.html` compara motores y vehículos por separado. El visor usa mallas tridimensionales originales, proyección ortográfica y un búfer de profundidad local. No requiere CDN. Las fuentes y sus límites figuran al pie de la página. Las versiones de nave no equivalen a generaciones de motor. Las estadísticas no constituyen un inventario por número de serie.
 
 Prueba sin red con Playwright y Chromium mediante `python tests/raptor-browser.py`.
+
+## Revisión 2.0.4 · rama de preparación
+
+- La agenda escucha los mismos eventos de cuenta atrás que la portada y Mission Control. Si hay pruebas con fecha propia, tienen prioridad sobre el resumen del mismo día. El informe de TFR sigue siendo regional.
+- El receptor descarta respuestas marcadas como caducadas por la pasarela. Al cambiar de vuelo se limpia la recepción local. El archivo seleccionado permanece independiente y conserva los estados individuales de motores cuando la fuente los proporciona.
+- Cada grabador divide los archivos NDJSON al llegar a 50 000 muestras o antes de superar 24 MB. Abrir cada parte por separado. El reproductor permite velocidades ×1, ×10, ×60 y ×600. Los máximos solo cubren el intervalo reproducido en esa parte.
+- El visor permite ampliar con dos dedos y ajustar el encuadre vertical. Para comprobar los controles en WebKit ejecutar `TRACKER_WEBKIT=1 python tests/raptor-browser.py`. Para revisar la navegación ejecutar `python tests/layout.py webkit` y `python tests/layout.py chromium`. La variable TRACKER_SCREENS permite guardar las capturas fuera del proyecto.
+- Antes de habilitar los servicios, verificar la suscripción remota en un dispositivo real y preparar un proceso persistente con almacenamiento. La recepción durante un vuelo solo puede validarse con muestras actuales. Las pruebas sin conexión no garantizan la disponibilidad de proveedores de imágenes, vídeo o GPS.

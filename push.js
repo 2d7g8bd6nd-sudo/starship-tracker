@@ -37,13 +37,25 @@
    const reg=await navigator.serviceWorker.ready;
    let subscription=await reg.pushManager.getSubscription();
    const save=document.getElementById("push-save");
+   const choices=document.getElementById("push-choices");
+   const fields=[...choices.querySelectorAll("input")];
+   const categories=()=>fields.filter(x=>x.checked).map(x=>x.value);
+   try{
+     const saved=JSON.parse(localStorage.getItem("push.categories"));
+     if(Array.isArray(saved))fields.forEach(x=>x.checked=saved.includes(x.value));
+   }catch{}
+   choices.onchange=()=>{
+     try{localStorage.setItem("push.categories",JSON.stringify(categories()));}catch{}
+     status.textContent="Para aplicar la selección, guarda y actualiza la suscripción privada en el servidor.";
+   };
    function refresh(){
+     choices.hidden=!subscription;
      button.textContent=subscription?"Cancelar suscripción":"Permitir avisos";
      save.hidden=!subscription;
      status.textContent=subscription?"Dispositivo suscrito. El envío requiere registrar la suscripción privada en el servidor.":"Sin suscripción en este dispositivo.";
    }
    save.onclick=()=>{
-     const blob=new Blob([JSON.stringify({...subscription.toJSON(),categories:Array.from(document.querySelectorAll("#push-choices input:checked"),el=>el.value)})],{type:"application/json"});
+     const blob=new Blob([JSON.stringify({...subscription.toJSON(),categories:categories()})],{type:"application/json"});
      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="subscription.private.json";a.click();
      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
    };

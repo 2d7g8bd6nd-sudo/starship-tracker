@@ -7,11 +7,19 @@ from playwright.sync_api import sync_playwright, expect
 root = Path(__file__).resolve().parents[1]
 errors = []
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("google-chrome"))
+    browser = pw.webkit.launch() if os.environ.get("TRACKER_WEBKIT") else pw.chromium.launch(executable_path=shutil.which("chromium") or shutil.which("google-chrome"))
     page = browser.new_page()
     page.set_default_timeout(4500)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto((root/"raptor.html").as_uri())
+    def local(route):
+        from urllib.parse import urlparse
+        url=urlparse(route.request.url)
+        path=(root/url.path.lstrip("/")).resolve()
+        if url.hostname=="localhost" and root in path.parents and path.is_file():
+            return route.fulfill(path=path)
+        route.abort()
+    page.route("**/*",local)
+    page.goto("http://localhost/raptor.html")
     canvas = page.locator("#ships")
     def sample():
         page.wait_for_timeout(140)
@@ -31,6 +39,14 @@ with sync_playwright() as pw:
             canvas.screenshot(path=f"/tmp/ship{width}.png")
         canvas.press("ArrowRight")
         assert sample() != initial
+        page.click("#plus")
+        page.click("#plus")
+        expect(page.locator("#framing")).to_be_visible()
+        before=sample()
+        page.locator("#framing").press("End")
+        assert sample()!=before
+        page.click("#reset")
+        expect(page.locator("#framing")).to_be_hidden()
         for view in ["shield","stack","base"]:
             page.click(f'[data-view="{view}"]')
             assert min(sample())>750

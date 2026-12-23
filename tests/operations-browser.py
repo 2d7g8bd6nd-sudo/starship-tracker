@@ -34,6 +34,8 @@ with sync_playwright() as pw:
         expect(page.locator("#totals")).to_contain_text("16")
         page.select_option("#category", label="Pruebas")
         expect(page.locator("#events")).to_contain_text("Booster")
+        expect(page.locator("#events")).to_contain_text("seis motores")
+        expect(page.locator("#events")).to_contain_text("un motor")
         page.click("#forecast")
         expect(page.locator("#weather")).to_contain_text("20 °C")
         page.select_option("#theme", "light")
@@ -50,6 +52,8 @@ with sync_playwright() as pw:
                             buffer="\n".join(map(json.dumps, samples)).encode()))
         expect(page.locator("#plots canvas")).to_have_count(6)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        page.select_option("#rate","60")
+        expect(page.locator("#playback")).to_contain_text("×60")
         page.click("#playback")
         expect(page.locator("#playback")).to_contain_text("Reproducir")
         page.set_input_files("#recording", dict(name="bad.ndjson", mimeType="text/plain", buffer=b"{}"))
