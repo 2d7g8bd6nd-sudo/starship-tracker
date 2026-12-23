@@ -15,12 +15,44 @@ const phases=[
 ["FASE 04 · VUELO SHIP","Vuelo espacial de Starship","La Ship continúa su trayectoria independiente. El recorrido es educativo y no una órbita calculada.","RESULTADO PENDIENTE","VUELO ESPACIAL"],
 ["FASE 05 · REENTRADA","Reentrada atmosférica","La Ship desciende por un corredor genérico. No se fija destino ni método de recuperación sin perfil oficial confirmado.","POR CONFIRMAR","REENTRADA MODELADA"],
 ["FASE 06 · FIN","Fin del modelo","La simulación termina sin declarar captura, aterrizaje o amerizaje. El resultado requiere evidencia verificable.","POR CONFIRMAR","POR CONFIRMAR"]];
+// Perfil ilustrativo, sin asignación a una misión. Distancias en km.
+const point=(t,lat,lon,alt)=>({t,lat,lon,alt});
+const separation=point(1,25.9,-96.05,72);
 const profile={
-stack:[{t:0,lat:25.997,lon:-97.156,alt:0,v:0},{t:.35,lat:26.8,lon:-96.7,alt:18,v:.65},{t:.7,lat:28.2,lon:-95.8,alt:55,v:1.55},{t:1,lat:30,lon:-94.6,alt:75,v:2.1}],
-booster:[{t:1,lat:30,lon:-94.6,alt:75,v:2.1},{t:1.35,lat:29,lon:-95.7,alt:48,v:1.5},{t:1.75,lat:27.3,lon:-96.7,alt:18,v:.55},{t:2.1,lat:26.2,lon:-97,alt:2,v:.12},{t:2.5,lat:25.997,lon:-97.156,alt:0,v:0}],
-ship:[{t:1,lat:30,lon:-94.6,alt:75,v:2.1},{t:1.8,lat:34,lon:-88,alt:180,v:4.2},{t:2.7,lat:39,lon:-77,alt:260,v:5.8},{t:3.5,lat:42,lon:-63,alt:180,v:6.7},{t:4.2,lat:38,lon:-50,alt:95,v:5.4},{t:5,lat:29,lon:-42,alt:35,v:2.1}]};
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x);
-function interp(keys,t){if(t<=keys[0].t)return {...keys[0]};if(t>=keys[keys.length-1].t)return {...keys[keys.length-1]};let i=0;while(keys[i+1].t<t)i++;const a=keys[i],z=keys[i+1],f=ease((t-a.t)/(z.t-a.t));return {t,lat:a.lat+(z.lat-a.lat)*f,lon:a.lon+(z.lon-a.lon)*f,alt:a.alt+(z.alt-a.alt)*f,v:a.v+(z.v-a.v)*f};}
+ stack:[point(0,25.997,-97.156,0),point(.35,25.995,-97.13,10),point(.7,25.967,-96.78,42),separation],
+ booster:[separation,point(1.35,25.86,-95.55,97),point(1.75,25.91,-96.25,56),point(2.1,25.98,-97.03,9),point(2.42,25.997,-97.156,0)],
+ ship:[separation,point(1.8,25.4,-90.5,160),point(2.5,24.5,-82,196),point(3,23,-75,208),point(3.5,-6,-22,215),point(4,-26,34,100),point(4.4,-25,57,65),point(4.7,-23,68,35),point(5,-22,69,0)]
+};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// Interpolación cúbica monótona. Pendiente cero en extremos de altura y posición.
+function interp(keys,t){
+ const time=seconds(t);
+ if(t<=0||t>=keys.at(-1).t)return {...(t<=0?keys[0]:keys.at(-1)),v:0};
+ let i=0;
+ while(keys[i+1].t<t)i++;
+ const a=keys[i],b=keys[i+1],dt=seconds(b.t)-seconds(a.t),u=(time-seconds(a.t))/dt;
+ const p={t},velocity={};
+ for(const k of ["lat","lon","alt"]){
+   const slope=j=>(keys[j+1][k]-keys[j][k])/(seconds(keys[j+1].t)-seconds(keys[j].t));
+   const tangent=j=>{
+     if(!j||j===keys.length-1)return 0;
+     if(keys[j]===separation){
+       const after=profile.ship[1],l=slope(j-1),r=(after[k]-separation[k])/(seconds(after.t)-seconds(1));
+       return l*r>0?2*l*r/(l+r):0;
+     }
+     const l=slope(j-1),r=slope(j);
+     return l*r>0?2*l*r/(l+r):0;
+   };
+   const m=tangent(i),n=tangent(i+1),d=slope(i);
+   p[k]=a[k]+dt*u*(m+u*(3*d-2*m-n+u*(m+n-2*d)));
+   velocity[k]=m+2*u*(3*d-2*m-n)+3*u*u*(m+n-2*d);
+ }
+ const scale=(6371+p.alt)*rad;
+ p.v=Math.hypot(velocity.alt,scale*velocity.lat,scale*Math.cos(p.lat*rad)*velocity.lon);
+ return p;
+}
+const shipPath=profile.stack.concat(profile.ship.slice(1));
+const boosterPath=profile.stack.concat(profile.booster.slice(1));
 function project(lat,lon){return {x:450+lon*420/180,y:220-lat*210/90};}
 function move(node,p){node.style.display=p?"":"none";if(p)node.setAttribute("transform","translate("+p.x.toFixed(1)+" "+p.y.toFixed(1)+")");}
 function path(keys){return keys.map((k,i)=>{const p=project(k.lat,k.lon,k.alt);return p?(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1):""}).filter(Boolean).join(" ");}
@@ -31,7 +63,10 @@ function seconds(t){
  const anchors=[0,160,360,600,2400,3300],i=Math.min(4,Math.floor(t));
  return anchors[i]+(anchors[i+1]-anchors[i])*(t-i);
 }
-function state(t){const stack=interp(profile.stack,Math.min(1,t));return {b:t<=1?stack:interp(profile.booster,t),s:t<=1?stack:interp(profile.ship,t)};}
+function state(t){
+ const s=interp(shipPath,t);
+ return {s,b:t<=1?s:interp(boosterPath,t)};
+}
 const fmt=(n,d=1)=>new Intl.NumberFormat("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
 function rangeKm(lat,lon){const p1=25.997*rad,p2=lat*rad,dp=(lat-25.997)*rad,dl=(lon+97.156)*rad,a=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 function render(value){
@@ -60,6 +95,6 @@ play.addEventListener("click",()=>{if(playing){stop("Secuencia pausada");return;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop("Secuencia pausada al cambiar de pestaña");});
 const reduced=matchMedia("(prefers-reduced-motion: reduce)"),timelinePhase=[0,0,0,1,2,2,3,4,5];
 document.querySelectorAll("#mission-timeline .mission-event").forEach((el,i)=>{const target=timelinePhase[i]??0;el.tabIndex=0;el.setAttribute("role","button");const activate=()=>{stop("");t=target;render(t);$("orbital-title")?.scrollIntoView({behavior:reduced.matches?"auto":"smooth",block:"start"});};el.addEventListener("click",activate);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)stop("Simulación en pausa");});
+
 window.StarshipSimulation={render,stop,isPlaying:()=>playing};render(0);
 })();

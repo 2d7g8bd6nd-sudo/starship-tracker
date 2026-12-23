@@ -41,6 +41,7 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   feed={abc:x};
   await step();
   check("#mission-target-date",/00:00:04:55/);
+  check("#propellant-sequence",/Carga sin confirmar/);
   check("#count-minutes",/04/);
   x.TZeroLaunchDate=now/1000+900;
   await step();check("#mission-target-date",/00:00:14:55/);
@@ -75,6 +76,7 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   sources["stardash.live"]={data:{name:"Starship Flight 17",result:{samples:[{...sample("ship46"),name:undefined}]}}};
   await step(10000);check("#telemetry-connection",/AMBAS/);
   check("#ship-telemetry-state",/SHIP 46/);
+  check(".mission-status-panel .no-events span",/Muestras GPS recientes/);
   sources={};feed={};
   await step(125000);check("#mission-state",/PERDIDA/);
   check("#ship-altitude",/—/);check("#booster-telemetry-altitude",/—/);

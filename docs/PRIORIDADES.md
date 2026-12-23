@@ -8,6 +8,7 @@ Ejecutar desde la raíz con Node 22 y Python 3.12.
 
     node tests/catalog-check.js
     node tests/archive.js
+    node tests/trajectory.cjs
     node tests/activity.js
     node tests/push.cjs
     node tests/mission-check.js

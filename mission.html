@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#06101d"><meta name="description" content="Centro de control y visualización de misión Starship en STARSHIP TRACKER"><title>Mission Control · STARSHIP TRACKER</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=20261222-cesium-globe-1"><script src="./public-data.js" defer></script><link rel="stylesheet" href="./mission-tools.css"></head>
 <body class="mission-dashboard-body">
-<header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a><span class="live"><i></i> MISSION CONTROL</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./index.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./index.html#vuelos">Vuelos y misiones</a><a href="./index.html#pruebas">Pruebas</a><a href="./index.html#avisos">Avisos y documentación</a><a href="./index.html#fuentes">Fuentes oficiales</a><a href="./alertas.html">Centro de alertas</a></nav></header>
+<header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">S</span><span>STARSHIP <b>TRACKER</b></span></a><span class="live"><i></i> MISSION CONTROL</span><button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><nav class="site-nav" id="site-menu" aria-label="Navegación principal"><a href="./index.html">Inicio</a><a href="./explorar.html#vehiculos">Vehículos</a><a href="./historial.html">Historial de etapas</a><a href="./mission.html">Vuelo en directo</a><a href="./compare.html">Comparador de vuelos</a><a href="./platforms.html">Plataformas de lanzamiento</a><a href="./explorar.html#vuelos">Vuelos y misiones</a><a href="./explorar.html#pruebas">Pruebas</a><a href="./explorar.html#avisos">Avisos y documentación</a><a href="./explorar.html#fuentes">Fuentes oficiales</a><a href="./alertas.html">Centro de alertas</a></nav></header>
 <main id="main-content" class="mission-dashboard-layout">
 <aside class="mission-sidebar" aria-label="Menú de Mission Control">
   <p class="sidebar-label">CENTRO DE OPERACIONES</p>
@@ -9,7 +9,7 @@
   <a class="sidebar-link" href="#orbital-title"><span>◎</span> Seguimiento orbital</a>
   <a class="sidebar-link" href="#telemetry-panel"><span>⌁</span> Telemetría</a>
   <a class="sidebar-link" href="#mission-timeline"><span>≋</span> Cronología</a>
-  <a class="sidebar-link" href="./index.html#vehiculos"><span>◇</span> Vehículos</a>
+  <a class="sidebar-link" href="./explorar.html#vehiculos"><span>◇</span> Vehículos</a>
   <a class="sidebar-link" href="./platforms.html"><span>⌖</span> Plataformas</a>
   <div class="sidebar-bottom"><span class="network-dot"></span><div><b>Conexión de datos</b><small>Sin telemetría externa</small></div></div>
 </aside>
@@ -79,7 +79,7 @@
     </div>
     <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="recenter" type="button" hidden>Recentrar</button></div>
     <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
     <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
       <button type="button" class="orbital-stage active" data-orbital-stage="0">Ascenso</button>
       <button type="button" class="orbital-stage" data-orbital-stage="1">Separación</button>
@@ -137,7 +137,7 @@
 <div class="mission-event pending"><span class="event-node"></span><div class="event-time">SHIP <span>REENTRADA</span></div><div class="event-card"><h3>Reentrada atmosférica</h3><p>Inicio de la fase de retorno a través de la atmósfera terrestre.</p><span class="event-state">PENDIENTE DE CONFIRMACIÓN</span></div></div>
 <div class="mission-event pending"><span class="event-node"></span><div class="event-time">SHIP <span>CAPTURA / FINAL</span></div><div class="event-card"><h3>Intento de recuperación de Starship</h3><p>Maniobra final de retorno y posible captura en la torre, si el perfil autorizado y las condiciones lo permiten.</p><span class="event-state">PENDIENTE DE CONFIRMACIÓN</span></div></div>
 </div>
-<div class="mission-footer-actions"><a class="btn primary" href="https://www.spacex.com/launches/starship-flight-16" target="_blank" rel="noopener">Misión oficial de SpaceX ↗</a><a class="btn secondary" href="./index.html#vuelos">Volver a vuelos</a></div>
+<div class="mission-footer-actions"><a class="btn primary" href="https://www.spacex.com/launches/starship-flight-16" target="_blank" rel="noopener">Misión oficial de SpaceX ↗</a><a class="btn secondary" href="./explorar.html#vuelos">Volver a vuelos</a></div>
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
