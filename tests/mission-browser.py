@@ -50,12 +50,32 @@ with sync_playwright() as pw:
         page.wait_for_timeout(240)
         assert not errors, errors
     load("index")
-    check("#countdown-status-text","Sin próxima")
+    check("#status","Misión completada")
     check("#app-version","Al día")
-    version={"version":"1.0.1","build":101}
+    version={"version":"2.0.1","build":201}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 1.0.1")
+    check("#app-version","Disponible 2.0.1")
     version=None
+    for width in [390,1440,320]:
+        page.set_viewport_size({"width":width,"height":844})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('img').length===4 && [...document.images].every(i=>i.naturalWidth>0)")
+        page.locator("#menu").click()
+        expect(page.locator("dialog")).to_be_visible()
+        page.keyboard.press("Escape")
+        page.locator(".card").first.click()
+        check("dialog","SpaceX")
+        page.locator("#close").click()
+    page.set_viewport_size({"width":390,"height":844})
+    mission={"abc":{"Name":"Starship Flight 17","TZeroLaunchDate":{"Seconds":int(page.evaluate("Date.now()")/1000)+300}}}
+    load("index")
+    check("#title","Flight 17")
+    check("#meta","Madrid")
+    check("#summary","T−")
+    mission={}
+    page.evaluate("sessionStorage.clear()")
+    page.locator("#search").click()
+    expect(page.locator("#global-search-input")).to_be_focused()
+    load("explorar")
     check("#vuelos","24 Starlink V3")
     check("#vehiculos","Recuperación")
     load("historial")

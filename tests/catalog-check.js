@@ -55,10 +55,10 @@ assert.ok(sw.includes('"./data/vehicles.json"') && sw.includes('"./data/flights.
 assert.ok(sw.includes('fetch(event.request,{cache:"no-store"})') && sw.includes("caches.match(event.request)"), "PWA must refresh same-origin resources online and fall back to cache offline");
 assert.ok(sw.includes('url.pathname.endsWith("/data/countdown.json")') && sw.includes('fetch(event.request,{cache:"no-store"}).catch'), "live countdown JSON must bypass Cache Storage and use the network first");
 assert.ok(read("platforms.js").includes("platform-data-updated") && read("platforms.html").includes('id="platform-data-updated"'), "platform page must display catalogue review date");
-assert.ok(app.includes("fleet-catalogue-updated") && read("index.html").includes('id="fleet-catalogue-updated"'), "fleet inventory must display catalogue review date");
+assert.ok(app.includes("fleet-catalogue-updated") && read("explorar.html").includes('id="fleet-catalogue-updated"'), "fleet inventory must display catalogue review date");
 assert.ok(alerts.includes('["infrastructure","sites"]'), "infrastructure alerts must respect the sites preference");
 assert.ok(quality.includes("#hero-feed-updated"), "home freshness label must use the latest feed timestamp");
-for (const htmlFile of ["index.html", "vehiculo.html", "historial.html", "mission.html", "compare.html", "platforms.html", "alertas.html", "intelligence.html"]) {
+for (const htmlFile of ["index.html", "explorar.html", "vehiculo.html", "historial.html", "mission.html", "compare.html", "platforms.html", "alertas.html", "intelligence.html"]) {
   const html = read(htmlFile);
   for (const match of html.matchAll(/(?:href|src)="(\.\/[^"#?]+)(?:[?#][^"]*)?"/g)) {
     const target = path.normalize(path.join(path.dirname(htmlFile), match[1]));
@@ -70,10 +70,10 @@ console.log(`Catalog checks passed: ${vehicles.vehicles.length} vehicles, ${test
 assert.ok(detail.includes("x.name.match(/Flight (\\d+)/)"), "vehicle detail must correctly parse flight numbers for compare links");
 assert.equal((app.match(/renderVehicleHistory\(button\.dataset\.history\)/g)||[]).length, 1, "home history filter must have only one event listener");
 
-const home = read("index.html");
+const home = read("explorar.html");
 const design = read("styles.css");
 assert.ok(home.includes('<body class="home-page">'), "home page must opt into the scoped Mission Control refresh");
-assert.ok(design.includes(".home-page .hero-photo{display:none}"), "home hero imagery must not crowd the initial viewport");
+assert.ok(read("index.html").includes("./home.css") && !read("index.html").includes("fleet-list"), "compact homepage");
 assert.ok(design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:repeat(3,minmax(0,1fr))}"), "fleet inventory must use a compact desktop grid");
 assert.ok(design.includes("@media(max-width:680px)") && design.includes(".home-page #vehiculos .fleet-group-list{grid-template-columns:1fr}"), "fleet inventory must adapt to mobile");
 assert.ok(/starship-tracker-v\d+/.test(sw) && !sw.includes("starship-tracker-v60"), "service worker cache version must be current after the visual refresh");

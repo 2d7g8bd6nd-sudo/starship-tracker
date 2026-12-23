@@ -6,8 +6,11 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
-    branches: [main, prep/priority-1]
+    branches: [main, design/home-v2]
     paths:
+      - "index.html"
+      - "explorar.html"
+      - "home.css"
       - ".github/workflows/update-data.yml"
       - "scripts/update_data.py"
       - "scripts/update_countdown.py"
@@ -36,7 +39,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/prep/priority-1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/design/home-v2'
     permissions:
       contents: read
     runs-on: ubuntu-latest

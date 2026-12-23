@@ -13,7 +13,7 @@ if(menuButton&&menu){
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=100, version="1.0.0";
+  const build=200, version="2.0.0";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
