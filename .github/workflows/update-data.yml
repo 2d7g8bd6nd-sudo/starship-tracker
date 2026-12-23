@@ -95,6 +95,7 @@ jobs:
           node tests/push.cjs
           node tests/interiors.cjs
           node tests/trajectory.cjs
+          node tests/globe.cjs
           python -m pip install --quiet playwright==1.51.0
       - name: Mobile Chrome scenarios
         run: python tests/mission-browser.py
@@ -139,9 +140,18 @@ jobs:
           node tests/push.cjs
           node tests/interiors.cjs
           node tests/trajectory.cjs
+          node tests/globe.cjs
           for file in data/*.json schemas/*.json; do
             [ -f "$file" ] && python -m json.tool "$file" > /dev/null
           done
+
+      - name: Snapshot for optional personal notifications
+        env:
+          PUBLIC_KEY: ${{ vars.VAPID_PUBLIC }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous"
+          cp data/{countdown,airspace,updates}.json "$RUNNER_TEMP/previous/"
+          node -e 'const k=process.env.PUBLIC_KEY||""; if(k&&!/^[A-Za-z0-9_-]{87}$/.test(k))throw Error("Invalid VAPID public key"); require("fs").writeFileSync("data/push-config.json",JSON.stringify({applicationServerKey:k})+"\n")'
 
       - name: Refresh SpaceX countdown independently
         id: clock
@@ -194,19 +204,36 @@ jobs:
 
       - name: Commit changed public data
         run: |
-          if git diff --quiet -- data/updates.json data/countdown.json data/airspace.json; then
+          if git diff --quiet -- data/updates.json data/countdown.json data/airspace.json data/push-config.json; then
             echo "No public data changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/updates.json data/countdown.json data/airspace.json
+          git add data/updates.json data/countdown.json data/airspace.json data/push-config.json
           git commit -m "Refresh official Starship data and countdown"
           for attempt in 1 2 3; do
             git push origin HEAD:main && exit 0
             git pull --rebase origin main
           done
           exit 1
+
+      - name: Check for changes before installing the optional push sender
+        id: notifications
+        if: vars.ENABLE_PERSONAL_PUSH == 'true' && vars.VAPID_PUBLIC != '' && github.event_name == 'schedule'
+        run: |
+          node -e 'const read=path=>Object.fromEntries(["updates","countdown","airspace"].map(k=>[k,JSON.parse(require("fs").readFileSync(path+"/"+k+".json"))])); if(require("./scripts/dispatch.cjs")(read(process.env.RUNNER_TEMP+"/previous"),read("data")).length)console.log("changed=true")' >> "$GITHUB_OUTPUT"
+      - name: Install personal push sender
+        if: steps.notifications.outputs.changed == 'true'
+        run: npm install --ignore-scripts --no-save --no-audit --no-fund web-push@3.6.7
+      - name: Send personal notification
+        if: steps.notifications.outputs.changed == 'true'
+        env:
+          VAPID_PUBLIC: ${{ vars.VAPID_PUBLIC }}
+          VAPID_CONTACT: ${{ secrets.VAPID_CONTACT }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+        run: node scripts/dispatch.cjs "$RUNNER_TEMP/previous"
 
       - name: Report partial refresh after saving valid results
         if: steps.airspace.outcome == 'failure' || steps.clock.outcome == 'failure' || steps.documents.outcome == 'failure'

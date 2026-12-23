@@ -1,10 +1,20 @@
 // Configuración pública. Nunca incluir aquí la clave privada ni las suscripciones.
-const applicationServerKey="";
+
 (async()=>{
  const button=document.getElementById("push-toggle"),status=document.getElementById("push-status");
  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
    status.textContent="Push no disponible aquí. En iPhone, abre la app instalada desde la pantalla de inicio.";return;
  }
+ let applicationServerKey;
+ try{
+   const response=await fetch("./data/push-config.json",{cache:"no-store",signal:AbortSignal.timeout(6000)});
+   if(!response.ok)throw Error();
+   const key=(await response.json()).applicationServerKey;
+   if(typeof key==="string"&&/^[A-Za-z0-9_-]{87}$/.test(key)){
+     const bytes=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+     if(bytes.length===65&&bytes[0]===4)applicationServerKey=bytes;
+   }
+ }catch{status.textContent="Configuración push no disponible. Revisa la conexión.";return;}
  if(!applicationServerKey){status.textContent="Push pendiente de configurar · los filtros locales siguen disponibles.";return;}
  try{
    await navigator.serviceWorker.register("./service-worker.js");
