@@ -99,6 +99,7 @@
   <div class="orbital-console">
     <div class="orbital-map-head"><span><i></i> STARSHIP FLIGHT 16</span><span>SIMULACIÓN</span></div>
     <div class="orbital-map-wrap cesium-globe-wrap"><div id="cesium-globe" class="cesium-globe" role="img" aria-label="Globo terrestre 3D con imágenes satelitales y seguimiento de las etapas Starship"></div>
+      <canvas id="earth-lite" width="900" height="510" tabindex="0" aria-label="Globo terrestre. Arrastra o usa las flechas para girar."></canvas><small class="earth-credit">Imágenes de Esri, Maxar, Earthstar Geographics y colaboradores</small>
       <svg class="orbital-map" viewBox="0 0 900 440" role="img" aria-labelledby="orbital-svg-title orbital-svg-desc">
 <title id="orbital-svg-title">Posición en longitud y latitud</title><desc id="orbital-svg-desc">Modelo simulado</desc>
 <defs><pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse" x="30" y="10"><path d="M70 0H0V70" fill="none" stroke="#324960" stroke-width="2"/></pattern></defs>
@@ -111,7 +112,7 @@
 <g class="map-legend"></g>
 </svg>
     </div>
-    <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="recenter" type="button" hidden>Recentrar</button></div>
+    <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="earth-toggle" type="button" hidden>Mapa 2D</button><button id="recenter" type="button" hidden>Recentrar</button></div>
     <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
     <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
@@ -175,4 +176,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>

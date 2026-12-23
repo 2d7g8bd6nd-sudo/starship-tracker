@@ -41,7 +41,13 @@
     bucket[kind]=viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(starbase.lon,starbase.lat),point:pointStyle(kind)});
     return bucket[kind];
   }
-  function setStatus(text){if(status)status.textContent=text;}
+  function setStatus(text){
+    if(status)status.textContent=text;
+    if(text.startsWith("Vista 2D"))window.lightEarth?.enable();
+  }
+  function syncEarth(){
+    window.lightEarth?.update(mode==="live"?{...Object.fromEntries(pendingVehicles),trails}:pendingSimulation);
+  }
   function init(){
     try{
       viewer=new Cesium.Viewer(host,{
@@ -70,7 +76,7 @@
         centerButton.hidden=true;
         viewer.useDefaultRenderLoop=false;
         const failed=viewer;
-        viewer=null;
+        viewer=null;syncEarth();
         setStatus("Vista 2D · longitud y latitud");
         setTimeout(()=>{if(!failed.isDestroyed())failed.destroy();},0);
       };
@@ -87,14 +93,17 @@
   }
   function updateVehicle(v){
     if(!v)return;
-    pendingVehicles.set(v.kind,v);if(!viewer)return;
+    pendingVehicles.set(v.kind,v);
     if(!Number.isFinite(Number(v.lat))||!Number.isFinite(Number(v.lon)))return;
     const kind=v.kind==="ship"?"ship":"booster";
+
+    const list=trails[kind],last=list[list.length-1];
+    if(!last||Number(v.gps)>last.gps){list.push({gps:Number(v.gps),lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(list.length>700)list.shift();}
+    syncEarth();
+    if(!viewer)return;
     const entity=ensureMarker(liveEntities,kind,v.name||kind.toUpperCase());
     entity.position=position(v);entity.show=mode==="live";
     followView();
-    const list=trails[kind],last=list[list.length-1];
-    if(!last||Number(v.gps)>last.gps){list.push({gps:Number(v.gps),lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(list.length>700)list.shift();}
     if(list.length>1){
       const pts=list.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat,Math.max(0,p.alt)));
       if(!trailEntities[kind])trailEntities[kind]=viewer.entities.add({polyline:{positions:pts,width:3,material:color(kind),clampToGround:false}});
@@ -105,7 +114,7 @@
   }
   function updateSimulation(data){
     if(!data)return;
-    pendingSimulation=data;
+    pendingSimulation=data;syncEarth();
     if(!viewer)return;
     if(mode==="live")return;
     followView();
@@ -132,7 +141,7 @@
   }
   function setMode(next){
     if(mode===next)return;
-    mode=next;
+    mode=next;syncEarth();
     follow=true;
     for(const bucket of [liveEntities,trailEntities,simEntities,simulatedTrailEntities]){
       for(const entity of Object.values(bucket))if(entity)entity.show=false;
@@ -164,7 +173,7 @@
     }
   }
   function hideVehicle(kind){
-    pendingVehicles.delete(kind);
+    pendingVehicles.delete(kind);syncEarth();
     trails[kind].length=0;
     if(liveEntities[kind])liveEntities[kind].show=false;
     if(trailEntities[kind])trailEntities[kind].show=false;

@@ -27,3 +27,23 @@ vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self,URL});
 handlers.push({data:{json:()=>({title:"Prueba",url:"https://example.net"})},waitUntil(){}});
 assert.equal(notification.body,"Prueba");
 handlers.notificationclick({notification:{close(){}},waitUntil(task){task.then(()=>assert.equal(opened,self.registration.scope+"alertas.html"));}});
+
+(async()=>{
+ const nodes={},notices=[];
+ const Notification={permission:"denied"};
+ const serviceWorker={register:async()=>{},ready:Promise.resolve({showNotification:(...args)=>notices.push(args)})};
+ await vm.runInNewContext(fs.readFileSync("push.js","utf8"),{
+   document:{getElementById:id=>nodes[id]??={hidden:true}},
+   window:{Notification,PushManager:{}},navigator:{serviceWorker},Notification,AbortSignal,
+   fetch:async()=>({ok:true,json:async()=>({applicationServerKey:""})})
+ });
+ assert.equal(nodes["push-test"].hidden,false);
+ assert.equal(nodes["push-toggle"].hidden,true);
+ await nodes["push-test"].onclick();
+ assert.equal(notices.length,0);
+ Notification.permission="granted";
+ await nodes["push-test"].onclick();
+ assert.equal(notices.length,1);
+ assert.equal(notices[0][1].tag,"local-test");
+ assert.equal(nodes["push-test"].disabled,false);
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -38,3 +38,7 @@ El acceso a FAA NMS y la respuesta RSS de NAVCEN requieren validación independi
 ## Envío personal mediante Actions
 
 Como alternativa al emisor local, configurar la variable VAPID_PUBLIC del repositorio con la clave pública base64url sin relleno. El flujo de main genera data/push-config.json. Tras instalar la app HTTPS, dar permiso y exportar la suscripción en Alertas. Guardar el JSON únicamente en el secreto PUSH_SUBSCRIPTION. Configurar los secretos VAPID_PRIVATE y VAPID_CONTACT. Activar la variable ENABLE_PERSONAL_PUSH con el valor true solo cuando esté listo y usar un único emisor. El envío se limita al flujo programado de producción y a cambios nuevos. Se incluyen cambios del reloj, avisos TFR regionales y novedades oficiales. No se envían notificaciones desde la rama de preparación. La prueba local de recepción simulada no acredita entrega en un dispositivo.
+
+## Comprobaciones de compatibilidad
+
+Si WebGL no arranca, el globo ligero dibuja imágenes Esri en Canvas y permite girar la Tierra. Si tampoco se cargan las imágenes, se mantiene el mapa 2D. Ejecutar `node tests/earth-lite.cjs` para comprobar proyección, hemisferios y cruce del antimeridiano. En Chrome se revisaron las vistas interiores a 320 y 390 píxeles. La prueba de avisos locales se inicia desde Alertas y solo comprueba el dispositivo. Para validar el envío remoto hace falta la suscripción y el emisor configurado.

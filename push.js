@@ -5,6 +5,22 @@
  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
    status.textContent="Push no disponible aquí. En iPhone, abre la app instalada desde la pantalla de inicio.";return;
  }
+ const test=document.getElementById("push-test"),result=document.getElementById("push-result");
+ if(test&&result){
+   test.hidden=false;
+   test.onclick=async()=>{
+     test.disabled=true;
+     try{
+       const permission=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;
+       if(permission!=="granted"){result.textContent="Activa las notificaciones en los ajustes de este dispositivo para probarlas.";return;}
+       await navigator.serviceWorker.register("./service-worker.js");
+       const reg=await navigator.serviceWorker.ready;
+       await reg.showNotification("Starship Tracker",{body:"Prueba local de avisos",tag:"local-test"});
+       result.textContent="Prueba solicitada en este dispositivo. El envío remoto se comprueba por separado.";
+     }catch{result.textContent="No se pudo mostrar el aviso local. Revisa los permisos y la conexión.";}
+     finally{test.disabled=false;}
+   };
+ }
  let applicationServerKey;
  try{
    const response=await fetch("./data/push-config.json",{cache:"no-store",signal:AbortSignal.timeout(6000)});

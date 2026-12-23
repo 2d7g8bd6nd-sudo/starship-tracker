@@ -147,3 +147,22 @@ body .orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(310px,62vh,66
 #airspace ul{padding-left:20px}
 #airspace li{padding-block:8px;border-top:1px solid var(--line)}
 #airspace a{display:inline-block;padding-block:10px;color:var(--mint)}
+body .skip-link:not(:focus){position:absolute;left:-9999px}
+body .skip-link:focus{position:fixed;top:8px;left:8px;background:var(--panel);padding:10px}
+#earth-lite,.lite-ready .orbital-map,.lite-ready #cesium-globe,.earth-credit{display:none}
+.lite-ready #earth-lite{display:block;width:100%;height:auto;max-height:64vh;object-fit:contain;touch-action:pinch-zoom;cursor:grab;background:radial-gradient(ellipse,#0c283f,transparent 70%)}
+.lite-ready #earth-lite:active{cursor:grabbing}
+.lite-ready .earth-credit{display:block;text-align:center;color:#abc0d3;font-size:12px;padding:8px}
+.orbit-info{flex-wrap:wrap;gap:8px}
+.orbit-info button{min-height:44px;background:#10263b;color:#79f1d4;border:1px solid #33516d;border-radius:8px;padding:0 12px;cursor:pointer}
+@media(max-width:600px){.lite-ready #earth-lite{aspect-ratio:1/1;object-fit:cover}}
+@media(max-width:760px){
+ body header.tracker-header nav[aria-label]{display:none!important}
+ body .tracker-header .headtools{flex-shrink:0}
+ body.alerts-redesign .alerts-page .alerts-hero{padding:20px}
+ body.alerts-redesign .alerts-page .alerts-hero h1 span{color:inherit}
+ body.alerts-redesign .alerts-page .alerts-hero .alerts-status i{background:var(--mint)}
+}
+@media(max-width:480px){
+ body .state,body .pill{white-space:normal;overflow-wrap:anywhere;max-width:100%;line-height:1.45}
+}

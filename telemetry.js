@@ -286,7 +286,7 @@
     }
     if (alert) {
       alert.innerHTML = any
-        ? '<b><span>●</span> TELEMETRÍA GPS RECIENTE</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX; la interfaz consulta cada 10 segundos. Las velocidades derivadas se calculan entre muestras GPS.</p>'
+        ? '<b><span>●</span> TELEMETRÍA GPS RECIENTE</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX; la interfaz consulta cada 2,5 s en vuelo y cada 10 s en espera. Las velocidades derivadas se calculan entre muestras GPS.</p>'
         : '<b><span>!</span> TELEMETRÍA DE VUELO AÚN NO DISPONIBLE</b><p>El feed público todavía no ha proporcionado posiciones GPS recientes. Durante la preparación y la carga no se inventan altitud, velocidad ni coordenadas; el seguimiento aparecerá cuando SpaceX publique muestras válidas.</p>';
     }
     const network = document.querySelector(".sidebar-bottom small");
@@ -344,7 +344,7 @@
       if ($("ship-position")) $("ship-position").textContent = fmt(ship.lat,4)+"°, "+fmt(ship.lon,4)+"°";
       if ($("orbital-phase-title")) $("orbital-phase-title").textContent = "Posición actual de " + ship.name;
       if ($("orbital-phase-label")) $("orbital-phase-label").textContent = "ÚLTIMA MUESTRA GPS · " + gpsDate(ship.gps).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC";
-      if ($("orbital-phase-description")) $("orbital-phase-description").textContent = "Altitud y coordenadas procedentes de la muestra GPS recibida. La velocidad se calcula a partir de dos muestras cuando SpaceX publica 0.";
+      if ($("orbital-phase-description")) $("orbital-phase-description").textContent = "Altitud y coordenadas procedentes de la muestra GPS recibida. La velocidad se calcula a partir de dos muestras si falta la velocidad de origen.";
       if ($("ship-position")) $("ship-position").textContent = fmt(ship.lat,4)+"°, "+fmt(ship.lon,4)+"°";
     }
     if (booster) {
@@ -356,14 +356,14 @@
     if ($("last-event")) $("last-event").textContent = any ? "Última muestra " + new Date(Math.max(...displayRows.map(v=>gpsDate(v.gps).getTime()))).toLocaleTimeString("es-ES",{timeZone:"UTC"}) + " UTC" : "Sin posición publicada";
     const foot = document.querySelector(".telemetry-footnote");
     if (foot) foot.textContent = any
-      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Antigüedad de la muestra: " + fmt(Math.max(...displayRows.map(v => v.age)),0) + " s. Consulta automática cada 10 s; las velocidades se derivan entre muestras cuando SpaceX no publica una velocidad positiva.")
+      ? ("Fuente: " + source + ". Última consulta: " + new Date().toLocaleTimeString("es-ES") + ". Antigüedad de la muestra: " + fmt(Math.max(...displayRows.map(v => v.age)),0) + " s. Consulta automática cada 2,5 s en vuelo y cada 10 s en espera. Si falta la velocidad, se estima entre muestras.")
       : ("Sin muestras GPS recientes. " + (diagnostics.length ? "Se han consultado " + diagnostics.length + " fuentes. " : "") + "Abre «Diagnóstico de conexión» para ver el resultado de cada intento.");
     const diagnosticOutput = $("telemetry-diagnostics-output");
     if (diagnosticOutput) diagnosticOutput.textContent = [
       "Estado: " + (any ? "muestras recientes recibidas" : "sin posiciones GPS recientes"),
       "Fuente seleccionada: " + (source || "ninguna"),
       "Hora local de consulta: " + new Date().toLocaleString("es-ES"),
-      "Frecuencia de consulta: 10 segundos",
+      "Consultas cada 2,5 s en vuelo y cada 10 s en espera",
       "",
       ...(diagnostics.length ? diagnostics : ["No hay información adicional de diagnóstico."])
     ].join("\n");
@@ -456,9 +456,10 @@
     setInterval(()=>{
       for(const [kind,v] of lastGood)if(ageSeconds(v.gps)>120){lastGood.delete(kind);publish();}
     },1000);
-    window.setInterval(poll, 10000);
+    const inFlight=()=>["elapsed","launched"].includes(window.missionClock?.phase);
+    window.setInterval(()=>{if(!inFlight())poll();}, 10000);
     window.setInterval(()=>{
-      if(current && ["elapsed","launched"].includes(window.missionClock.phase))poll();
+      if(current && inFlight())poll();
     },2500);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
   }
