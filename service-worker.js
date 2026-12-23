@@ -6,7 +6,7 @@ self.addEventListener("fetch",event=>{
  if(event.request.method!=="GET")return;
  const url=new URL(event.request.url);
  if(url.origin!==self.location.origin || url.pathname.endsWith("/version.json"))return;
- // El contador cambia durante la campaña: nunca guardar su JSON en Cache Storage.
+ // La copia de instalación solo sirve de respaldo. El reloj comprueba su caducidad.
  if(url.pathname.endsWith("/data/countdown.json")){
   event.respondWith(fetch(event.request,{cache:"no-store"}).catch(()=>caches.match("./data/countdown.json")));
   return;
@@ -14,7 +14,12 @@ self.addEventListener("fetch",event=>{
  event.respondWith((async()=>{
   try{
    const response=await fetch(event.request,{cache:"no-store"});
-   if(response.ok){const cache=await caches.open(CACHE);await cache.put(event.request,response.clone());}
+   if(response.ok){
+    try{
+     const cache=await caches.open(CACHE);
+     await cache.put(event.request,response.clone());
+    }catch{ /* Un fallo de almacenamiento no invalida una respuesta de red. */ }
+   }
    return response;
   }catch(error){
    const cached=await caches.match(event.request);

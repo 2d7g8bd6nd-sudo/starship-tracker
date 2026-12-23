@@ -52,3 +52,11 @@ Consulta [la arquitectura](docs/ARCHITECTURE.md) y [el catálogo de fuentes](dat
 GitHub → Settings → Pages → Build and deployment → Deploy from a branch → main → /(root).
 
 Proyecto independiente, no afiliado a SpaceX.
+
+## Mission Control 1.0
+
+- **Conexiones** muestra el resultado del contador, del registro documental y de cada canal GPS. Durante el seguimiento, la comprobación de GPS se hace cada diez segundos con la pestaña visible. También se puede comprobar la conectividad sin vuelo activo. Una consulta manual no guarda muestras.
+- **Historial GPS** conserva en IndexedDB una muestra por vuelo, etapa y tiempo GPS seleccionado por el receptor. Se puede consultar por vuelo y etapa y exportar a CSV. La fecha exportada es UTC, la altitud se expresa en metros y la velocidad en metros por segundo. Una velocidad vacía indica que no había información suficiente. No hay sincronización entre navegadores ni grabación en segundo plano.
+- **Simulacro** reproduce una secuencia ficticia de 14 hitos sin escribir en el historial, alterar la misión activa ni transmitir datos. El control de reproducción se pausa al ocultar el panel.
+- El navegador guarda los últimos 50 cambios de incidencias. Las duraciones se calculan entre observaciones y pueden incluir periodos con la aplicación cerrada. Dos minutos sin una muestra válida retiran su posición de la vista en directo. El informe documental avisa si supera su intervalo previsto en más de 15 minutos.
+- Para cambiar de versión, actualizar version.json, nav.js y el identificador de caché en service-worker.js. El pie de página consulta el manifiesto sin caché al abrir o volver a la aplicación. La comprobación de versión no fuerza una recarga durante el vuelo.

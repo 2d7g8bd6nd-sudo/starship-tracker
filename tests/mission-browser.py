@@ -197,3 +197,41 @@ with sync_playwright() as pw:
     print("Persistent GPS, per-stage filter and CSV verified OK")
     assert not errors,errors
     browser.close()
+
+# Use a real local origin for service-worker installation and offline navigation.
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
+            context = browser.new_context(viewport={"width":390,"height":844})
+            origin = f"http://127.0.0.1:{server.server_port}/"
+            page = context.new_page()
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin) else route.abort())
+            page.goto(origin+"index.html")
+            page.wait_for_function("!!navigator.serviceWorker.controller",timeout=18000)
+            context.set_offline(True)
+            page.goto(origin+"mission.html",wait_until="domcontentloaded")
+            check("#app-version","Sin verificar")
+            panel("archive")
+            check("#log-count","Sin muestras")
+            panel("drill")
+            page.locator("#step-drill").click()
+            check("#drill-title","Carga")
+            check("#mission-state","COMPLETADA")
+            assert not errors,errors
+            print("Offline Chrome service worker, version state, history and rehearsal OK")
+            browser.close()
+    finally:
+        server.shutdown()
