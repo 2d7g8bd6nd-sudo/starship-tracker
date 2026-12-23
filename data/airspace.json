@@ -22,5 +22,19 @@
       "type": "SECURITY",
       "description": "Brownsville, TX, Thursday, January 1, 2026 through Friday, January 1, 2027 Local"
     }
-  ]
+  ],
+  "access": {
+    "source": "https://www.starbase.texas.gov/beach-road-access",
+    "checked_at": "2026-12-23T22:25:14.434419+00:00",
+    "beach": "Boca Chica Beach is open.",
+    "road": "No road delays.",
+    "orders": [
+      "Order No. 2026-30",
+      "Primary Closure Period",
+      "12/22/26 from 9:15 AM to 9:00 PM; 12/23/26 from 9:15 AM to 9:00 PM",
+      "Alternate Dates",
+      "Revocation of Closure",
+      "Order No. 2026-30 - 12/23/26 from 9:15 AM to 9:00 PM"
+    ]
+  }
 }
