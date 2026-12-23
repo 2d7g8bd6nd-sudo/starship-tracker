@@ -206,15 +206,7 @@
     return {reports,rows:[...best.values()],diagnostics:reports.map(r=>r.message)};
   }
 
-  function project(lat, lon) {
-    const rad = Math.PI / 180;
-    const p = lat * rad, p0 = CENTER.lat * rad, dl = (lon - CENTER.lon) * rad;
-    const cosC = Math.sin(p0)*Math.sin(p) + Math.cos(p0)*Math.cos(p)*Math.cos(dl);
-    if (cosC < -0.02) return null;
-    const x = GLOBE.x + GLOBE.r * Math.cos(p) * Math.sin(dl);
-    const y = GLOBE.y - GLOBE.r * (Math.cos(p0)*Math.sin(p) - Math.sin(p0)*Math.cos(p)*Math.cos(dl));
-    return { x, y };
-  }
+  function project(lat,lon){return {x:450+lon*420/180,y:220-lat*210/90};}
   function updateTrail(vehicle) {
     const id = vehicle.kind + "-live-trail";
     let line = $(id);
@@ -282,7 +274,7 @@
     const mapTag = document.querySelector(".orbital-map-head span:last-child");
     const badge = document.querySelector(".simulation-badge");
     if (badge) badge.innerHTML = any ? '<i></i> POSICIONES GPS REALES' : '<i></i> SIMULACIÓN · SIN GPS RECIENTE';
-    if (mapTag) mapTag.textContent = any ? "POSICIONES GPS RECIENTES · PROYECCIÓN ORTOGRÁFICA" : "MODELO SIMULADO · ESPERANDO GPS RECIENTE";
+    if (mapTag) mapTag.textContent = any ? "GPS RECIENTE" : "PERFIL EDUCATIVO";
     if (tag) {
       tag.textContent = any ? (fullLive ? "TELEMETRÍA GPS · AMBAS ETAPAS" : "TELEMETRÍA GPS · PARCIAL") : "ESPERANDO GPS DE VUELO";
       tag.title = source + " · " + url + (window.__telemetryDiagnostics ? " · " + window.__telemetryDiagnostics : "");
@@ -309,7 +301,14 @@
         $(kind+"-position").textContent="Sin señal";
       }
     }
+    for(const kind of ["ship","booster"]){
+      const v=displayRows.find(row=>row.kind===kind);
+      const info=document.querySelector("#signal-"+kind+" span");
+      if(info)info.textContent=v ? fmt(v.lat,3)+"°, "+fmt(v.lon,3)+"° · "+fmt(v.alt/1000,1)+" km · "+gpsDate(v.gps).toISOString().slice(11,19)+" UTC" : "Sin señal reciente";
+      if(any)$("key-"+kind).hidden=!v;
+    }
     if (any) {
+      $("combined").hidden=true;
       if(!ship){
         $("orbital-phase-title").textContent="Posición actual de "+booster.name;
         $("orbital-phase-label").textContent="GPS · SOLO BOOSTER";

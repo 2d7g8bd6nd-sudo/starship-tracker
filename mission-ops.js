@@ -68,11 +68,12 @@
     put("#mission-target-window",archive?"Ambas etapas recuperadas":s.date||s.label);
     put("#mission-state",phase);
     put(".mission-status-panel .panel-tag",phase);
+    put(".recent-events-head span",archive?"VERIFICADOS":"POR CONFIRMAR");
     put(".mission-status-panel .no-events span",archive?"21 dic · Captura del Booster y despliegue de 24 Starlink V3. 22 dic · Captura de la Ship.":"Consulta el informe de SpaceX para confirmar los hitos.");
     put(".upcoming-panel h2",archive?"Hitos de Flight 16":"Hitos de misión");
     put(".upcoming-panel .panel-tag",archive?"CONFIRMADOS":"REFERENCIA");
     q(".mission-footer-actions a").href=archive?"https://www.spacex.com/launches/starship-flight-16":"https://www.spacex.com/launches/";
-    document.querySelectorAll(".status-step").forEach((el,i)=>el.classList.toggle("active",archive && i===3));
+    document.querySelectorAll(".status-step").forEach((el,i)=>el.classList.toggle("active",archive || (i===0 && ["scheduled","hold","launched"].includes(s.phase)) || (i===1 && s.phase==="launched")));
     document.querySelectorAll(".upcoming-state").forEach(el=>el.textContent=archive?"Confirmado":"Sin verificar");
     document.querySelectorAll(".mission-event").forEach((el,i)=>{
       const verified=archive && [1,3,4,5,6,7,8].includes(i);

@@ -20,3 +20,31 @@
 #log-table td,#log-table th{padding:9px;text-align:left;border-bottom:1px solid #24384d}
 #log-table th{position:sticky;top:0;background:#142639}
 @media(max-width:600px){#health-summary{width:100%}#operations-tools{padding:12px}#operations-tools button{font-size:13px;flex:1;padding:8px}#drill button{margin-bottom:5px}}
+
+/* Seguimiento orbital */
+.orbital-section,.signal-panel{--accent:#79f1d4;min-width:0}
+#orbital-title{scroll-margin-top:96px}
+.orbital-section .cesium-globe-wrap{min-height:0;background:#040910}
+.orbital-section .cesium-globe-wrap.cesium-ready{height:clamp(280px,76vw,480px)}
+.orbital-section .cesium-globe-wrap:not(.cesium-ready) .cesium-globe{visibility:hidden}
+.orbital-section .cesium-viewer-bottom{bottom:4px;left:6px}
+.orbital-section .vehicle-marker{transition:none}
+.orbit-info,#orbit-key{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;color:#c0cfdd;font:600 12px system-ui}
+#orbit-key{justify-content:center;gap:24px;padding-bottom:14px}
+#key-booster,.signal-panel #signal-booster b{color:#f1bd70}
+#key-ship,.signal-panel #signal-ship b{color:#79f1d4}
+#recenter{color:var(--accent);border:1px solid #335451;border-radius:20px;background:#0a1a1e;padding:10px 14px;cursor:pointer}
+.orbital-section .orbital-playback{padding:10px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;background:#09151f}
+#orbital-play{background:#79f1d4;color:#07141b;min-height:44px;font-size:13px;border:none;padding:10px 14px}
+#orbit-seek{accent-color:#79f1d4;min-width:0;width:100%;height:40px;cursor:pointer}
+#orbital-play-status{grid-column:1/-1;font-size:12px}
+.orbital-section .orbital-stage-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px}
+.orbital-section .orbital-stage{min-height:44px;white-space:normal;font-size:12px;padding:6px 3px;border-radius:10px}
+.orbital-section .orbital-stage.active{background:#79f1d4;border-color:#79f1d4;color:#06181c}
+.orbit-detail{grid-column:1/-1;min-width:0;font:600 13px system-ui}
+.orbit-detail summary,.signal-panel a{color:#79f1d4;cursor:pointer;padding:12px 0}
+.has-live-telemetry .orbit-detail,.has-live-telemetry .orbital-disclaimer{display:none}
+.signal-panel>div[id]{border-bottom:1px solid #243846;padding:18px 0;display:grid;gap:7px;font:600 15px system-ui}
+.signal-panel>div span{color:#bdd0df;font:13px/1.6 system-ui;font-variant-numeric:tabular-nums}
+.signal-panel a{display:block;font:600 14px system-ui}
+@media(max-width:365px){.orbital-section .orbital-stage-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}

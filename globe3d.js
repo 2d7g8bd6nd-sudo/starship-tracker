@@ -10,9 +10,22 @@
   const simEntities={ship:null,booster:null};
   const trails={ship:[],booster:[]};
   const trailEntities={ship:null,booster:null};
-  const simulatedTrails={ship:[],booster:[]};
-  const simulatedTrailEntities={ship:null,booster:null};
-  let lastSimulationTime=null;
+  const simulatedTrailEntities={};
+  const centerButton=document.getElementById("recenter");
+  let follow=true;
+  function followView(){
+    if(!viewer || !follow)return;
+    const live=mode==="live";
+    const a=live?(pendingVehicles.get("ship")||pendingVehicles.get("booster")):pendingSimulation?.ship;
+    const b=live?pendingVehicles.get("booster"):pendingSimulation?.booster;
+    if(!a)return;
+    const dx=b?((b.lon-a.lon+540)%360-180):0,dy=b?b.lat-a.lat:0;
+    const height=Math.min(21000000,Math.max(1450000,Math.hypot(dx,dy)*155000+680000,live?a.alt*3:0));
+    viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(a.lon+dx/2,a.lat+dy/2,height)});
+  }
+  centerButton.onclick=()=>{follow=true;followView();};
+  function release(){follow=false;}
+  for(const event of ["pointerdown","wheel","touchstart"])host.addEventListener(event,release,{passive:true});
   let viewer=null,mode="simulation",pendingSimulation=null;
   const pendingVehicles=new Map();
   const CESIUM_BASE_URL="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/";
@@ -22,21 +35,17 @@
   const color=kind=>Cesium.Color.fromCssColorString(colors[kind]);
   const position=(v,altitudeMeters)=>Cesium.Cartesian3.fromDegrees(Number(v.lon),Number(v.lat),Math.max(0,Number(altitudeMeters??v.alt)||0));
   const gpsDate=(gps)=>new Date(Date.UTC(1980,0,6)+(Number(gps)-18)*1000);
-  const pointStyle=(kind)=>({pixelSize:kind==="ship"?13:12,color:color(kind),outlineColor:Cesium.Color.WHITE,outlineWidth:2});
-  const labelStyle=(kind)=>({text:kind==="ship"?"STARSHIP · SHIP":"SUPER HEAVY · BOOSTER",font:"bold 12px sans-serif",fillColor:color(kind),outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-22),disableDepthTestDistance:Number.POSITIVE_INFINITY});
-  function addSite(lon,lat,name,description,maxLabelDistance=18000000){
-    viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(lon,lat,0),point:{pixelSize:8,color:Cesium.Color.fromCssColorString("#ff9d54"),outlineColor:Cesium.Color.WHITE,outlineWidth:1},label:{text:name,font:"bold 11px sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(0,-16),distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,maxLabelDistance)},description});
-  }
+  const pointStyle=kind=>({pixelSize:kind==="ship"?10:18,color:color(kind),outlineColor:Cesium.Color.WHITE,outlineWidth:1.5});
   function ensureMarker(bucket,kind,name){
     if(bucket[kind])return bucket[kind];
-    bucket[kind]=viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(starbase.lon,starbase.lat),point:pointStyle(kind),label:labelStyle(kind)});
+    bucket[kind]=viewer.entities.add({name,position:Cesium.Cartesian3.fromDegrees(starbase.lon,starbase.lat),point:pointStyle(kind)});
     return bucket[kind];
   }
   function setStatus(text){if(status)status.textContent=text;}
   function init(){
     try{
       viewer=new Cesium.Viewer(host,{
-        animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,
+        baseLayer:false,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,
         sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,
         selectionIndicator:false,shouldAnimate:true,scene3DOnly:true,
         terrainProvider:new Cesium.EllipsoidTerrainProvider()
@@ -46,7 +55,7 @@
         url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         credit:"Esri, Maxar, Earthstar Geographics y colaboradores"
       }));
-      viewer.scene.globe.enableLighting=true;
+      viewer.scene.globe.enableLighting=false;
       viewer.scene.globe.showGroundAtmosphere=true;
       viewer.scene.skyAtmosphere.show=true;
       viewer.scene.globe.baseColor=Cesium.Color.fromCssColorString("#071522");
@@ -54,24 +63,30 @@
       viewer.scene.fog.enabled=true;
       viewer.scene.screenSpaceCameraController.minimumZoomDistance=90000;
       viewer.scene.screenSpaceCameraController.maximumZoomDistance=50000000;
-      addSite(starbase.lon,starbase.lat,"STARBASE · TEXAS","Complejo de lanzamiento Starship en Boca Chica, Texas.");
-      addSite(-97.155,25.996,"PAD 2","Ubicación aproximada del complejo de lanzamiento Starship.",1200000);
+      centerButton.hidden=false;
+      viewer.scene.renderError.addEventListener(()=>{
+        wrap.classList.remove("cesium-ready");
+        centerButton.hidden=true;
+        viewer.useDefaultRenderLoop=false;
+        viewer=null;
+        setStatus("Vista 2D · longitud y latitud");
+      });
       viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-97.156,25.997,14500000),orientation:{heading:0,pitch:-Cesium.Math.PI_OVER_TWO,roll:0}});
       wrap.classList.add("cesium-ready");
       setStatus("GLOBO 3D ACTIVO · IMAGEN SATELITAL · STARBASE");
       const resize=()=>viewer&&viewer.resize();
       window.addEventListener("resize",resize,{passive:true});
       if(window.ResizeObserver){new ResizeObserver(resize).observe(host);}
-    }catch(error){console.warn("[Starship Globe]",error);setStatus("GLOBO 3D NO DISPONIBLE · VISTA ALTERNATIVA ACTIVA");}
+    }catch(error){viewer=null;console.warn("[Starship Globe]",error);setStatus("Vista 2D · longitud y latitud");}
   }
   function updateVehicle(v){
     if(!v)return;
-    if(!viewer){pendingVehicles.set(v.kind,v);return;}
+    pendingVehicles.set(v.kind,v);if(!viewer)return;
     if(!Number.isFinite(Number(v.lat))||!Number.isFinite(Number(v.lon)))return;
     const kind=v.kind==="ship"?"ship":"booster";
     const entity=ensureMarker(liveEntities,kind,v.name||kind.toUpperCase());
     entity.position=position(v);entity.show=mode==="live";
-    entity.point=pointStyle(kind);entity.label=labelStyle(kind);
+    followView();
     const list=trails[kind],last=list[list.length-1];
     if(!last||Number(v.gps)>last.gps){list.push({gps:Number(v.gps),lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(list.length>700)list.shift();}
     if(list.length>1){
@@ -86,31 +101,36 @@
     if(!data)return;
     pendingSimulation=data;
     if(!viewer)return;
-    const time=Number(data.time);
-    if(Number.isFinite(time)&&lastSimulationTime!==null&&time<lastSimulationTime){
-      for(const kind of ["ship","booster"]){simulatedTrails[kind]=[];if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].polyline.positions=[];}
+    if(mode==="live")return;
+    followView();
+    for(const kind of ["booster","ship"]){
+      const v=data[kind],joint=data.together;
+      const entity=ensureMarker(simEntities,kind,kind);
+      entity.show=!joint||kind==="ship";
+      entity.position=position(v,v.alt*1000);
+      entity.point.pixelSize=joint?15:kind==="ship"?10:18;
+      entity.point.color=joint?Cesium.Color.WHITE:color(kind);
+      const points=[...data.profile.stack,...data.profile[kind].slice(1)]
+        .filter(p=>p.t<data.time).map(p=>position(p,p.alt*1000));
+      points.push(position(v,v.alt*1000));
+      let line=simulatedTrailEntities[kind];
+      if(!line&&points.length>1){
+        line=simulatedTrailEntities[kind]=viewer.entities.add({polyline:{positions:points,width:3,material:color(kind).withAlpha(.85)}});
+      }
+      if(line){
+        line.show=entity.show && points.length>1;
+        if(line.show)line.polyline.positions=points;
+      }
     }
-    if(Number.isFinite(time))lastSimulationTime=time;
-    for(const kind of ["ship","booster"]){
-      const v=data[kind];if(!v)continue;
-      const entity=ensureMarker(simEntities,kind,kind==="ship"?"SHIP · SIMULACIÓN":"BOOSTER · SIMULACIÓN");
-      entity.position=position(v,Number(v.alt)*1000);entity.show=mode!=="live";
-      entity.point=pointStyle(kind);entity.label={...labelStyle(kind),text:(kind==="ship"?"SHIP":"BOOSTER")+" · SIM"};
-      const history=simulatedTrails[kind],last=history[history.length-1];
-      if(!last||Math.abs(last.lat-Number(v.lat))>0.0005||Math.abs(last.lon-Number(v.lon))>0.0005||Math.abs(last.alt-(Number(v.alt)||0))>0.5){history.push({lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(history.length>500)history.shift();}
-      if(history.length>1){const points=history.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat,Math.max(0,p.alt)*1000));if(!simulatedTrailEntities[kind])simulatedTrailEntities[kind]=viewer.entities.add({polyline:{positions:points,width:2,material:color(kind).withAlpha(0.55),clampToGround:false}});else simulatedTrailEntities[kind].polyline.positions=points;simulatedTrailEntities[kind].show=mode!=="live";}
-    }
-    if(mode!=="live")setStatus("MODELO DE VUELO SIMULADO · NO ES TELEMETRÍA");
+    setStatus(data.together?"Starbase · Ascenso conjunto":"Trayectorias simuladas");
   }
   function setMode(next){
-    mode=next==="live"?"live":"simulation";
-    for(const kind of ["ship","booster"]){
-      if(liveEntities[kind])liveEntities[kind].show=mode==="live";
-      if(trailEntities[kind])trailEntities[kind].show=mode==="live";
-      if(simEntities[kind])simEntities[kind].show=mode!=="live";
-      if(simulatedTrailEntities[kind])simulatedTrailEntities[kind].show=mode!=="live";
+    if(mode===next)return;
+    mode=next;
+    follow=true;
+    for(const bucket of [liveEntities,trailEntities,simEntities,simulatedTrailEntities]){
+      for(const entity of Object.values(bucket))if(entity)entity.show=false;
     }
-    if(viewer && mode==="simulation")setStatus("GLOBO 3D ACTIVO · MODELO SIMULADO");
   }
   async function start(){
     setStatus("CARGANDO GLOBO TERRESTRE 3D…");
@@ -128,17 +148,18 @@
       }
       init();
       if(viewer){
-        if(pendingSimulation)updateSimulation(pendingSimulation);
+        if(pendingSimulation && mode!=="live")updateSimulation(pendingSimulation);
         for(const vehicle of pendingVehicles.values())updateVehicle(vehicle);
-        pendingVehicles.clear();
+
       }
     }catch(error){
       console.warn("[Starship Globe]",error);
-      setStatus("GLOBO 3D NO DISPONIBLE · VISTA SVG ALTERNATIVA ACTIVA");
+      setStatus("Vista 2D · longitud y latitud");
     }
   }
   function hideVehicle(kind){
     pendingVehicles.delete(kind);
+    trails[kind].length=0;
     if(liveEntities[kind])liveEntities[kind].show=false;
     if(trailEntities[kind])trailEntities[kind].show=false;
   }

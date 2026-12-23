@@ -6,7 +6,7 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
-    branches: [main, design/home-v2]
+    branches: [main, design/orbital-view]
     paths:
       - "index.html"
       - "explorar.html"
@@ -17,6 +17,7 @@ on:
       - "tests/test_update_data.py"
       - "tests/test_update_countdown.py"
       - "tests/mission-browser.py"
+      - "tests/orbit-3d.py"
       - "tests/mission-check.js"
       - "version.json"
       - "mission.html"
@@ -39,7 +40,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/design/home-v2'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/design/orbital-view'
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -62,6 +63,8 @@ jobs:
           python -m pip install --quiet playwright==1.51.0
       - name: Mobile Chrome scenarios
         run: python tests/mission-browser.py
+      - name: Cesium 3D
+        run: python tests/orbit-3d.py
       - name: Live SpaceX read without publication
         run: python scripts/update_countdown.py
   update:
