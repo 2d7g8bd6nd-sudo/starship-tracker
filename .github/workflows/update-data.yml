@@ -46,7 +46,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/design/orbital-view'
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
       fail-fast: false
@@ -96,6 +96,7 @@ jobs:
           node tests/interiors.cjs
           node tests/trajectory.cjs
           node tests/globe.cjs
+          node tests/earth-lite.cjs
           python -m pip install --quiet playwright==1.51.0
       - name: Mobile Chrome scenarios
         run: python tests/mission-browser.py
