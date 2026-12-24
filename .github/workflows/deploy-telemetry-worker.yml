@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "worker/**"
+      - "countdown.js"
+      - "telemetry.js"
       - ".github/workflows/deploy-telemetry-worker.yml"
 
 permissions:
@@ -28,6 +30,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Install pinned push dependency
+        run: npm ci --prefix worker --ignore-scripts --no-audit --no-fund
 
       - name: Validate Worker JavaScript
         run: node --check telemetry-gateway.js

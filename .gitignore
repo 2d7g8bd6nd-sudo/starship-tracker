@@ -10,3 +10,4 @@ screens/
 local.properties
 *.jks
 *.apk
+node_modules/

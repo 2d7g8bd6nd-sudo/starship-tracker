@@ -21,55 +21,91 @@
      finally{test.disabled=false;}
    };
  }
- let applicationServerKey;
- try{
-   const response=await fetch("./data/push-config.json",{cache:"no-store",signal:AbortSignal.timeout(6000)});
-   if(!response.ok)throw Error();
-   const key=(await response.json()).applicationServerKey;
-   if(typeof key==="string"&&/^[A-Za-z0-9_-]{87}$/.test(key)){
-     const bytes=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
-     if(bytes.length===65&&bytes[0]===4)applicationServerKey=bytes;
+ const base="https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/push";
+ const el=id=>document.getElementById("push-"+id);
+ const form=el("login"),choices=el("choices"),send=el("send"),remove=el("remove"),close=el("close");
+ let token="",config,reg,busy=false;
+ const note=s=>status.textContent=s;
+ async function call(method="GET",payload,path=""){
+   const res=await fetch(base+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+     body:payload?JSON.stringify(payload):undefined,credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)});
+   if(!res.ok)throw Error(String(res.status));
+   return res.json();
+ }
+ function locked(){
+   config=null;token="";form.hidden=false;
+   button.hidden=choices.hidden=send.hidden=remove.hidden=close.hidden=true;
+   note("Conecta tu clave personal para gestionar los avisos remotos.");
+ }
+ function paint(){
+   form.hidden=true;close.hidden=button.hidden=choices.hidden=false;
+   send.hidden=remove.hidden=!config.active;
+   button.textContent=config.active?"Guardar en este dispositivo":"Activar en este dispositivo";
+ }
+ async function action(run){
+   if(busy)return;
+   busy=true;
+   const controls=[button,send,remove,close,...form.querySelectorAll("button")];
+   controls.forEach(b=>b.disabled=true);
+   try{await run();}
+   catch(e){
+     if(!config||e.message==="401")locked();
+     note(({"401":"Clave incorrecta.","409":"Revisa el dispositivo registrado. Vuelve a conectar para actualizar su estado.",
+       "422":"Suscripción o proveedor incompatible.","429":"Espera 30 segundos antes de repetir la prueba.",
+       "502":"El proveedor rechazó la prueba. Vuelve a registrar el dispositivo.",
+       "503":"La conexión privada aún no está configurada."})[e.message]||"No se pudo completar la operación. Revisa la conexión y los permisos.");
+   }finally{controls.forEach(b=>b.disabled=false);busy=false;}
+ }
+ locked();
+ form.onsubmit=e=>{
+   e.preventDefault();
+   action(async()=>{
+     token=el("key").value.trim();el("key").value="";
+     note("Consultando la suscripción…");
+     const response=await call();
+     await navigator.serviceWorker.register("./service-worker.js");
+     reg=await navigator.serviceWorker.ready;
+     config=response;
+     choices.querySelectorAll("input").forEach(x=>x.checked=config.categories?.includes(x.value)??true);
+     paint();
+     note(config.active?"Hay un dispositivo registrado. Guardar aquí puede sustituirlo.":"Conectado. Elige los avisos que quieres recibir.");
+   });
+ };
+ button.onclick=()=>action(async()=>{
+   const categories=[...choices.querySelectorAll("input:checked")].map(x=>x.value);
+   if(!categories.length){note("Elige al menos una categoría.");return;}
+   if(await Notification.requestPermission()!=="granted"){note("Permiso de notificaciones no concedido.");return;}
+   const key=config.applicationServerKey;
+   const bytes=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+   let sub=await reg.pushManager.getSubscription();
+   if(sub?.options?.applicationServerKey){
+     const old=new Uint8Array(sub.options.applicationServerKey);
+     if(old.length!==bytes.length||old.some((n,i)=>n!==bytes[i])){
+       if(!confirm("¿Renovar la suscripción anterior de este dispositivo?"))return;
+       await sub.unsubscribe();sub=null;
+     }
    }
- }catch{status.textContent="Configuración push no disponible. Revisa la conexión.";return;}
- if(!applicationServerKey){status.textContent="Push pendiente de configurar · los filtros locales siguen disponibles.";return;}
- try{
-   await navigator.serviceWorker.register("./service-worker.js");
-   const reg=await navigator.serviceWorker.ready;
-   let subscription=await reg.pushManager.getSubscription();
-   const save=document.getElementById("push-save");
-   const choices=document.getElementById("push-choices");
-   const fields=[...choices.querySelectorAll("input")];
-   const categories=()=>fields.filter(x=>x.checked).map(x=>x.value);
-   try{
-     const saved=JSON.parse(localStorage.getItem("push.categories"));
-     if(Array.isArray(saved))fields.forEach(x=>x.checked=saved.includes(x.value));
-   }catch{}
-   choices.onchange=()=>{
-     try{localStorage.setItem("push.categories",JSON.stringify(categories()));}catch{}
-     status.textContent="Para aplicar la selección, guarda y actualiza la suscripción privada en el servidor.";
-   };
-   function refresh(){
-     choices.hidden=!subscription;
-     button.textContent=subscription?"Cancelar suscripción":"Permitir avisos";
-     save.hidden=!subscription;
-     status.textContent=subscription?"Dispositivo suscrito. El envío requiere registrar la suscripción privada en el servidor.":"Sin suscripción en este dispositivo.";
+   sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+   const data={...sub.toJSON(),categories,applicationServerKey:key};
+   try{await call("PUT",data);}
+   catch(e){
+     if(e.message!=="409")throw e;
+     if(!confirm("¿Sustituir el dispositivo que recibía los avisos por este?")){note("Se conserva el dispositivo anterior.");return;}
+     await call("PUT",{...data,replace:true});
    }
-   save.onclick=()=>{
-     const blob=new Blob([JSON.stringify({...subscription.toJSON(),categories:categories()})],{type:"application/json"});
-     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="subscription.private.json";a.click();
-     setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-   };
-   refresh();button.hidden=false;
-   button.onclick=async()=>{
-     button.disabled=true;
-     try{
-       if(subscription)await subscription.unsubscribe();
-       else if(await Notification.requestPermission()==="granted")
-         await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
-       else {status.textContent="Permiso de notificaciones no concedido.";return;}
-       subscription=await reg.pushManager.getSubscription();refresh();
-     }catch{status.textContent="No se pudo modificar la suscripción. Revisa los permisos y la conexión.";}
-     finally{button.disabled=false;}
-   };
- }catch{status.textContent="No se pudo iniciar el servicio de avisos.";}
+   config.active=true;paint();
+   note("Dispositivo registrado. Pulsa «Probar aviso remoto» para comprobar la entrega.");
+ });
+ send.onclick=()=>action(async()=>{
+   await call("POST",null,"/test");
+   note("El proveedor ha aceptado la prueba. Comprueba el aviso en el dispositivo registrado.");
+ });
+ remove.onclick=()=>action(async()=>{
+   if(!confirm("¿Desactivar los avisos del dispositivo registrado?"))return;
+   await call("DELETE");config.active=false;paint();note("Avisos remotos desactivados.");
+   const sub=await reg.pushManager.getSubscription();
+   if(sub)await sub.unsubscribe();
+ });
+ close.onclick=locked;
+ window.addEventListener?.("pagehide",locked);
 })();

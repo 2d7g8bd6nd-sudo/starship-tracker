@@ -1,7 +1,20 @@
 import select from "./window.cjs";
 import valid from "./profile.cjs";
 import telemetry from "../telemetry.js";
-const clock="https://2d7g8bd6nd-sudo.github.io/starship-tracker/data/countdown.json";
+import {site,read,snapshot} from "./clock.mjs";
+import {manage,notify} from "./push.mjs";
+import {fingerprint} from "./owner.mjs";
+const configured=env=>env.TRACKER_TOKEN!==undefined?env.TRACKER_TOKEN.length>=32:/^[0-9a-f]{64}$/.test(fingerprint);
+async function authorized(env,auth){
+  if(!auth?.startsWith("Bearer ")||auth.length>256)return false;
+  const enc=new TextEncoder(),value=enc.encode(auth.slice(7));
+  if(env.TRACKER_TOKEN!==undefined){
+    const secret=enc.encode(env.TRACKER_TOKEN);
+    return secret.length===value.length&&crypto.subtle.timingSafeEqual(value,secret);
+  }
+  const digest=await crypto.subtle.digest("SHA-256",value);
+  return crypto.subtle.timingSafeEqual(digest,Uint8Array.from(fingerprint.match(/../g),h=>parseInt(h,16)));
+}
 const headers={"Cache-Control":"no-store"};
 const reply=(body,status=200)=>Response.json(body,{status,headers});
 
@@ -9,15 +22,15 @@ export async function route(req,env){
   const path=new URL(req.url).pathname,owner=path!=="/status";
   const origin=env.ALLOWED_ORIGIN;
   if(!origin||origin==="*"||req.headers.get("Origin")!==origin)return reply({},403);
-  const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, PUT, OPTIONS",
+  const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, PUT, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":"Authorization, Content-Type","Vary":"Origin",...headers};
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   const fail=status=>Response.json({},{status,headers:cors});
-  if(req.method!=="GET"&&!(path==="/profile"&&req.method==="PUT"))return fail(405);
+  const methods={"/status":["GET"],"/archive":["GET"],"/profile":["GET","PUT"],"/push":["GET","PUT","DELETE"],"/push/test":["POST"]};
+  if(!methods[path]?.includes(req.method))return fail(405);
   if(owner){
-    if(!env.TRACKER_TOKEN||env.TRACKER_TOKEN.length<32)return fail(503);
-    const enc=new TextEncoder(),key=enc.encode("Bearer "+env.TRACKER_TOKEN),auth=enc.encode(req.headers.get("Authorization")||"");
-    if(key.length!==auth.length||!crypto.subtle.timingSafeEqual(key,auth))return fail(401);
+    if(!configured(env))return fail(503);
+    if(!await authorized(env,req.headers.get("Authorization")))return fail(401);
     if(req.method==="PUT"&&Number(req.headers.get("content-length"))>300000)return fail(413);
   }
   let body;
@@ -38,7 +51,7 @@ export async function route(req,env){
 
 export class Archive {
   constructor(ctx,env){
-    this.db=ctx.storage;
+    this.ctx=ctx;this.db=ctx.storage;
     this.sql=ctx.storage.sql;
     this.env=env;
     this.sql.exec("CREATE TABLE IF NOT EXISTS samples(flight INTEGER,stage TEXT,gps REAL,body TEXT,PRIMARY KEY(flight,stage,gps))");
@@ -50,8 +63,9 @@ export class Archive {
       return reply({});
     }
     if(url.pathname==="/status"){
-      return reply({profile:!!(this.env.TRACKER_TOKEN?.length>=32),recorder:await this.db.get("status")||null});
+      return reply({profile:configured(this.env),recorder:await this.db.get("status")||null});
     }
+    if(url.pathname==="/push"||url.pathname==="/push/test")return manage(this.db,req,url.pathname);
     if(url.pathname==="/archive"){
       const flight=Number(url.searchParams.get("flight")),start=Number(url.searchParams.get("offset")||0);
       if(!Number.isSafeInteger(flight)||flight<1||!Number.isSafeInteger(start)||start<0)return reply({},400);
@@ -82,17 +96,32 @@ export class Archive {
   async record(){
     const now=Date.now();
     let flight=null,state="waiting";
-    try{
-      if(!this.snapshot||now-this.readAt>=30000){
-        const res=await fetch(clock,{cache:"no-store",signal:AbortSignal.timeout(7000)});
-        if(!res.ok)throw Error();
-        this.snapshot=await res.json();this.readAt=now;
+    if(!this.snapshot||now-this.readAt>=30000){
+      if(!this.backupAt||now-this.backupAt>=240000){
+        try{this.backup=await read(site+"data/countdown.json");}catch{this.backup=null;}
+        this.backupAt=now;
       }
+      const previous=this.snapshot||await this.db.get("lastClock");
+      this.snapshot=await snapshot(previous,this.backup);
+      this.readAt=now;
+      if(this.snapshot&&this.snapshot.source==="SpaceX"&&this.snapshot.flight){
+        await this.db.put("lastClock",this.snapshot);
+      }
+      if(configured(this.env)&&!this.notifying){
+        this.notifying=notify(this.db,this.snapshot).catch(()=>console.warn("Avisos pendientes de revisión")).finally(()=>{this.notifying=null;});
+        this.ctx.waitUntil(this.notifying);
+      }
+    }
+    if(!this.snapshot)state="offline";
+    else {
       const received=Date.now();
       flight=select(this.snapshot,received);
       const age=received-Date.parse(this.snapshot.checked_at);
       if(!(age>=0&&age<360000))state="stale";
-    }catch{this.snapshot=null;state="offline";}
+      else if(this.snapshot.phase==="unverified")state="unverified";
+      else if(this.snapshot.phase==="hold")state="hold";
+      else if(this.snapshot.phase==="scheduled")state="scheduled";
+    }
     if(flight){
       const {rows}=await telemetry.readFeed(flight);
       state="no-gps";
@@ -105,6 +134,6 @@ export class Archive {
       }
       await this.db.setAlarm(Date.now()+5000);
     }
-    await this.db.put("status",{flight,state,checked_at:new Date().toISOString()});
+    await this.db.put("status",{flight:flight||this.snapshot?.flight||null,state,source:this.snapshot?.source||null,clock_at:this.snapshot?.checked_at||null,checked_at:new Date().toISOString()});
   }
 }

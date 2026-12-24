@@ -72,7 +72,7 @@ def discover(data, completed):
 def resolve(data, hint):
     if not isinstance(data, (dict, list)):
         raise ValueError("Invalid SpaceX response")
-    process = subprocess.run(["node", str(ROOT / "countdown.js")], check=False,
+    process = subprocess.run(["node", str(ROOT / "scripts" / "clock.cjs")], check=False,
                              input=json.dumps({"data": data, "hint": hint}),
                              text=True, capture_output=True)
     if process.returncode:

@@ -9,7 +9,9 @@ La pasarela consulta en paralelo las fuentes de SpaceX y los espejos comunitario
 - `GET /status` informa del último ciclo de grabación y la disponibilidad de la sincronización desde el origen configurado.
 - `GET /profile` y `PUT /profile` sincronizan ajustes y favoritos con control de revisiones. Un conflicto devuelve HTTP 409.
 - `GET /archive?flight=17&offset=0` obtiene hasta 500 muestras por página. El cliente usa el campo next hasta que sea nulo. El archivo y el perfil requieren autorización privada.
-- La tarea de cada minuto revisa la cuenta atrás de Pages. Una alarma activa consulta las fuentes GPS durante la ventana de grabación. El almacenamiento SQLite deduplica las muestras por vuelo, etapa y tiempo GPS.
+- La tarea de cada minuto consulta SpaceX con la misma lógica que la web. Pages aporta una copia de respaldo con caducidad. Una alarma activa consulta las fuentes GPS durante la ventana de grabación. El almacenamiento SQLite deduplica las muestras por vuelo, etapa y tiempo GPS.
+
+- El acceso privado a /push usa la misma clave que el perfil. GET devuelve la clave VAPID pública y el estado. PUT registra el dispositivo y sus categorías. DELETE retira la suscripción. POST /push/test solicita un aviso remoto de prueba con un límite de uno cada 30 segundos.
 
 ## Validación y despliegue
 

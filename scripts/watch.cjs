@@ -4,14 +4,15 @@ const url="https://2d7g8bd6nd-sudo.github.io/starship-tracker/data/countdown.jso
 const select=require("../worker/window.cjs");
 module.exports=select;
 if(require.main===module){
-  let active=null,next=0,save;
+  let active=null,next=0,save,previous;
   (async function poll(){
     if(Date.now()>=next){
       try{
-        const res=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(8000)});
-        if(!res.ok)throw Error("HTTP "+res.status);
-        const snapshot=await res.json();
-        const flight=select(snapshot,Date.now());
+        const {snapshot,read}=await import("../worker/clock.mjs");
+        const backup=await read(url).catch(()=>null);
+        const current=await snapshot(previous,backup);
+        if(current)previous=current;
+        const flight=current&&select(current,Date.now());
         if(flight&&flight!==active)save=capture.writer(flight);
         active=flight;
       }catch(e){active=null;console.warn("Sin contador verificado",e.message);}

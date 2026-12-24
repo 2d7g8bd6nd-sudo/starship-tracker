@@ -13,10 +13,10 @@
      const response=await fetch(base+"/status",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(7000)});
      if(!response.ok)throw Error();
      const {profile,recorder:r}=await response.json();
-     const labels={waiting:"En espera de una misión",offline:"Contador sin conexión",stale:"Contador desactualizado","no-gps":"Esperando GPS válido",recording:"Recibiendo GPS"};
+     const labels={scheduled:"Lanzamiento programado",hold:"Cuenta atrás en pausa",unverified:"Intento pendiente de confirmación",waiting:"En espera de una misión",offline:"Contador sin conexión",stale:"Contador desactualizado","no-gps":"Esperando GPS válido",recording:"Recibiendo GPS"};
      const age=Date.now()-Date.parse(r?.checked_at);
      recorder.textContent=age>=-5000&&age<150000&&labels[r?.state]?
-       labels[r.state]+(r.flight?" · Flight "+r.flight:"")+" · "+new Date(r.checked_at).toLocaleTimeString("es-ES"):"Sin comprobación reciente";
+       labels[r.state]+(r.flight?" · Flight "+r.flight:"")+(r.source?" · "+r.source:"")+" · "+new Date(r.checked_at).toLocaleTimeString("es-ES"):"Sin comprobación reciente";
      return profile===true;
    }catch{recorder.textContent="Grabador remoto sin verificar";return false;}
  }

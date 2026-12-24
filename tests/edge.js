@@ -1,11 +1,18 @@
 // Pass the output of wrangler deploy --dry-run --outdir ... as the first argument.
 const {Miniflare}=require("miniflare"),assert=require("node:assert/strict");
 const origin="https://tracker.test",token="x".repeat(40);
-let flight=17,stamp=Date.now();
+let pushes=0,flight=17,stamp=Date.now();
 const mf=new Miniflare({modules:true,script:require("node:fs").readFileSync(process.argv[2],"utf8"),compatibilityDate:"2026-07-30",
   bindings:{ALLOWED_ORIGIN:origin,TRACKER_TOKEN:token},durableObjects:{ARCHIVE:{className:"Archive",useSQLite:true}},
   outboundService:async req=>{
-    if(req.url.includes("countdown.json"))return Response.json({flight,checked_at:new Date(Date.now()-1000).toISOString(),phase:"launched"});
+    if(req.url.includes("countdown.json"))return Response.json({flight,checked_at:new Date(Date.now()-3600000).toISOString(),phase:"waiting"});
+    if(req.url.includes("future_missions"))return Response.json([{Name:"Starship Flight 17",Status:"launched"}]);
+    if(req.url.startsWith("https://web.push.apple.com/")){
+      assert.equal(req.method,"POST");
+      assert.ok(req.headers.get("authorization"));
+      assert.ok((await req.arrayBuffer()).byteLength>0);
+      pushes++;return new Response(null,{status:201});
+    }
     const sample=(veh,flight_number,dt=0)=>({veh,flight_number,timestamp:stamp+dt,lat:26,lon:-97,alt:50000,spd:1500});
     return Response.json([sample("ship46",17),sample("booster26",17),sample("booster25",16),sample("ship42",15,-1000000)]);
   }});
@@ -22,15 +29,34 @@ const get=(path,body,key=token,site=origin)=>mf.dispatchFetch("https://worker.te
    const race=await Promise.all([get("profile",p),get("profile",p)]);
    assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
    assert.deepEqual(await (await get("profile")).json(),{...p,revision:1});
+   const config=await (await get("push")).json();
+   assert.equal(config.applicationServerKey?.length,87,JSON.stringify(config));
+   assert.equal(config.active,false);
+   const request=async (path,method)=>mf.dispatchFetch("https://worker.test/"+path,{method,headers:{origin,authorization:"Bearer "+token}});
+   const pair=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+   const device={applicationServerKey:config.applicationServerKey,endpoint:"https://web.push.apple.com/qa",
+     keys:{p256dh:Buffer.from(await crypto.subtle.exportKey("raw",pair.publicKey)).toString("base64url"),
+      auth:require("node:crypto").randomBytes(16).toString("base64url")},categories:["launch","access"]};
+   assert.equal((await get("push",device,"wrong")).status,401);
+   assert.equal((await get("push",{...device,endpoint:"https://example.com/private"})).status,422);
+   assert.equal((await get("push",device)).status,200);
+   assert.equal((await get("push",{...device,endpoint:device.endpoint+"2"})).status,409);
+   assert.equal((await request("push/test","POST")).status,200);
+   assert.equal(pushes,1);
+   assert.equal((await request("push/test","POST")).status,429);
    const worker=await mf.getWorker();
    await worker.scheduled({cron:"* * * * *"});
    const status=await (await get("status")).json();
    assert.equal(status.recorder.state,"recording",JSON.stringify(status));
+   assert.equal(status.recorder.source,"SpaceX");
    const page=async id=>(await (await get("archive?flight="+id)).json()).rows;
    assert.deepEqual((await page(17)).map(r=>r.stage).sort(),["booster","ship"]);
    assert.deepEqual(await page(16),[]);
    await new Promise(resolve=>setTimeout(resolve,5600));
    assert.equal((await page(17)).length,2);
+   assert.equal(pushes,1);
+   assert.equal((await request("push","DELETE")).status,200);
+   assert.equal((await (await get("push")).json()).active,false);
    console.log("Isolated edge profile, conflicting writes, clock, alarm, GPS isolation and deduplication OK");
  }finally{await mf.dispose();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

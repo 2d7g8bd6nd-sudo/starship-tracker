@@ -11,6 +11,7 @@ stamp=now.isoformat()
 mission={"id":{"Name":"Starship Flight 17","TZeroLaunchDate":{"Seconds":int(now.timestamp())+3600}}}
 profile={"revision":0,"profile":None}
 errors=[]
+subscriptions=[]
 def router(route):
     u=urlparse(route.request.url)
     if u.hostname=="localhost":
@@ -20,6 +21,12 @@ def router(route):
         if root in p.parents and p.is_file():return route.fulfill(path=p)
     if "future_missions" in u.path:return route.fulfill(json=mission)
     if u.hostname=="starship-tracker-telemetry.2d7g8bd6nd.workers.dev":
+        if u.path.startswith("/push"):
+            method=route.request.method
+            if method=="PUT":
+                subscriptions.append(route.request.post_data_json)
+            return route.fulfill(json={"active":method=="PUT","applicationServerKey":"B"+"A"*86,"accepted":True},
+                headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,PUT,POST,DELETE"})
         if u.path=="/status":return route.fulfill(json={"profile":True,"recorder":{"state":"waiting","checked_at":stamp}},headers={"access-control-allow-origin":"*"})
         if u.path=="/archive":return route.fulfill(json={"rows":[{"flight":17}],"next":None},headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization"})
         if route.request.method=="PUT":
@@ -85,6 +92,30 @@ with sync_playwright() as pw:
         p.wait_for_timeout(350)
         assert p.locator("#lab-view").evaluate("c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>100)")
         if os.environ.get("LAB_CAPTURE"):p.locator("#lab-view").screenshot(path="/tmp/"+mode+".png")
+    p.add_init_script("""(()=>{
+        const sub={toJSON:()=>({endpoint:"https://web.push.apple.com/qa",keys:{auth:"fake"}}),unsubscribe:async()=>true};
+        const manager={getSubscription:async()=>null,subscribe:async()=>sub};
+        const service={ready:Promise.resolve({pushManager:manager}),register:async()=>{}};
+        Object.defineProperty(navigator,"serviceWorker",{value:service});
+        Object.defineProperty(window,"Notification",{value:{requestPermission:async()=>"granted"}});
+        Object.defineProperty(window,"PushManager",{value:manager});
+    })()""")
+    p.goto("http://localhost/alertas.html#push-panel")
+    p.fill("#push-key","test-only")
+    p.click("#push-login button")
+    expect(p.locator("#push-toggle")).to_be_visible()
+    p.uncheck('#push-choices input[value="news"]')
+    p.click("#push-toggle")
+    expect(p.locator("#push-status")).to_contain_text("Dispositivo registrado")
+    assert subscriptions[0]["categories"]==["launch","air","access"]
+    p.click("#push-send")
+    expect(p.locator("#push-status")).to_contain_text("aceptado")
+    p.once("dialog",lambda dialog:dialog.accept())
+    p.click("#push-remove")
+    expect(p.locator("#push-status")).to_contain_text("desactivados")
+    p.click("#push-close")
+    expect(p.locator("#push-key")).to_have_value("")
+    assert not p.evaluate('JSON.stringify(localStorage).includes("test-only")')
     assert not errors,errors
     browser.close()
     print("Starbase, weather, camera controls, stats, profile, home and 3D scenes OK")

@@ -61,13 +61,20 @@
 <p>Solo TFR de Brownsville, Boca Chica y Starbase. Pueden corresponder a otras operaciones. La lista no confirma un lanzamiento ni sustituye la consulta completa de NOTAM.</p>
 <a href="https://tfr.faa.gov/" target="_blank" rel="noopener">Consultar FAA ↗</a> · <a href="https://www.navcen.uscg.gov/broadcast-notice-to-mariners-search?district=8" target="_blank" rel="noopener">Avisos marítimos del distrito 8 ↗</a></details>
 <script src="./airspace.js" defer></script><p class="notice" id="coverage" role="status" hidden></p>
-<style>#push-test[hidden],#push-toggle[hidden],#push-save[hidden]{display:none}</style><section class="notice"><h2>Notificaciones push</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><button hidden id="push-toggle" type="button" class="btn primary"></button> <fieldset id="push-choices" hidden><legend>Categorías de envío</legend>
+<style>#push-panel [hidden]{display:none!important}
+#push-panel input[type=password]{max-width:100%;width:19rem;padding:.7rem;border-radius:.6rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor}
+#push-panel form,#push-panel fieldset{margin-block:1rem;min-width:0}
+#push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="notice" id="push-panel"><h2>Notificaciones push</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
+<button class="btn secondary">Conectar</button></form>
+<button hidden id="push-toggle" type="button" class="btn primary"></button> <fieldset id="push-choices" hidden><legend>Categorías de envío</legend>
 <label><input type="checkbox" checked value="launch"> Lanzamiento</label>
 <label><input type="checkbox" checked value="air"> Espacio aéreo</label>
 <label><input type="checkbox" checked value="access"> Carretera y playa</label>
 <label><input type="checkbox" checked value="news"> Documentos oficiales</label>
-<p>Guarda la suscripción privada y actualízala en el servidor para aplicar los cambios.</p></fieldset>
-<button hidden id="push-save" type="button" class="btn secondary">Guardar suscripción privada</button> <button hidden id="push-test" class="btn secondary" type="button">Probar aviso local</button><p role="status" id="push-result"></p></section><script src="./push.js" defer></script>
+<p>Elige al menos una categoría. Los avisos se envían a un único dispositivo.</p></fieldset>
+<button hidden id="push-send" type="button" class="btn secondary">Probar aviso remoto</button>
+<button hidden id="push-remove" type="button" class="btn secondary">Desactivar avisos remotos</button>
+<button hidden id="push-close" class="btn secondary" type="button">Cerrar sesión</button> <button hidden id="push-test" class="btn secondary" type="button">Probar aviso local</button><p role="status" id="push-result"></p></section><script src="./push.js" defer></script>
 <section class="alerts-grid">
 <article class="alerts-panel">
 <div class="alerts-panel-head"><div><p class="eyebrow">TUS PREFERENCIAS</p><h2>Temas que quieres priorizar</h2></div><span class="pill">AUTO-GUARDADO</span></div>

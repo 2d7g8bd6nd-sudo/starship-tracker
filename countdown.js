@@ -80,10 +80,6 @@
   }
   if (typeof module !== "undefined") {
     module.exports = {select,numberOf,idOf,reconcile,api,completed};
-    if (require.main===module) {
-      const {data,hint}=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
-      console.log(JSON.stringify(select(data,hint)));
-    }
     return;
   }
   const labels = {waiting:"Sin próxima misión identificada",pending:"Pendiente de T-0",hold:"Cuenta atrás en pausa",
