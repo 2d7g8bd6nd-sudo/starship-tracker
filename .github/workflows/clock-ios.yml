@@ -1,0 +1,23 @@
+name: Validar el reloj de iOS en Swift
+on:
+  push:
+    branches: [prep/v2.1-starbase]
+    paths: ['native/ios/**', 'tests/ios/**', '.github/workflows/clock-ios.yml']
+permissions:
+  contents: read
+jobs:
+  clock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Comprobar la sintaxis de la app y sus extensiones
+        run: |
+          swiftc --version
+          for source in native/ios/*/*.swift; do swiftc -frontend -parse "$source"; done
+      - name: Compilar y probar la lógica del contador
+        run: |
+          swiftc -swift-version 5 native/ios/Shared/FlightClock.swift tests/ios/main.swift -o "$RUNNER_TEMP/clock"
+          "$RUNNER_TEMP/clock"
