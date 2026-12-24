@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
@@ -18,12 +18,32 @@ jobs:
         working-directory: native/ios
         run: |
           set -euo pipefail
+          xcodebuild -version
           command -v xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
           xcodegen generate
-          xcodebuild -project StarshipTracker.xcodeproj -scheme Tracker -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project StarshipTracker.xcodeproj -scheme Tracker -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/Build" CODE_SIGNING_ALLOWED=NO build
           app="$RUNNER_TEMP/Build/Build/Products/Debug-iphonesimulator/Tracker.app"
           test -d "$app/PlugIns/TrackerWidgets.appex"
           test "$(plutil -extract NSSupportsLiveActivities raw "$app/Info.plist")" = true
+      - name: Abrir Starship Tracker en un iPhone simulado
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/Build/Build/Products/Debug-iphonesimulator/Tracker.app"
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          options = [(tuple(map(int, key.split("iOS-")[1].split("-"))), row["udid"])
+                     for key, rows in devices.items() if "iOS-" in key
+                     for row in rows if row["name"].startswith("iPhone")]
+          print(max(options)[1])')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          bundle=$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")
+          result=$(xcrun simctl launch "$device" "$bundle")
+          echo "$result"
+          sleep 6
+          kill -0 "${result##* }"
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 15
