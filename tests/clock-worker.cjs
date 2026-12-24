@@ -26,7 +26,7 @@ const assert=require("node:assert/strict");
   db.put=(key,v)=>typeof key==="string"?db.set(key,v):Object.entries(key).forEach(([k,value])=>db.set(k,value));
   db.transaction=fn=>fn(db);
   global.fetch=async url=>Response.json(url.includes("airspace")?{restrictions:[],checked_at:backup.checked_at}:{items:[]});
-  await notify(db,active);
+  await notify(db,{...active,checked_at:new Date(Date.parse(hold.checked_at)-30000).toISOString()});
   assert.equal(db.has("pending"),false);
   await notify(db,hold);
   assert.match(db.get("pending").title,/pausa/);
