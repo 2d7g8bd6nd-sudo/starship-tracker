@@ -33,6 +33,7 @@ Desde la raíz, con Python, Playwright y los navegadores instalados, ejecutar en
 
 ```bash
 set -e
+npm ci --prefix worker --ignore-scripts --no-audit --no-fund
 python -m unittest discover -s tests
 for test in tests/*.cjs tests/{activity,archive,catalog-check,mission-check}.js; do node "$test"; done
 python tests/starbase-browser.py

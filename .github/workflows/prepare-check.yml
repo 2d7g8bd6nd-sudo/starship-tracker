@@ -22,13 +22,13 @@ jobs:
           python-version: '3.12'
       - name: Validar fuentes, avisos y registro
         run: |
+          npm ci --prefix worker --ignore-scripts --no-audit --no-fund
           python -m unittest discover -s tests
           for file in tests/*.cjs tests/{activity,archive,catalog-check,mission-check}.js; do node "$file"; done
       - name: Ensayar la pasarela con datos aislados
         env:
           WRANGLER_SEND_METRICS: 'false'
         run: |
-          npm ci --prefix worker --ignore-scripts --no-audit --no-fund
           npm install --prefix "$RUNNER_TEMP/qa" --no-audit --no-fund miniflare@4.20260730.0 wrangler@4.177.0
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules"
           (cd worker && "$NODE_PATH/.bin/wrangler" deploy --dry-run --outdir "$RUNNER_TEMP/bundle")
