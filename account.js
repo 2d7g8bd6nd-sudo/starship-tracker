@@ -8,9 +8,9 @@
  let token="",revision=-1,baseline="",pending=false,session=0,conflict=false;
  const note=s=>$("sync-info").textContent=s;
  const recorder=$("recorder-status");
- async function probe(){
+ async function probe(retry=false){
    try{
-     const response=await fetch(base+"/status",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(7000)});
+     const response=await fetch(base+"/status",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(retry?7000:15000)});
      if(!response.ok)throw Error();
      const {profile,recorder:r}=await response.json();
      const labels={scheduled:"Lanzamiento programado",hold:"Cuenta atrás en pausa",unverified:"Intento pendiente de confirmación",waiting:"En espera de una misión",offline:"Contador sin conexión",stale:"Contador desactualizado","no-gps":"Esperando GPS válido",recording:"Recibiendo GPS"};
@@ -18,10 +18,17 @@
      recorder.textContent=age>=-5000&&age<150000&&labels[r?.state]?
        labels[r.state]+(r.flight?" · Flight "+r.flight:"")+(r.source?" · "+r.source:"")+" · "+new Date(r.checked_at).toLocaleTimeString("es-ES"):"Sin comprobación reciente";
      return profile===true;
-   }catch{recorder.textContent="Grabador remoto sin verificar";return false;}
+   }catch{
+     if(retry){
+       recorder.textContent="Volviendo a consultar el grabador…";
+       note("La conexión está tardando. Reintentando…");
+       return probe(false);
+     }
+     recorder.textContent="Grabador remoto sin verificar";return false;
+   }
  }
  note("Comprobando disponibilidad…");
- const enabled=await probe();
+ const enabled=await probe(true);
  setInterval(async()=>{
    if(!document.hidden&&await probe()&&!token&&$("connect").hidden){
      $("connect").hidden=false;note("Servidor disponible. Introduce tu clave para sincronizar.");
@@ -40,7 +47,7 @@
    window.dispatchEvent(new Event("profileloaded"));baseline=JSON.stringify(local());
  }
  async function request(profile){
-   const res=await fetch(endpoint,{method:profile?"PUT":"GET",cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(8000),
+   const res=await fetch(endpoint,{method:profile?"PUT":"GET",cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(15000),
      headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:profile?JSON.stringify({revision,profile}):undefined});
    if(!res.ok)throw Error(String(res.status));return res.json();
  }
