@@ -1,10 +1,12 @@
 // Pass the output of wrangler deploy --dry-run --outdir ... as the first argument.
 const {Miniflare}=require("miniflare"),assert=require("node:assert/strict");
 const origin="https://tracker.test",token="x".repeat(40);
+let directory='var liveStreamLinks = [{name: "Labcam", url: "https://www.youtube.com/watch?v=lab12345678"},{name: "Rover 1", url: "https://www.youtube.com/watch?v=rov12345678"}]';
 let pushes=0,flight=17,stamp=Date.now();
 const mf=new Miniflare({modules:true,script:require("node:fs").readFileSync(process.argv[2],"utf8"),compatibilityDate:"2026-07-30",
   bindings:{ALLOWED_ORIGIN:origin,TRACKER_TOKEN:token},durableObjects:{ARCHIVE:{className:"Archive",useSQLite:true}},
   outboundService:async req=>{
+    if(req.url==="https://labpadre.com/ondemand/links_data.js")return new Response(directory);
     if(req.url.includes("countdown.json"))return Response.json({flight,checked_at:new Date(Date.now()-3600000).toISOString(),phase:"waiting"});
     if(req.url.includes("future_missions"))return Response.json([{Name:"Starship Flight 17",Status:"launched"}]);
     if(req.url.startsWith("https://web.push.apple.com/")){
@@ -19,6 +21,9 @@ const mf=new Miniflare({modules:true,script:require("node:fs").readFileSync(proc
 const get=(path,body,key=token,site=origin)=>mf.dispatchFetch("https://worker.test/"+path,{method:body?"PUT":"GET",headers:{origin:site,authorization:"Bearer "+key,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
 (async()=>{
  try{
+   assert.deepEqual((await (await get("cameras")).json()).cameras,{lab:"lab12345678",rover:"rov12345678"});
+   directory=directory.replaceAll("www.youtube.com","untrusted.test");
+   assert.equal((await get("cameras")).status,503);
    assert.equal((await get("health")).status,200);
    assert.equal((await get("profile",null,"other")).status,401);
    assert.equal((await get("archive?flight=17",null,"other")).status,401);

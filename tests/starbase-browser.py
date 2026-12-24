@@ -20,6 +20,10 @@ def router(route):
             return route.fulfill(json={"checked_at":stamp,"restrictions":[],"access":{"checked_at":stamp,"road":"No road delays.","beach":"Boca Chica Beach is open.","orders":["Revocation"]}})
         if root in p.parents and p.is_file():return route.fulfill(path=p)
     if "future_missions" in u.path:return route.fulfill(json=mission)
+    if u.path=="/iframe_api":
+        return route.fulfill(content_type="application/javascript",body="""window.YT={Player:class {
+          constructor(f,o){window.events=o.events;}destroy(){}
+        }};window.onYouTubeIframeAPIReady()""")
     if u.hostname=="starship-tracker-telemetry.2d7g8bd6nd.workers.dev":
         if u.path.startswith("/push"):
             method=route.request.method
@@ -27,6 +31,7 @@ def router(route):
                 subscriptions.append(route.request.post_data_json)
             return route.fulfill(json={"active":method=="PUT","applicationServerKey":"B"+"A"*86,"accepted":True},
                 headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization,content-type","access-control-allow-methods":"GET,PUT,POST,DELETE"})
+        if u.path=="/cameras":return route.fulfill(json={"cameras":{"lab":"lab12345678","rover":"invalid"}},headers={"access-control-allow-origin":"*"})
         if u.path=="/status":return route.fulfill(json={"profile":True,"recorder":{"state":"waiting","checked_at":stamp}},headers={"access-control-allow-origin":"*"})
         if u.path=="/archive":return route.fulfill(json={"rows":[{"flight":17}],"next":None},headers={"access-control-allow-origin":"*","access-control-allow-headers":"authorization"})
         if route.request.method=="PUT":
@@ -53,7 +58,26 @@ with sync_playwright() as pw:
     expect(p.locator("#movement")).to_contain_text("Starbase")
     p.click("[data-cam]:first-of-type")
     expect(p.locator("#video iframe")).to_have_count(1)
-    p.click("#stop-cam")
+    expect(p.locator("#video a")).to_have_attribute("href","https://www.youtube.com/watch?v=lab12345678")
+    p.wait_for_function("!!window.events")
+    p.evaluate("window.oldEvents=window.events")
+    p.click("[data-cam=rover]")
+    p.wait_for_function("window.events!==window.oldEvents")
+    p.evaluate("window.oldEvents.onError()")
+    expect(p.locator("#video iframe")).to_have_count(1)
+    expect(p.locator("#video")).to_contain_text("último enlace")
+    p.evaluate("window.events.onError()")
+    expect(p.locator("#video iframe")).to_have_count(0)
+    expect(p.locator("#video a")).to_be_visible()
+    p.click("#video button")
+    expect(p.locator("#video iframe")).to_have_count(1)
+    p.evaluate("window.events.onStateChange({data:0})")
+    expect(p.locator("#video")).to_contain_text("terminado")
+    p.evaluate("""() => {
+      document.querySelector('[data-cam=lab]').click();
+      document.querySelector('#stop-cam').click();
+    }""")
+    p.wait_for_load_state("networkidle")
     expect(p.locator("#video iframe")).to_have_count(0)
     p.click("#places button:nth-child(2)")
     expect(p.locator("#sat iframe")).to_have_attribute("title","Pad 2")

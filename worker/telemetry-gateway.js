@@ -106,11 +106,27 @@ export default {
       return new Response(null, { status: 204, headers: { ...cors, "Access-Control-Max-Age": "86400" } });
     }
     const url = new URL(request.url);
-    if (request.method !== "GET" || !["/", "/telemetry", "/health"].includes(url.pathname)) {
+    if (request.method !== "GET" || !["/", "/telemetry", "/health", "/cameras"].includes(url.pathname)) {
       return jsonResponse({ error: "Not found" }, 404, cors);
     }
     if (allowed !== "*" && origin && origin !== allowed) {
       return jsonResponse({ error: "Origin not allowed" }, 403, cors);
+    }
+    if (path === "/cameras") {
+      try {
+        const res = await fetch("https://labpadre.com/ondemand/links_data.js", {
+          signal: AbortSignal.timeout(3500), cf: { cacheEverything: true, cacheTtl: 60 }
+        });
+        if (!res.ok) throw Error();
+        // Treat the provider's public directory as text. Never execute remote JS.
+        const list = (await res.text()).match(/\bliveStreamLinks\s*=\s*\[([^\]]*)\]/)?.[1] || "";
+        const cameras = {};
+        for (const [,name,id] of list.matchAll(/\{\s*name:\s*"(Labcam|Rover 1)"\s*,\s*url:\s*"https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"\s*\}/gi)) {
+          cameras[name.toLowerCase() === "labcam" ? "lab" : "rover"] = id;
+        }
+        if (Object.keys(cameras).length) return jsonResponse({ cameras }, 200, cors);
+      } catch { /* The client can still offer the last known links. */ }
+      return jsonResponse({ error: "Camera directory unavailable" }, 503, cors);
     }
     if (url.pathname === "/health") {
       return jsonResponse({ service: "starship-tracker-telemetry-gateway", status: "ok", sources: SOURCES.map(s => s.name) }, 200, cors);
