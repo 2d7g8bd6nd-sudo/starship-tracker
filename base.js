@@ -109,7 +109,7 @@
  const places=[["Pad 1",25.9962,-97.154423],["Pad 2",25.99677,-97.15799],["Producción",25.985555,-97.187222]];
  function frame(root,src,title){
    root.replaceChildren();root.hidden=false;
-   const f=add(root,"iframe");f.title=title;f.src=src;f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";
+   const f=add(root,"iframe");f.title=title;f.src=src;f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";return f;
  }
  for(const [name,y,x] of places){
    const btn=add($("places"),"button",name);
@@ -128,12 +128,61 @@
    }
  }).catch(()=>{$("pads").textContent="Inventario sin conexión.";});
  const cams=document.querySelectorAll("[data-cam]");
- function close(){for(const b of cams)b.setAttribute("aria-pressed","false");$("video").replaceChildren();$("stop-cam").hidden=true;}
+ const lastKnown={lab:"1_XLpEKtW8Y",rover:"inCQ49QGmqQ"};
+ let selection=0,player,api;
+ function youtube(){
+   if(window.YT?.Player)return Promise.resolve(window.YT);
+   if(!api)api=new Promise((resolve,reject)=>{
+     const script=document.createElement("script");
+     window.onYouTubeIframeAPIReady=()=>resolve(window.YT);
+     script.src="https://www.youtube.com/iframe_api";
+     script.onerror=()=>{api=null;script.remove();reject(Error());};
+     document.head.append(script);
+   });
+   return api;
+ }
+ function close(){
+   selection++;
+   player?.destroy();player=null;
+   for(const b of cams)b.setAttribute("aria-pressed","false");
+   $("video").replaceChildren();$("stop-cam").hidden=true;
+ }
  $("stop-cam").onclick=close;
- for(const btn of cams)btn.onclick=()=>{
+ for(const btn of cams)btn.onclick=async()=>{
    close();btn.setAttribute("aria-pressed","true");$("stop-cam").hidden=false;
-   frame($("video"),"https://www.youtube-nocookie.com/embed/"+btn.dataset.cam,btn.textContent);
-   link($("video"),"Abrir en YouTube ↗","https://www.youtube.com/watch?v="+btn.dataset.cam);
+   const current=selection,out=$("video"),key=btn.dataset.cam;
+   const status=add(out,"p","Consultando las cámaras…");
+   status.setAttribute("role","status");
+   let id;
+   try{
+     const res=await fetch("https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/cameras",
+       {signal:AbortSignal.timeout(4500),cache:"no-store"});
+     if(res.ok)id=(await res.json()).cameras?.[key];
+   }catch{}
+   if(current!==selection)return;
+   if(typeof id!=="string"||!/^[\w-]{11}$/.test(id)){
+     id=lastKnown[key];
+     status.textContent="No se pudo actualizar la cámara. Se muestra el último enlace conocido.";
+   }else status.hidden=true;
+   const slot=add(out,"div");
+   const f=frame(slot,"https://www.youtube-nocookie.com/embed/"+id+
+     "?playsinline=1&enablejsapi=1&origin="+encodeURIComponent(location.origin),btn.textContent);
+   const direct=add(out,"a","Abrir "+btn.textContent+" en YouTube ↗");
+   direct.href="https://www.youtube.com/watch?v="+id;
+   direct.target="_blank";direct.rel="noopener";
+   function unavailable(message){
+     if(current!==selection||!slot.childElementCount)return;
+     slot.replaceChildren();status.hidden=false;status.textContent=message;
+     add(slot,"button","Volver a consultar").onclick=()=>btn.click();
+   }
+   try{
+     const YT=await youtube();
+     if(current!==selection)return;
+     player=new YT.Player(f,{events:{
+       onError:()=>unavailable("No se puede reproducir aquí. Prueba en YouTube o elige otra cámara."),
+       onStateChange:e=>{if(e.data===0)unavailable("La emisión ha terminado. Consulta si hay otra disponible.");}
+     }});
+   }catch{ /* The iframe and direct link work independently of the control API. */ }
  };
  trackerData("vehicles").then(d=>{
    $("asof").textContent="Inventario del "+d.updated_at+" · Sin seguimiento GPS de los traslados.";
