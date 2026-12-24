@@ -64,6 +64,11 @@
 <style>#push-panel [hidden]{display:none!important}
 #push-panel input[type=password]{max-width:100%;width:19rem;padding:.7rem;border-radius:.6rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor}
 #push-panel form,#push-panel fieldset{margin-block:1rem;min-width:0}
+#push-panel fieldset{border:1px solid #8798a666;border-radius:12px;padding:8px 14px}
+#push-panel fieldset label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+#push-panel fieldset input{margin:0;width:18px;height:18px;accent-color:#52dbc5}
+#push-panel legend{padding-inline:6px;font-weight:600}
+#push-panel fieldset p{font-size:.875rem;line-height:1.55}
 #push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="notice" id="push-panel"><h2>Notificaciones push</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
 <button class="btn secondary">Conectar</button></form>
 <button hidden id="push-toggle" type="button" class="btn primary"></button> <fieldset id="push-choices" hidden><legend>Categorías de envío</legend>
