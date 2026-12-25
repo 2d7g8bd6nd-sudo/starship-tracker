@@ -22,11 +22,14 @@ def router(route):
     if "future_missions" in u.path:return route.fulfill(json=mission)
     if u.path=="/iframe_api":
         return route.fulfill(content_type="application/javascript",body="""window.YT={Player:class {
-          constructor(f,o){window.events=o.events;}destroy(){}
+          constructor(f,o){window.events=o.events;o.events.onReady?.();}destroy(){}
         }};window.onYouTubeIframeAPIReady()""")
     if u.hostname=="starship-tracker-telemetry.2d7g8bd6nd.workers.dev":
         if u.path.startswith("/push"):
             method=route.request.method
+            if u.path=="/push/check":
+                assert "authorization" not in route.request.headers
+                return route.fulfill(json={"active":True},headers={"access-control-allow-origin":"*"})
             if method=="PUT":
                 subscriptions.append(route.request.post_data_json)
             return route.fulfill(json={"active":method=="PUT","applicationServerKey":"B"+"A"*86,"accepted":True},
@@ -83,10 +86,19 @@ with sync_playwright() as pw:
     expect(p.locator("#zones-list")).to_contain_text("USCG")
     p.click("#dual")
     expect(p.locator("#video iframe")).to_have_count(2)
+    p.evaluate("window.events.onStateChange({data:3})")
+    expect(p.locator("#video")).to_contain_text("Cargando vídeo")
+    p.evaluate("window.events.onStateChange({data:1})")
+    expect(p.locator("#video")).to_contain_text("Reproduciendo")
     p.click("#expand")
     expect(p.locator("#expand")).to_have_text("Reducir")
     p.keyboard.press("Escape")
     expect(p.locator("#expand")).to_have_text("Ampliar")
+    p.evaluate("window.events.onStateChange({data:3})")
+    expect(p.locator("#video")).to_contain_text("no avanza",timeout=17000)
+    expect(p.locator("#video iframe")).to_have_count(1)
+    p.click("#video>div:last-child button")
+    expect(p.locator("#video iframe")).to_have_count(2)
     p.click("#stop-cam")
     expect(p.locator("#video iframe")).to_have_count(0)
     p.click("#places button:nth-child(3)")
@@ -130,14 +142,16 @@ with sync_playwright() as pw:
         assert p.locator("#lab-view").evaluate("c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>100)")
         if os.environ.get("LAB_CAPTURE"):p.locator("#lab-view").screenshot(path="/tmp/"+mode+".png")
     p.add_init_script("""(()=>{
-        const sub={toJSON:()=>({endpoint:"https://web.push.apple.com/qa",keys:{auth:"fake"}}),unsubscribe:async()=>true};
-        const manager={getSubscription:async()=>null,subscribe:async()=>sub};
-        const service={ready:Promise.resolve({pushManager:manager}),register:async()=>{}};
+        const sub={endpoint:"https://web.push.apple.com/qa",toJSON:()=>({endpoint:"https://web.push.apple.com/qa",keys:{auth:"fake"}}),unsubscribe:async()=>true};
+        const manager={getSubscription:async()=>sub,subscribe:async()=>sub};
+        const service={getRegistration:async()=>({pushManager:manager}),ready:Promise.resolve({pushManager:manager}),register:async()=>{}};
         Object.defineProperty(navigator,"serviceWorker",{value:service});
-        Object.defineProperty(window,"Notification",{value:{requestPermission:async()=>"granted"}});
+        Object.defineProperty(window,"Notification",{value:{permission:"granted",requestPermission:async()=>"granted"}});
         Object.defineProperty(window,"PushManager",{value:manager});
     })()""")
     p.goto("http://localhost/alertas.html#push-panel")
+    expect(p.locator("#enrolled")).to_contain_text("Avisos activos")
+    expect(p.locator("#device-time")).to_contain_text("Última comprobación")
     p.fill("#push-key","test-only")
     p.click("#push-login button")
     expect(p.locator("#push-toggle")).to_be_visible()

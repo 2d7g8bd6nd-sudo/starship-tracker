@@ -50,17 +50,20 @@ with sync_playwright() as pw:
         page.wait_for_timeout(240)
         assert not errors, errors
     load("index")
-    check("#status","Misión completada")
+    check("#status","Próxima misión")
     check("#app-version","Al día")
-    version={"version":"3.0.1","build":301}
+    version={"version":"3.1.1","build":311}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 3.0.1")
+    check("#app-version","Disponible 3.1.1")
     version=None
     for width in [390,1440,320]:
         page.set_viewport_size({"width":width,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && document.querySelectorAll('img').length===4 && [...document.images].every(i=>i.naturalWidth>0)")
         page.locator("#menu").click()
         expect(page.locator("dialog")).to_be_visible()
+        expect(page.locator("dialog .nav-group")).to_have_count(5)
+        page.locator("dialog .nav-group summary").first.click()
+        expect(page.locator('dialog a[href="./mission.html#telemetry-panel"]')).to_be_visible()
         page.keyboard.press("Escape")
         page.locator(".card").first.click()
         check("dialog","SpaceX")
@@ -97,6 +100,11 @@ with sync_playwright() as pw:
     check("body","Flight 16")
     load("compare")
     check("body","24 Starlink V3")
+    check(".insight-card","Primera recuperación")
+    assert "undefined" not in page.locator("body").inner_text()
+    events=page.locator(".timeline-pair article").last.locator(".mini-event")
+    expect(events).to_have_count(26)
+    expect(events.last).to_contain_text("22:32:09")
     load("alertas")
     check("#coverage","FAA")
     check("#feed-count","REGISTROS")
@@ -123,10 +131,12 @@ with sync_playwright() as pw:
     page.locator("#orbit-seek").fill("3.5")
     check("#orbital-phase-title","Vuelo espacial")
     print("Orbital controls, mobile layouts, fallback, separation and pause OK")
-    check("#mission-state","COMPLETADA")
-    check("#ship-telemetry-recovery","Captura")
+    check("#mission-state","Flight 17")
+    check("#ship-telemetry-recovery","Sin confirmar")
     print("Archive, catalogues and documents OK")
     def panel(key):
+        if not page.locator("#operations-tools").evaluate("el=>el.open"):
+            page.locator("#operations-tools > summary").click()
         page.locator(f'button[data-panel="{key}"]').click()
         expect(page.locator("#"+key)).to_be_visible()
         assert page.locator("#operations-tools").evaluate("e=> e.scrollWidth<=e.clientWidth+1")
@@ -155,7 +165,7 @@ with sync_playwright() as pw:
         page.locator("#step-drill").click()
         if i==7:check("#drill-link","interrumpido")
     check("#drill-link","ambas etapas recuperadas")
-    check("#mission-state","COMPLETADA")
+    check("#mission-state","Flight 17")
     panel("archive")
     check("#log-count","Sin muestras")
     panel("health")
@@ -182,6 +192,7 @@ with sync_playwright() as pw:
     mission={"abc":item}
     step()
     check(".mission-summary h2","17")
+    expect(page.locator("#streams")).to_be_visible()
     check("#mission-target-window","Madrid")
     old=page.locator("#mission-target-window").inner_text()
     item["TZeroLaunchDate"]=now+900
@@ -263,12 +274,22 @@ with sync_playwright() as pw:
     check("#ship-telemetry-state","SHIP 46")
     mission={"abc":dict(item,Status="completed")}
     step()
-    check("#mission-state","COMPLETADA")
+    check("#mission-state","Flight 18")
+    assert not page.locator("#streams").is_visible()
+    assert page.locator("#systems-view i").count()==39
+    assert page.evaluate('JSON.parse(localStorage.getItem("flight-log-17")).at(-1).phase')=="completed"
     check("#ship-altitude","—")
     check("#review-state","Sin muestras")
     expect(page.locator("#plots canvas")).to_have_count(0)
     print("GPS isolation, merging, expiry, loss, return and completion OK")
     signals.clear()
+    mission={"abc":item} # Older T-0 must not reopen an archived mission.
+    load("index")
+    check("#title","Flight 18")
+    check("#latest-report","Flight 17")
+    page.click("#latest-report")
+    check("#flight-info","Final oficial")
+    assert page.locator("#flight-picker").input_value()=="17"
     load("mission")
     panel("archive")
     check("#log-count","3 de 3 muestras")
@@ -316,7 +337,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             panel("drill")
             page.locator("#step-drill").click()
             check("#drill-title","Carga")
-            check("#mission-state","COMPLETADA")
+            check("#mission-state","Flight 17")
             assert not errors,errors
             page.goto(origin+"raptor.html")
             expect(page.locator("#specs article")).to_have_count(3)

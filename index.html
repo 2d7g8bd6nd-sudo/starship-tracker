@@ -37,10 +37,10 @@
 <div class="headtools"><button id="search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button id="menu" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
 <main id="main-content">
 <section class="hero"><img src="./photos/tower.jpg" alt="" fetchpriority="high"><div class="copy">
-<div class="tag"><svg id="tick"><use href="#check"/></svg><span id="status">Misión completada</span></div>
-<h1 id="title">Flight 16</h1>
-<p id="summary">Ambas etapas recuperadas</p>
-<p id="meta">21–22 dic 2026 · Starbase, Texas</p>
+<div class="tag"><svg id="tick"><use href="#check"/></svg><span id="status">Próxima misión</span></div>
+<h1 id="title">Starship</h1>
+<p id="summary">Consultando SpaceX…</p>
+<p id="meta">Starbase, Texas</p>
 <a class="cta" href="./mission.html">Mission Control <svg><use href="#arr"/></svg></a>
 </div></section>
 <div class="facts">
@@ -49,6 +49,7 @@
 <div class="fact"><small>Starlink</small><b>24 en órbita</b></div>
 <div class="fact"><small>Próximo vuelo</small><b>Sin fecha</b></div>
 </div>
+<div class="row flight-links"><a id="latest-report" href="./historial.html#records">Archivo de vuelos →</a><a href="./mission.html?launch=1" id="on-air" hidden>Modo lanzamiento →</a></div>
 <section class="news">
 <div class="row"><h2>Últimas novedades</h2><a href="./intelligence.html">Ver todas →</a></div>
 <div class="cards">
@@ -67,24 +68,43 @@
 <dialog id="dialog" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close" aria-label="Cerrar">×</button></div><div id="content"></div></dialog>
 <template id="links"><a href="./index.html">Inicio</a>
 <a href="./explorar.html#buscador">Buscar y favoritos</a>
-<a href="./explorar.html#vehiculos">Vehículos</a>
-<a href="./historial.html">Historial de etapas</a>
+<details class="nav-group" name="destinos"><summary>Misión</summary>
 <a href="./mission.html">Vuelo en directo</a>
-<a href="./compare.html">Comparador de vuelos</a>
+<a href="./mission.html#telemetry-panel">Telemetría</a>
+<a href="./starbase.html#launch">Próximo lanzamiento</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Starbase</summary>
+<a href="./starbase.html">Starbase en directo</a>
+<a href="./starbase.html#cameras">Cámaras</a>
 <a href="./platforms.html">Plataformas de lanzamiento</a>
-<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./starbase.html#access">Cierres y restricciones</a>
+<a href="./starbase.html#weather">Meteorología</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Vehículos</summary>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./raptor.html">Raptor y Starship 3D</a>
 <a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./starbase.html#yard">Movimientos</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Historial</summary>
+<a href="./historial.html#records">Archivo de vuelos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Alertas</summary>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./alertas.html#inbox">Avisos recibidos</a>
+<a href="./alertas.html#push-panel">Configurar notificaciones</a>
 <a href="./explorar.html#avisos">Avisos y documentación</a>
 <a href="./explorar.html#fuentes">Fuentes oficiales</a>
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
-<a href="./explorar.html#objetivos">Objetivos del programa</a>
-<a href="./starbase.html">Starbase en directo</a>
-<a href="./raptor.html">Raptor y Starship 3D</a>
-<a href="./operaciones.html">Operaciones y estadísticas</a>
-<a href="./intelligence.html">Inteligencia de misión</a>
-<a href="./alertas.html">Centro de alertas</a>
-<a href="./explorar.html#estado">Estado del programa</a></template>
+</details></template>
 <template id="authors">
 <p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
 <a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
@@ -94,4 +114,4 @@
 <a href="https://creativecommons.org/licenses/by/2.0/">Ambas fotografías · CC BY 2.0</a>
 <a href="https://commons.wikimedia.org/wiki/File:Sunset_from_the_ISS.JPG">Atardecer desde la ISS · NASA</a>
 </template>
-</body></html>
+<script defer src="./inbox.js"></script></body></html>

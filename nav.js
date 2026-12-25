@@ -15,15 +15,26 @@
    toggle.setAttribute("aria-expanded","true");
    document.documentElement.classList.add("menu-visible");
  };
- dialog.onclose=()=>{
+ // The native close event is queued and can arrive after a quick reopen.
+ function syncClosed(){
+   if(dialog.open)return;
    toggle.setAttribute("aria-expanded","false");
    document.documentElement.classList.remove("menu-visible");
+ }
+ function closeMenu(){
+   dialog.close();
+   syncClosed();
+ }
+ dialog.onclose=syncClosed;
+ dialog.oncancel=e=>{
+   e.preventDefault();
+   closeMenu();
  };
  dialog.onclick=e=>{
-   if(e.target.closest("a,button"))dialog.close();
+   if(e.target.closest("a,button"))closeMenu();
    else if(e.target===dialog){
      const r=dialog.getBoundingClientRect();
-     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu();
    }
  };
  const mark=()=>{
@@ -40,7 +51,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=300, version="3.0.0";
+  const build=310, version="3.1.0";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";

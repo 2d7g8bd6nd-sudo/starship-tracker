@@ -14,7 +14,9 @@ function parse(input){
        !input.categories.length||input.categories.length>4||!input.categories.every(x=>validCategories.includes(x)))return null;
     const {auth,p256dh}=input.keys;
     if(!/^[A-Za-z0-9_-]{22}$/.test(auth)||!/^B[A-Za-z0-9_-]{86}$/.test(p256dh))return null;
-    return {subscription:{endpoint:u.href,keys:{auth,p256dh}},categories:[...new Set(input.categories)]};
+    const units=input.units??[];
+    if(!Array.isArray(units)||units.length>40||units.some(x=>typeof x!=="string"||!/^[BS]\d{1,4}$/.test(x)))return null;
+    return {units:[...new Set(units)],subscription:{endpoint:u.href,keys:{auth,p256dh}},categories:[...new Set(input.categories)]};
   }catch{return null;}
 }
 async function keypair(db){
@@ -48,6 +50,10 @@ async function deliver(db,device,payload){
 }
 export async function manage(db,req,path){
   const device=await db.get("device");
+  if(path==="/push/check"){
+    const input=await req.json().catch(()=>null);
+    return response({active:!!device&&device.subscription.endpoint===input?.endpoint});
+  }
   if(path==="/push/test"){
     if(!device)return response({},409);
     const now=Date.now();
@@ -64,7 +70,7 @@ export async function manage(db,req,path){
   }
   const {publicKey}=await keypair(db);
   if(req.method==="GET")return response({applicationServerKey:publicKey,active:!!device,
-    categories:device?.categories,delivery:await db.get("delivery")});
+    units:device?.units,categories:device?.categories,delivery:await db.get("delivery")});
   const data=await req.json().catch(()=>null);
   const input=parse(data);
   if(!input||data.applicationServerKey!==publicKey)return response({},422);
@@ -96,18 +102,25 @@ export async function notify(db,countdown){
       try{
         const data=await read(site+"data/"+name+".json");
         if(!Array.isArray(name==="updates"?data.items:data.restrictions))return;
-        if(previous[name])lines.push(...changes(previous,{...previous,[name]:data},Date.now(),cats));
+        let filtered=data;
+        if(name==="updates"&&device.units?.length){
+          const watch=new Set(device.units);
+          filtered={...data,items:data.items.filter(x=>Array.from((x.title+" "+x.summary).matchAll(/\b(ship|booster|s|b)[ -]?(\d{1,4})\b/gi),
+            m=>m[1][0].toUpperCase()+m[2]).some(id=>watch.has(id)))};
+        }
+        if(previous[name])lines.push(...changes(previous,{...previous,[name]:filtered},Date.now(),cats));
         next[name]=name==="updates"?{generated_at:data.generated_at,items:data.items.map(({id})=>({id}))}:data;
       }catch{/* Keep the last good source independently. */}
     }));
   }
   // Store only changes; retry temporary delivery failures for at most 15 minutes.
   if((await db.get("device"))?.id!==device.id)return;
-  const pending=lines.length?{id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
-    target:lines.some(x=>x.startsWith("Starbase ·"))?"starbase":"alerts",device:device.id}:await db.get("pending");
+  const archived=lines[0]?.startsWith("Flight ")&&countdown?.phase==="completed"?countdown.flight:null;
+  const pending=lines.length?{archived,id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
+    target:lines[0].startsWith("Flight ")?"mission":lines[0].startsWith("Starbase ·")?"starbase":lines[0].startsWith("TFR ")?"air":"alerts",device:device.id}:await db.get("pending");
   if(lines.length)await db.put({pending,baseline:next});
   else if(JSON.stringify(previous)!==JSON.stringify(next))await db.put("baseline",next);
   if(!pending)return;
   if(pending.device!==device.id||now-pending.at>900000||
-    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target}))await db.delete("pending");
+    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target,archived:pending.archived}))await db.delete("pending");
 }

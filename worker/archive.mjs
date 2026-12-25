@@ -1,3 +1,4 @@
+import clock from "../countdown.js";
 import select from "./window.cjs";
 import valid from "./profile.cjs";
 import telemetry from "../telemetry.js";
@@ -19,14 +20,14 @@ const headers={"Cache-Control":"no-store"};
 const reply=(body,status=200)=>Response.json(body,{status,headers});
 
 export async function route(req,env){
-  const path=new URL(req.url).pathname,owner=path!=="/status";
+  const path=new URL(req.url).pathname,owner=!["/status","/flights","/push/check"].includes(path);
   const origin=env.ALLOWED_ORIGIN;
   if(!origin||origin==="*"||req.headers.get("Origin")!==origin)return reply({},403);
   const cors={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, PUT, POST, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":"Authorization, Content-Type","Vary":"Origin",...headers};
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   const fail=status=>Response.json({},{status,headers:cors});
-  const methods={"/status":["GET"],"/archive":["GET"],"/profile":["GET","PUT"],"/push":["GET","PUT","DELETE"],"/push/test":["POST"]};
+  const methods={"/flights":["GET"],"/push/check":["POST"],"/status":["GET"],"/archive":["GET"],"/profile":["GET","PUT"],"/push":["GET","PUT","DELETE"],"/push/test":["POST"]};
   if(!methods[path]?.includes(req.method))return fail(405);
   if(owner){
     if(!configured(env))return fail(503);
@@ -34,7 +35,7 @@ export async function route(req,env){
     if(req.method==="PUT"&&Number(req.headers.get("content-length"))>300000)return fail(413);
   }
   let body;
-  if(req.method==="PUT"){
+  if(req.method==="PUT"||path==="/push/check"){
     if(!req.body)return fail(400);
     const chunks=[];
     let size=0;
@@ -54,7 +55,19 @@ export class Archive {
     this.ctx=ctx;this.db=ctx.storage;
     this.sql=ctx.storage.sql;
     this.env=env;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS flight_events(seq INTEGER PRIMARY KEY, flight INTEGER, phase TEXT, signature TEXT, body TEXT)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS by_flight ON flight_events(flight,seq)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS samples(flight INTEGER,stage TEXT,gps REAL,body TEXT,PRIMARY KEY(flight,stage,gps))");
+  }
+  closed(){
+    return this.sql.exec("SELECT MAX(flight) AS id FROM flight_events WHERE phase='completed'").one().id||16;
+  }
+  remember(item,raw){
+    const last=this.sql.exec("SELECT phase,signature FROM flight_events WHERE flight=? AND (phase='completed' OR json_extract(body,'$.id') IS ?) ORDER BY seq DESC LIMIT 1",item.flight,item.id??null).toArray()[0];
+    const signature=clock.eventKey(item,raw);
+    if(last?.signature===signature||last?.phase==="completed")return;
+    const event={...item,at:new Date().toISOString(),raw};
+    this.sql.exec("INSERT INTO flight_events(flight,phase,signature,body) VALUES(?,?,?,?)",item.flight,item.phase,signature,JSON.stringify(event));
   }
   async fetch(req){
     const url=new URL(req.url);
@@ -62,10 +75,22 @@ export class Archive {
       if(!this.running&&(await this.db.getAlarm())===null)await this.run();
       return reply({});
     }
+    if(url.pathname==="/flights"){
+      const closed=this.closed(),flight=Number(url.searchParams.get("flight"));
+      if(!flight){
+        const index=this.sql.exec("SELECT flight,MAX(seq) AS seq FROM flight_events GROUP BY flight ORDER BY flight DESC").toArray();
+        return reply({closed,flights:index.map(x=>x.flight)});
+      }
+      const after=Number(url.searchParams.get("after")||0);
+      if(!Number.isSafeInteger(after)||after<0||!Number.isSafeInteger(flight)||flight<1)return reply({},400);
+      const events=this.sql.exec("SELECT seq,body FROM flight_events WHERE flight=? AND seq>? ORDER BY seq LIMIT 50",flight,after).toArray();
+      const stats=this.sql.exec("SELECT stage,count(*) AS samples,max(json_extract(body,'$.alt_m')) AS altitude,max(json_extract(body,'$.speed_m_s')) AS speed FROM samples WHERE flight=? GROUP BY stage",flight).toArray();
+      return reply({closed,flight,stats,events:events.map(x=>JSON.parse(x.body)),next:events.length===50?events.at(-1).seq:null});
+    }
     if(url.pathname==="/status"){
       return reply({profile:configured(this.env),recorder:await this.db.get("status")||null});
     }
-    if(url.pathname==="/push"||url.pathname==="/push/test")return manage(this.db,req,url.pathname);
+    if(url.pathname==="/push"||url.pathname==="/push/check"||url.pathname==="/push/test")return manage(this.db,req,url.pathname);
     if(url.pathname==="/archive"){
       const flight=Number(url.searchParams.get("flight")),start=Number(url.searchParams.get("offset")||0);
       if(!Number.isSafeInteger(flight)||flight<1||!Number.isSafeInteger(start)||start<0)return reply({},400);
@@ -102,7 +127,9 @@ export class Archive {
         this.backupAt=now;
       }
       const previous=this.snapshot||await this.db.get("lastClock");
-      this.snapshot=await snapshot(previous,this.backup);
+      const floor=this.closed();
+      this.snapshot=await snapshot(previous,this.backup,(item,raw)=>this.remember(item,raw),floor);
+      if(this.snapshot?.flight<=this.closed()&&this.snapshot.phase!=="completed")this.snapshot=null;
       this.readAt=now;
       if(this.snapshot&&this.snapshot.source==="SpaceX"&&this.snapshot.flight){
         await this.db.put("lastClock",this.snapshot);

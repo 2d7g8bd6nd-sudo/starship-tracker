@@ -9,20 +9,20 @@
     return Number(match?.[1] || (/^starship$/i.test(m.VehicleName) && m.FlightNumber) || 0);
   };
   const idOf = m => m.CorrelationId || m.correlationId || m.correlationID;
-  function select(data, hint = {}) {
+  function select(data, hint = {}, observe, floor=completed) {
     if (!data || typeof data !== "object") throw Error("Formato de SpaceX no válido");
     const entries=Object.entries(data);
     const recognized=m=>m && typeof m==="object" && ["TZeroLaunchDate","TZeroValue","TZeroPaused","PrimaryLaunchDate","Status","status","IsCancelled","Cancelled","IsCanceled"].some(key=>key in m);
     if(entries.length && !entries.some(([,m])=>recognized(m)))throw Error("Formato de SpaceX no válido");
-    const choices = [];
+    const choices = [],records=[];
     for (const [key,m] of Object.entries(data)) {
       if (!m || typeof m !== "object") continue;
       const id = idOf(m) || (Array.isArray(data) ? null : key);
       const anonymous = ![m.Name,m.name,m.Title,m.title,m.VehicleName,m.MissionName]
         .some(value=>String(value||"").trim());
       const flight = numberOf(m) || (anonymous && id && id === hint.id ? hint.flight : 0);
-      if (!Number.isInteger(flight) || flight <= completed) continue;
-      const status = String(m.Status || m.status || "").toLowerCase();
+      if (!Number.isInteger(flight) || flight <= completed || !Number.isSafeInteger(flight)) continue;
+      const status = String(m.Status || m.status || "").trim().toLowerCase();
       const raw = m.TZeroLaunchDate;
       const sec = Number(raw?.Seconds ?? raw);
       const target = sec >= 1700000000 && sec < 4102444800 && m.TZeroStale !== true ? sec*1000 : null;
@@ -45,6 +45,14 @@
       const verified=typeof loading==="string" && phase==="scheduled" && numberOf(m)===flight;
       choices.push({flight,id,phase,...(verified?{loading}:{}),target:phase==="scheduled" ? target : null,
         frozen:phase==="hold" && Number.isFinite(m.TZeroValue) ? Math.abs(m.TZeroValue) : null});
+      records.push({item:choices.at(-1),raw:m});
+    }
+    // A finished flight and the next T-0 can be published in the same response.
+    const closedFlights=new Set(choices.filter(x=>x.phase==="completed").map(x=>x.flight));
+    for(const {item,raw} of records)if(observe && (!closedFlights.has(item.flight)||item.phase==="completed"))observe(item,raw);
+    for(let i=choices.length-1;i>=0;i--){
+      const x=choices[i];
+      if(x.flight<=floor || x.flight<Math.max(floor,...closedFlights) || (closedFlights.has(x.flight)&&x.phase!=="completed"))choices.splice(i,1);
     }
     // A replacement attempt can coexist with its cancelled predecessor.
     const closed=m=>Number(["completed","cancelled","postponed"].includes(m.phase));
@@ -59,6 +67,9 @@
     return first;
   }
   function reconcile(next, previous, now) {
+    // Publishing another mission is not evidence that the one in flight has finished.
+    if(previous?.phase==="launched"&&next.flight>previous.flight)
+      return {...previous,disconnected:true};
     // A cached snapshot must never undo a newer decision or restart a stopped clock.
     if (previous?.flight && (next.cached || next.phase==="offline")) {
       const same = next.flight===previous.flight;
@@ -78,14 +89,47 @@
       next.frozen = previous.frozen ?? (previous.target ? Math.max(0,Math.ceil((previous.target-now)/1000)) : null);
     return next;
   }
+  // A ticking clock is not a new schedule. Keep the original payload for each actual change.
+  function eventKey(item,raw){
+    const {TZeroValue,checked_at,...fields}=raw||{};
+    const {id,phase,target,frozen,loading}=item;
+    return JSON.stringify([id,phase,target,frozen,loading,fields]);
+  }
   if (typeof module !== "undefined") {
-    module.exports = {select,numberOf,idOf,reconcile,api,completed};
+    module.exports = {select,numberOf,idOf,reconcile,api,completed,eventKey};
     return;
   }
   const labels = {waiting:"Sin próxima misión identificada",pending:"Pendiente de T-0",hold:"Cuenta atrás en pausa",
     cancelled:"Intento cancelado",postponed:"Lanzamiento aplazado",scheduled:"T-0 de SpaceX",
     elapsed:"T-0 alcanzado · despegue sin confirmar",unverified:"Intento sin confirmar",offline:"Fuente no disponible",
     completed:"Misión completada",launched:"Despegue confirmado",loading:"Consultando SpaceX"};
+  const endpoint="https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/flights";
+  let latest=completed;
+  const journal=new Map();
+  function observe(item,raw){
+    if(item.flight<=latest)return;
+    const event={...item,at:new Date().toISOString(),raw};
+    const key="flight-log-"+item.flight;
+    if(!journal.has(item.flight)){
+      let rows=[];
+      try{rows=JSON.parse(localStorage.getItem(key))||[];}catch{}
+      journal.set(item.flight,Array.isArray(rows)?rows:[]);
+    }
+    const rows=journal.get(item.flight),last=rows.findLast(e=>e.id===item.id);
+    if(last?.phase!=="completed" && (!last||eventKey(last,last.raw)!==eventKey(item,raw))){
+      rows.push(event);
+      try{localStorage.setItem(key,JSON.stringify(rows));}catch{}
+    }
+    if(item.phase==="completed"&&item.flight>latest){
+      latest=item.flight;
+      try{localStorage.setItem("closedFlight",String(latest));}catch{}
+    }
+  }
+  try{
+    const n=Number(localStorage.getItem("closedFlight"));
+    if(Number.isSafeInteger(n)&&n>latest)latest=n;
+  }catch{}
+  window.flightJournal={journal,endpoint};
   let state={phase:"loading"}, busy=false, backup={}, lastBackup=0;
   try {const stored=JSON.parse(sessionStorage.getItem("attempt"));
     if(stored && Date.now()-stored.savedAt<48*3600000) state=stored;} catch {}
@@ -97,7 +141,10 @@
   const madrid = new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",dateStyle:"medium",timeStyle:"medium"});
   function paint() {
     const now=Date.now();
-    const s={...state};
+    const s={...state,lastCompleted:latest};
+    if((s.flight&&s.flight<=latest)||s.phase==="completed"){
+      Object.assign(s,{phase:"waiting",flight:null,id:null,target:null,loading:null});
+    }
     if(s.phase==="scheduled" && now-s.checked> (s.cached?360000:20000)) s.phase="offline";
     if(s.phase==="scheduled" && s.target<=now) s.phase="elapsed";
     if(s.phase!=="scheduled") s.target=null;
@@ -107,6 +154,7 @@
       .map(n=>left==null?"--":String(Math.floor(n)).padStart(2,"0"));
     ["days","hours","minutes","seconds"].forEach((k,i)=>put("#count-"+k,parts[i]));
     s.label=(s.formatError?"Formato de SpaceX no reconocido":labels[s.phase])+(s.disconnected?" · sin actualización":s.cached?" · respaldo":"");
+    if(s.phase==="waiting")s.label="A la espera del Flight "+(latest+1);
     s.clock=left==null?"":parts.join(":");
     s.date=s.target?madrid.format(s.target)+" · Madrid":"";
     put(".orbit-core strong",s.flight||"—");
@@ -135,8 +183,9 @@
       let next;
       try{
         if(live.status!=="fulfilled")throw Error();
-        next=select(live.value,recent && backup.flight && (!state.flight || backup.flight>=state.flight)?backup:state);
-        if(next.phase==="waiting" && recent && backup.flight && (!state.flight || backup.flight>state.flight)) {
+        next=select(live.value,recent && backup.flight && (!state.flight || backup.flight>=state.flight)?backup:state,observe,latest);
+        if(next.phase==="completed")next={phase:"waiting"};
+        if(next.phase==="waiting" && recent && backup.flight>latest && (!state.flight || backup.flight>state.flight)) {
           const phase=["completed","launched","cancelled","pending"].includes(backup.phase)?backup.phase:"unverified";
           next={flight:backup.flight,id:backup.id,phase};
         }
@@ -149,10 +198,25 @@
         next=recent && backup.phase ? {...backup,checked,cached:true} : {phase:"offline",flight:state.flight,id:state.id};
         if(malformed && !next.cached)next.formatError=true;
       }
-      state=reconcile(next,state,Date.now());
+      if((live.status==="rejected"||next.phase==="waiting"||next.phase==="completed"||next.flight>backup.flight)&&recent&&backup.phase==="completed"&&backup.flight>latest&&Number.isSafeInteger(backup.flight)&&backup.source===api)observe(backup,backup);
+      if(next.phase==="completed"&&next.flight>latest)next={phase:"unverified",flight:next.flight};
+      if(next.flight&&next.flight<=latest)next={phase:"waiting",checked:next.checked};
+      state=reconcile(next,state.flight<=latest?{}:state,Date.now());
       try{sessionStorage.setItem("attempt",JSON.stringify({...state,savedAt:Date.now()}));}catch{}
     }finally{busy=false;paint();}
   }
+  async function restore(){
+    try{
+      const response=await fetch(endpoint,{cache:"no-store",signal:AbortSignal.timeout(10000)});
+      if(!response.ok)return;
+      const {closed}=await response.json();
+      if(Number.isSafeInteger(closed)&&closed>latest){
+        latest=closed;paint();
+        try{localStorage.setItem("closedFlight",String(latest));}catch{}
+      }
+    }catch{}
+  }
+  if(typeof localStorage!=="undefined"){restore();setInterval(()=>{if(!document.hidden)restore();},60000);}
   paint();refresh();setInterval(refresh,5000);setInterval(paint,1000);
   document.addEventListener("visibilitychange",()=>{paint();refresh();});
 })();

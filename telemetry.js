@@ -329,6 +329,7 @@
       const v=displayRows.find(row=>row.kind===kind);
       const info=document.querySelector("#signal-"+kind+" span");
       if(info)info.textContent=v ? fmt(v.lat,3)+"°, "+fmt(v.lon,3)+"° · "+fmt(v.alt/1000,1)+" km · "+gpsDate(v.gps).toISOString().slice(11,19)+" UTC" : "Sin señal reciente";
+      window.renderStage?.(kind,v);
       const extra=$("systems-"+kind);
       if(extra){
         const pct=n=>n==null?"—":fmt(n,1)+" %";
@@ -483,7 +484,7 @@
     sync();
     if(!current){
       $("telemetry-diagnostics-output").textContent="Sin misión activa. Las consultas GPS se reanudarán al identificar otra misión.";
-      document.querySelector(".telemetry-footnote").textContent="El archivo de Flight 16 recoge resultados oficiales, sin telemetría en directo.";
+      document.querySelector(".telemetry-footnote").textContent="Esperando muestras recientes correspondientes a la próxima misión.";
     }
     setInterval(()=>{
       for(const [kind,v] of lastGood)if(ageSeconds(v.gps)>120){lastGood.delete(kind);publish();}

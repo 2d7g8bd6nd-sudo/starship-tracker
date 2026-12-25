@@ -23,7 +23,7 @@ const vm=require("node:vm"),fs=require("node:fs");
 const handlers={};
 let notification,opened;
 const self={addEventListener:(k,cb)=>handlers[k]=cb,registration:{scope:"https://example.org/starship-tracker/",showNotification:(name,opts)=>notification=opts},clients:{matchAll:async()=>[],openWindow:url=>opened=url}};
-vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self,URL});
+vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self,URL,crypto});
 handlers.push({data:{json:()=>({title:"Prueba",url:"https://example.net"})},waitUntil(){}});
 assert.equal(notification.body,"Prueba");
 handlers.notificationclick({notification:{close(){}},waitUntil(task){task.then(()=>assert.equal(opened,self.registration.scope+"alertas.html"));}});

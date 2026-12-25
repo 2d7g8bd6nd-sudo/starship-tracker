@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23",
+  "updated_at": "2026-12-25",
   "disclaimer": "F1–11 · fechas de NASA OIG y resumen histórico por etapas. F12–16 · fichas de SpaceX. Las fechas sin hora indican hitos sin tiempo exacto.",
   "flights": [
     {
@@ -1593,26 +1593,133 @@
             "ambas"
           ],
           [
-            "21 dic",
-            "Separación de etapas",
+            "00:00:58",
+            "Máxima presión dinámica",
             "ambas"
           ],
           [
-            "21 dic",
-            "Captura en la torre 2",
+            "00:02:18",
+            "Apagado parcial de motores del Booster",
             "booster"
           ],
           [
-            "21 dic",
-            "Despliegue de 24 satélites",
+            "00:02:20",
+            "Encendido de la Ship y separación",
+            "ambas"
+          ],
+          [
+            "00:02:25",
+            "Inicio del encendido de retorno",
+            "booster"
+          ],
+          [
+            "00:03:02",
+            "Fin del encendido de retorno",
+            "booster"
+          ],
+          [
+            "00:06:04",
+            "Inicio del frenado de Super Heavy",
+            "booster"
+          ],
+          [
+            "00:06:29",
+            "Captura de Super Heavy en la torre 2",
+            "booster"
+          ],
+          [
+            "00:08:08",
+            "Fin del ascenso propulsado de la Ship",
             "ship"
           ],
           [
-            "22 dic",
-            "Reentrada y captura en Starbase",
+            "00:25:56",
+            "Inicio de la inserción orbital",
+            "ship"
+          ],
+          [
+            "00:26:16",
+            "Fin de la inserción orbital",
+            "ship"
+          ],
+          [
+            "00:34:47",
+            "Inicio del despliegue de Starlink V3",
+            "ship"
+          ],
+          [
+            "01:15:10",
+            "Fin del despliegue de los 24 satélites",
+            "ship"
+          ],
+          [
+            "01:27:36",
+            "Evaluación de retorno anticipado sobre Hawái",
+            "ship"
+          ],
+          [
+            "07:02:53",
+            "Evaluación de retorno sobre Chile",
+            "ship"
+          ],
+          [
+            "20:38:32",
+            "Última evaluación de retorno sobre Hawái",
+            "ship"
+          ],
+          [
+            "21:35:27",
+            "Inicio de la maniobra de desorbitado",
+            "ship"
+          ],
+          [
+            "21:35:37",
+            "Fin del encendido de desorbitado",
+            "ship"
+          ],
+          [
+            "22:10:01",
+            "Entrada en la atmósfera",
+            "ship"
+          ],
+          [
+            "22:29:07",
+            "Régimen transónico",
+            "ship"
+          ],
+          [
+            "22:29:47",
+            "Régimen subsónico",
+            "ship"
+          ],
+          [
+            "22:31:51",
+            "Encendido de aterrizaje de la Ship",
+            "ship"
+          ],
+          [
+            "22:31:52",
+            "Giro a posición vertical",
+            "ship"
+          ],
+          [
+            "22:32:01",
+            "Reducción a dos motores",
+            "ship"
+          ],
+          [
+            "22:32:08",
+            "Reducción a un motor",
+            "ship"
+          ],
+          [
+            "22:32:09",
+            "Captura de la Ship en Starbase",
             "ship"
           ]
-        ]
+        ],
+        "version": "Starship V3 · Primera recuperación de las dos etapas en un mismo vuelo orbital",
+        "timeline_note": "T+ aproximado publicado por SpaceX. Las evaluaciones de retorno son puntos de decisión del plan de vuelo."
       }
     }
   ]

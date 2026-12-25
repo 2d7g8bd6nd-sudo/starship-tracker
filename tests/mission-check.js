@@ -33,8 +33,8 @@ async function step(ms=5000){
 const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:(now-Date.UTC(1980,0,6))/1000+18+offset,lat:26,lon:-97,alt:12300,spd:300});
 (async()=>{
   await step(0);
-  check("#mission-state",/COMPLETADA/);
-  check("#ship-telemetry-recovery",/Captura/);
+  check("#mission-state",/Flight 17/);
+  check("#ship-telemetry-recovery",/Sin confirmar/);
   local={phase:"scheduled",flight:17,id:"abc",target:now+300000,checked_at:new Date(now).toISOString()};
   await step(65000); // Load the older backup before the direct feed changes.
   const x={Name:"Starship Flight 17",TZeroLaunchDate:{Seconds:now/1000+300}};
@@ -95,7 +95,7 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   sources["stardash.live"]={data:{name:"Starship Flight 17",result:{samples:[{...sample("ship46"),name:undefined}]}}};
   await step(10000);check("#telemetry-connection",/PARCIAL/);
   feed={abc:{...x,Status:"completed"}};
-  await step();check("#mission-state",/COMPLETADA/);check("#ship-altitude",/—/);
+  await step();check("#mission-state",/Flight 18/);check("#ship-altitude",/—/);
   feed=null;local={flight:18,phase:"scheduled",target:now+500000,checked_at:new Date(now).toISOString()};
   await step(65000);check("#countdown-status-text",/respaldo/);
   await step(370000);check("#countdown-status-text",/no disponible/);check("#count-days",/--/);

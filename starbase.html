@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./operations.css">
-<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./base.css"></head>
+<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./base.css"><link rel="stylesheet" href="./flight31.css"></head>
 <body class="operations starbase-page">
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
@@ -21,24 +21,43 @@
 <div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
 <a href="./index.html">Inicio</a>
 <a href="./explorar.html#buscador">Buscar y favoritos</a>
-<a href="./explorar.html#vehiculos">Vehículos</a>
-<a href="./historial.html">Historial de etapas</a>
+<details class="nav-group" name="destinos"><summary>Misión</summary>
 <a href="./mission.html">Vuelo en directo</a>
-<a href="./compare.html">Comparador de vuelos</a>
+<a href="./mission.html#telemetry-panel">Telemetría</a>
+<a href="./starbase.html#launch">Próximo lanzamiento</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Starbase</summary>
+<a href="./starbase.html">Starbase en directo</a>
+<a href="./starbase.html#cameras">Cámaras</a>
 <a href="./platforms.html">Plataformas de lanzamiento</a>
-<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./starbase.html#access">Cierres y restricciones</a>
+<a href="./starbase.html#weather">Meteorología</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Vehículos</summary>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./raptor.html">Raptor y Starship 3D</a>
 <a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./starbase.html#yard">Movimientos</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Historial</summary>
+<a href="./historial.html#records">Archivo de vuelos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Alertas</summary>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./alertas.html#inbox">Avisos recibidos</a>
+<a href="./alertas.html#push-panel">Configurar notificaciones</a>
 <a href="./explorar.html#avisos">Avisos y documentación</a>
 <a href="./explorar.html#fuentes">Fuentes oficiales</a>
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
-<a href="./explorar.html#objetivos">Objetivos del programa</a>
-<a href="./starbase.html">Starbase en directo</a>
-<a href="./raptor.html">Raptor y Starship 3D</a>
-<a href="./operaciones.html">Operaciones y estadísticas</a>
-<a href="./intelligence.html">Inteligencia de misión</a>
-<a href="./alertas.html">Centro de alertas</a>
-<a href="./explorar.html#estado">Estado del programa</a>
+</details>
 <details><summary>Fotos de archivo y licencias</summary>
 <p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
 <a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
@@ -52,14 +71,14 @@
 <div class="mast"><small>BOCA CHICA &nbsp; / &nbsp; TEXAS</small><h1>Starbase</h1>
 <nav><a href="#cameras">Cámaras</a><a href="#map">Mapa</a><a href="#launch">Misión</a><a href="#access">Accesos</a><a href="#yard">Vehículos</a><a href="#regulatory">Permisos</a></nav></div>
 <section id="cameras"><h2>Cámaras</h2>
-<p>Avid Space · YouTube se carga al elegir una cámara.</p>
-<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="dual">Ver ambas</button> <button id="expand" hidden>Ampliar</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
+<p>Avid Space · Elige una cámara y pulsa reproducir. Si la imagen se bloquea, puedes abrir la señal en YouTube o consultar otros directos más abajo.</p>
+<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="dual">Ver ambas</button> <button data-cam="rover2">Rover 2</button> <button data-cam="nerdle">Nerdle</button> <button id="multi">Todas</button> <button id="expand" hidden>Ampliar</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
 <p class="more-cams"><a target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCFwMITSkc1Fms6PoJoh1OUQ/streams">Avid Space ↗</a> <a target="_blank" rel="noopener" href="https://www.labpadre.com/">LabPadre ↗</a></p></section>
 <section id="map"><h2>Plataformas y mapa</h2><div id="places"></div><div id="local-units"></div><div id="sat" hidden></div>
 <p>Posiciones orientativas. El inventario y las imágenes pueden tener distintas fechas. La disponibilidad para lanzar requiere confirmación.</p>
 <div id="pads"></div><a href="./platforms.html">Ver todas las plataformas →</a></section>
 <section id="launch"><small>PRÓXIMA MISIÓN</small><h2 id="window">Consultando SpaceX…</h2>
-<p id="time"></p><div id="readiness"></div>
+<p id="time"></p><div id="manifest" class="f31"></div><div id="readiness"></div>
 <details><summary>Cambios del reloj en esta sesión</summary><ol id="changes"></ol></details>
 <p><a href="https://www.spacex.com/launches/">Calendario de SpaceX ↗</a></p>
 <div id="weather"></div><a href="https://forecast.weather.gov/MapClick.php?lat=25.997&amp;lon=-97.156">Previsión del NWS ↗</a> · <a href="./mission.html">Mission Control →</a></section>
@@ -77,4 +96,4 @@
 <section id="regulatory"><h2>FAA y FCC</h2><p>El registro distingue las solicitudes, los documentos ambientales y las autorizaciones de comunicaciones. Solo la autoridad emisora confirma el alcance de cada permiso.</p><div id="notices"></div>
 <a href="./intelligence.html">Revisar cobertura y fuentes →</a></section>
 </main><footer>Starship Tracker · Proyecto independiente</footer>
-<script defer src="./nav.js"></script><script defer src="./countdown.js"></script><script defer src="./base.js"></script></body></html>
+<script defer src="./nav.js"></script><script defer src="./countdown.js"></script><script defer src="./base.js"></script><script defer src="./flight31.js"></script></body></html>

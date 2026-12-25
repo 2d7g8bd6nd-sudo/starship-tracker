@@ -4,7 +4,10 @@ const server=http.createServer((req,res)=>{let pathname;try{pathname=decodeURICo
 (async()=>{await new Promise(resolve=>server.listen(4173,"127.0.0.1",resolve));const browser=await chromium.launch({headless:true,executablePath:process.env.TRACKER_BROWSER}),failures=[];
 async function device(label,options){const context=await browser.newContext(options),page=await context.newPage();page.on("pageerror",e=>failures.push(label+" JS error: "+e.message));const check=(ok,msg)=>{if(!ok)failures.push(label+": "+msg)};
 await page.goto("http://127.0.0.1:4173/explorar.html");await page.locator("#fleet-list .fleet-card").first().waitFor();
-const menuButton=page.locator(".menu-toggle");await menuButton.click();check(await menuButton.getAttribute("aria-expanded")==="true","shared navigation opens");await page.keyboard.press("Escape");check(await menuButton.getAttribute("aria-expanded")==="false","shared navigation closes with Escape");
+const menuButton=page.locator(".menu-toggle");await menuButton.click();check(await menuButton.getAttribute("aria-expanded")==="true","shared navigation opens");await page.keyboard.press("Escape");
+await page.locator("#site-menu").waitFor({state:"hidden",timeout:3000});
+check(!await page.locator("html").evaluate(el=>el.classList.contains("menu-visible")),"scroll lock released with Escape");
+check(await menuButton.getAttribute("aria-expanded")==="false","shared navigation closes with Escape");
 check(await page.locator("body").evaluate(el=>el.classList.contains("home-page")),"home page uses scoped redesign");
 check(await page.locator("#vehiculos .fleet-group-list").first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length)===(options.viewport.width>900?3:1),"fleet grid adapts to desktop/mobile columns");
 check(await page.locator("#fleet-list .fleet-card").count()===14,"14 vehicles render");await page.locator("#fleet-catalogue-updated").waitFor();check((await page.locator("#fleet-catalogue-updated").innerText()).includes("Catálogo revisado"),"fleet catalogue freshness is displayed");check(await page.locator("#flight-list .flight-card").count()===16,"16 flights render");check(await page.locator("#test-timeline .test-event").count()===5,"5 tests render");
