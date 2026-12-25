@@ -9,7 +9,7 @@ async function capture(flight,save){
     if(v.flight!==flight || old?.gps>=v.gps)continue;
     const speed=v.rawSpeed>=0 && v.rawSpeed!=null?v.rawSpeed:derivedSpeed(old?.key===v.key?old:null,v);
     save({flight,stage:v.kind,gps:v.gps,utc:gpsDate(v.gps).toISOString(),vehicle:v.name,
-      lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:speed,source:v.source,engines:v.engines});
+      lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:speed,source:v.source,lox_pct:v.lox_pct,ch4_pct:v.ch4_pct,engines:v.engines});
     previous.set(key,v);
   }
   return result.rows.length;

@@ -87,6 +87,8 @@
   <section id="drill" hidden>
     <h3>Simulacro · datos ficticios</h3>
     <p>Secuencia acelerada con una pausa y una pérdida de señal. El seguimiento real continúa por separado.</p>
+    <label>Ir al hito <input type="range" min="0" max="13" value="0" id="drill-jump"></label>
+    <label>Ritmo <select id="drill-rate"><option value="2200">Normal</option><option value="550">Rápido ×4</option><option value="4400">Lento ×0,5</option></select></label>
     <progress id="drill-progress" max="13" value="0"></progress>
     <h4 id="drill-title"></h4>
     <div class="drill-grid"><div>Super Heavy<strong id="drill-b"></strong></div><div>Starship<strong id="drill-s"></strong></div></div>
@@ -94,6 +96,14 @@
     <button id="play-drill">Iniciar simulacro</button>
     <button id="step-drill">Siguiente hito</button>
     <button id="reset-drill">Reiniciar</button>
+    <h3>Maniobras de recuperación</h3>
+    <label>Vuelo <select id="history-flight"><option value="">Ensayo</option></select></label>
+    <label>Etapa <select id="history-stage"><option value="booster">Super Heavy</option><option value="ship">Starship</option></select></label>
+    <p id="history-result"></p><a id="history-source" hidden target="_blank" rel="noopener"></a>
+    <p id="history-note"></p>
+    <canvas id="recovery" width="720" height="360" aria-labelledby="history-note"></canvas>
+    <input aria-label="Progreso de la maniobra" type="range" min="0" max="1000" value="1000" id="history-time">
+    <button id="history-play">Reproducir maniobra</button>
   </section>
 </section>
 <section class="dashboard-panel" id="review">
@@ -166,8 +176,8 @@
     <div class="upcoming-row"><span class="upcoming-index">04</span><div><b>Vuelo Starship</b><small>Fase espacial y reentrada</small></div><span class="upcoming-state">Pendiente</span></div>
   </section>
   <section class="dashboard-panel signal-panel"><div class="dashboard-panel-head"><div><p class="eyebrow">GPS · POR ETAPA</p><h2>Posiciones recibidas</h2></div></div>
-    <div id="signal-booster"><b>Super Heavy</b><span>Sin señal reciente</span></div>
-    <div id="signal-ship"><b>Starship</b><span>Sin señal reciente</span></div>
+    <div id="signal-booster"><b>Super Heavy</b><span>Sin señal reciente</span><small id="systems-booster"></small></div>
+    <div id="signal-ship"><b>Starship</b><span>Sin señal reciente</span><small id="systems-ship"></small></div>
     <a href="#orbital-title">Ir al seguimiento orbital ↑</a>
   </section>
   <section class="dashboard-panel mission-status-panel"><div class="dashboard-panel-head"><div><p class="eyebrow">MISSION STATUS</p><h2>Estado de misión</h2></div><span class="panel-tag">PRELANZAMIENTO</span></div>
@@ -191,4 +201,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=20261222-edge-gateway-3" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./ship3d.js" defer></script><script src="./rehearsal.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=220" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>

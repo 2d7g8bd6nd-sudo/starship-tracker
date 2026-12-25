@@ -52,7 +52,10 @@
 <div class="mast"><small>BOCA CHICA &nbsp; / &nbsp; TEXAS</small><h1>Starbase</h1>
 <nav><a href="#access">Accesos</a><a href="#cameras">Cámaras</a><a href="#map">Mapa</a><a href="#yard">Vehículos</a><a href="#regulatory">Permisos</a></nav></div>
 <section><small>PRÓXIMA MISIÓN</small><h2 id="window">Consultando SpaceX…</h2>
-<p id="time"></p><div id="weather"></div><a href="https://forecast.weather.gov/MapClick.php?lat=25.997&amp;lon=-97.156">Previsión del NWS ↗</a> · <a href="./mission.html">Mission Control →</a></section>
+<p id="time"></p><div id="readiness"></div>
+<details><summary>Cambios del reloj en esta sesión</summary><ol id="changes"></ol></details>
+<p><a href="https://www.spacex.com/launches/">Calendario de SpaceX ↗</a></p>
+<div id="weather"></div><a href="https://forecast.weather.gov/MapClick.php?lat=25.997&amp;lon=-97.156">Previsión del NWS ↗</a> · <a href="./mission.html">Mission Control →</a></section>
 <div class="columns"><section id="access"><h2>Carretera y playa</h2>
 <div id="municipal">Consultando registro…</div>
 <p>Consulta los horarios y posibles revocaciones en la fuente antes de desplazarte.</p>
@@ -61,14 +64,17 @@
 <div id="health" aria-live="polite"></div><a href="./mission.html#operations-tools">Comprobar GPS →</a></section></div>
 <section id="cameras"><h2>Cámaras de Starbase</h2>
 <p>Elige una cámara de Avid Space para cargar el reproductor de YouTube.</p>
-<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
+<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="dual">Ver ambas</button> <button id="expand" hidden>Ampliar</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
 <p><a target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCFwMITSkc1Fms6PoJoh1OUQ/streams">Directos de Avid Space ↗</a></p>
 <p><a target="_blank" rel="noopener" href="https://www.labpadre.com/">Más cámaras en LabPadre ↗</a></p></section>
-<section id="map"><h2>Complejo de Starbase</h2><div id="places"></div><div id="sat" hidden></div>
+<section id="map"><h2>Complejo de Starbase</h2><div id="places"></div><div id="local-units"></div><div id="sat" hidden></div>
 <p>Ubicaciones orientativas. La imagen satelital puede ser anterior a los últimos cambios. El estado de una plataforma procede del inventario y no confirma que esté disponible para lanzar.</p>
 <div id="pads"></div><a href="./platforms.html">Ver todas las plataformas →</a></section>
 <section id="yard"><h2>Última ubicación documentada</h2><p id="asof"></p><label>Vehículo <select id="unit"></select></label><div id="movement"></div>
 <p><a href="./operaciones.html#agenda">Calendario de pruebas y movimientos →</a></p></section>
+<section id="zones"><h2>Mar y espacio aéreo</h2><div id="zones-list"></div>
+<a href="https://www.navcen.uscg.gov/broadcast-notice-to-mariners">Avisos marítimos de USCG ↗</a>
+<p><a href="./operaciones.html#agenda">Actividad, pruebas y restricciones aéreas →</a></p></section>
 <section id="regulatory"><h2>FAA y FCC</h2><p>El registro distingue las solicitudes, los documentos ambientales y las autorizaciones de comunicaciones. Solo la autoridad emisora confirma el alcance de cada permiso.</p><div id="notices"></div>
 <a href="./intelligence.html">Revisar cobertura y fuentes →</a></section>
 </main><footer>Starship Tracker · Proyecto independiente</footer>

@@ -52,3 +52,10 @@
   #operations-tools>.ops-bar:first-child{display:grid;grid-template-columns:1fr 1fr}
   #health-summary,#operations-tools button[data-panel="drill"]{grid-column:1/-1}
 }
+.signal-panel [id^="systems-"]{display:block;line-height:1.55;color:#8cebd9;overflow-wrap:anywhere}
+.orbital-map .vehicle-marker[style*="display: none"]{visibility:hidden}
+#drill label{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:4px 8px 6px 0}
+#drill input[type=range]{accent-color:#79f1d4;min-height:44px;min-width:0}
+#drill #history-time,#recovery{display:block;width:100%;max-width:720px;border-radius:12px}
+#history-note,#history-source{color:#83ead4}
+#drill h3{margin-top:22px}

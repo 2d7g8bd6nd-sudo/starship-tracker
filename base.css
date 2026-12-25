@@ -11,3 +11,13 @@
 #last,#asof{font-size:.88rem}
 #places button[aria-pressed=true],[data-cam][aria-pressed=true]{background:#79f1d4;color:#071521}
 #municipal summary{margin-block:12px}
+#readiness article{display:grid;grid-template-columns:1fr 1.3fr;gap:12px;padding:12px 0}
+#readiness small{align-self:center;text-align:right}
+#changes{padding-left:1.4em;font-size:.92em;line-height:1.7}
+#video{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+#video>div{min-width:0}
+#video iframe{min-height:200px;background:#03070b}
+#cameras.wide{position:fixed;inset:0;z-index:9999;margin:0;max-width:none;overflow:auto;border-radius:0;padding:max(16px,env(safe-area-inset-top)) 16px 36px;background:#09141e;color:#fff;overscroll-behavior:contain}
+body:has(#cameras.wide){overflow:hidden}
+#cameras.wide>p:first-of-type{display:none}
+#cameras.wide iframe{max-height:72dvh}

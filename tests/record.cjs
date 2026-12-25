@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),capture=require("../scripts/record.cjs");
 const timestamp=Date.now(),rows=[];
-const point=(veh,flight=17,dt=0)=>({veh,flight_number:flight,timestamp:timestamp+dt,lat:26,lon:-97,alt:50000,spd:1500,engine_states:[true,false]});
+const point=(veh,flight=17,dt=0)=>({veh,flight_number:flight,timestamp:timestamp+dt,lat:26,lon:-97,alt:50000,spd:1500,engine_states:[true,false],lox_pct:0,methane_percent:105});
 global.fetch=async url=>Response.json(url.includes("content.spacex.com")?
  [point("ship46"),point("booster26",16),point("booster26",17,-180000)]:
  url.includes("azureedge")?[point("booster26")]:[point("booster26"),point("ship46",17,1000),point("ship46",17,60000)]);
@@ -8,6 +8,7 @@ global.fetch=async url=>Response.json(url.includes("content.spacex.com")?
  for(let i=0;i<2;i++)await capture(17,x=>rows.push(x));
  assert.equal(rows.length,2);
  assert.equal(rows.find(x=>x.stage==="ship").source,"SpaceX · oficial");
+ assert.equal(rows[0].lox_pct,0);assert.equal(rows[0].ch4_pct,null);
  assert.deepEqual(rows[0].engines,[true,false]);
  assert.ok(rows.every(x=>x.flight===17&&x.speed_m_s===1500));
  global.fetch=async()=>Response.json([point("ship46",null)]);

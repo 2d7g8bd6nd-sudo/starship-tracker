@@ -1,8 +1,8 @@
 name: Validar Starbase sin publicar
 on:
   push:
-    branches: [prep/v2.1-starbase, prep/v2.1.1-servicios]
-    paths: ['worker/**','tests/**','scripts/**','*.js','*.html','.github/workflows/prepare-check.yml']
+    branches: [prep/v2.1-starbase, prep/v2.1.1-servicios, prep/v2.2]
+    paths: ['worker/**','tests/**','scripts/**','*.js','*.html','*.css','version.json','.github/workflows/prepare-check.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,7 @@ jobs:
       - name: Validar fuentes, avisos y registro
         run: |
           npm ci --prefix worker --ignore-scripts --no-audit --no-fund
+          python scripts/check_links.py
           python -m unittest discover -s tests
           for file in tests/*.cjs tests/{activity,archive,catalog-check,mission-check}.js; do node "$file"; done
       - name: Ensayar la pasarela con datos aislados
@@ -38,6 +39,9 @@ jobs:
           python -m pip install playwright==1.51.0
           python -m playwright install --with-deps chromium webkit
           export TRACKER_SCREENS="$RUNNER_TEMP/screens"
+          python tests/mission-browser.py
+          python tests/operations-browser.py
+          python tests/raptor-browser.py
           python tests/starbase-browser.py
           TRACKER_WEBKIT=1 python tests/starbase-browser.py
           python tests/layout.py chromium

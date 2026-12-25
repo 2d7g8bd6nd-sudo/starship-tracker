@@ -99,9 +99,9 @@
    }
    return mesh;
  }
- function draw(canvas,models,view,yaw,pitch,zoom,framing=0){
+ function draw(canvas,models,view,yaw,pitch,zoom,framing=0,offscreen=false){
    const ratio=Math.min(2,Math.max(1.35,window.devicePixelRatio||1));
-   const w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);
+   const w=offscreen?canvas.width:Math.round(canvas.clientWidth*ratio),h=offscreen?canvas.height:Math.round(canvas.clientHeight*ratio);
    if(!w||!h)return;
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
    const ctx=canvas.getContext("2d"),im=ctx.createImageData(w,h),pixels=im.data;

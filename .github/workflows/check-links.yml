@@ -1,0 +1,16 @@
+name: Revisar enlaces públicos
+on:
+  schedule:
+    - cron: "26 7 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check_links.py --remote

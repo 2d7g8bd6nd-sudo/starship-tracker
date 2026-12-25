@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     load("index")
     check("#status","Misión completada")
     check("#app-version","Al día")
-    version={"version":"2.1.2","build":212}
+    version={"version":"2.2.1","build":221}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 2.1.2")
+    check("#app-version","Disponible 2.2.1")
     version=None
     for width in [390,1440,320]:
         page.set_viewport_size({"width":width,"height":844})
@@ -131,6 +131,21 @@ with sync_playwright() as pw:
         expect(page.locator("#"+key)).to_be_visible()
         assert page.locator("#operations-tools").evaluate("e=> e.scrollWidth<=e.clientWidth+1")
     panel("drill")
+    page.select_option("#history-flight","4")
+    check("#history-note","amerizaje")
+    page.click("#history-play")
+    step(1000)
+    page.click("#history-play")
+    assert 0<float(page.locator("#history-time").input_value())<1000
+    page.select_option("#history-flight","1")
+    expect(page.locator("#recovery")).to_be_hidden()
+    page.select_option("#history-flight","16")
+    page.select_option("#history-stage","ship")
+    check("#history-note","captura")
+    expect(page.locator("#recovery")).to_be_visible()
+    page.locator("#drill-jump").fill("7")
+    check("#drill-link","interrumpido")
+    page.click("#reset-drill")
     page.locator("#play-drill").click()
     step(2300)
     page.locator("#play-drill").click()
@@ -210,11 +225,15 @@ with sync_playwright() as pw:
     step(10500)
     check("#ship-altitude","—")
     print("Nested and conflicting mission IDs rejected OK")
-    signals={"content.spacex.com":{"samples":[sample("booster25"),sample("ship42",15),sample("ship50",17,600)]},
+    signals={"content.spacex.com":{"samples":[dict(sample("booster25"),lox_pct=52,ch4_pct=115,engine_states=[True,False]),sample("ship42",15),sample("ship50",17,600)]},
              "stardash.live":{"samples":[sample("ship46",17,-180)]}}
     step(10500)
     check("#telemetry-connection","PARCIAL")
     check("#booster-telemetry-state","BOOSTER 25")
+    check("#systems-booster","1/2 activos")
+    check("#systems-booster","LOX 52,0 %")
+    check("#systems-booster","CH₄ —")
+    check("#plots","Oxígeno 52 %")
     check("#signal-booster","UTC")
     check("#signal-ship","Sin señal")
     expect(page.locator("#orbit-seek")).to_be_hidden()

@@ -128,7 +128,7 @@ export class Archive {
       for(const v of rows){
         if(v.flight!==flight)continue;
         const row={flight,stage:v.kind,gps:v.gps,utc:telemetry.gpsDate(v.gps).toISOString(),vehicle:v.name,
-          lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.rawSpeed>=0?v.rawSpeed:null,source:v.source,engines:v.engines};
+          lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.rawSpeed>=0?v.rawSpeed:null,source:v.source,lox_pct:v.lox_pct,ch4_pct:v.ch4_pct,engines:v.engines};
         this.sql.exec("INSERT OR IGNORE INTO samples VALUES(?,?,?,?)",flight,v.kind,v.gps,JSON.stringify(row));
         state="recording";
       }

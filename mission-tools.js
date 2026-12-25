@@ -96,7 +96,7 @@
       tx.onabort=diskError;
       tx.oncomplete=()=>{diskFailed=false;if(!$("archive").hidden)refreshArchive();};
       tx.objectStore("samples").put({flight,stage:v.kind,gps:v.gps,utc:new Date(ms).toISOString(),
-        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source,engines:v.engines??null});
+        vehicle:v.name,lat:v.lat,lon:v.lon,alt_m:v.alt,speed_m_s:v.speed,source:v.source,lox_pct:v.lox_pct,ch4_pct:v.ch4_pct,engines:v.engines??null});
     }catch{diskError();}
   }
   const select=$("log-flight"),stage=$("log-stage");
@@ -176,6 +176,8 @@
   let pos=0,timer;
   function draw(){
     const [time,title,b,s]=steps[pos];
+    $("drill-jump").value=pos;
+    $("drill-jump").setAttribute("aria-valuetext",time+" · "+title);
     $("drill-progress").max=steps.length-1;
     $("drill-progress").value=pos;
     $("drill-title").textContent=time+" · "+title;
@@ -185,8 +187,13 @@
     $("play-drill").textContent=timer?"Pausar":pos===steps.length-1?"Repetir":pos?"Continuar":"Iniciar simulacro";
   }
   function stop(){clearInterval(timer);timer=null;draw();}
-  function advance(){if(++pos===steps.length-1)stop();else draw();}
-  $("play-drill").onclick=()=>{if(timer)return stop();if(pos===steps.length-1)pos=0;timer=setInterval(advance,2200);draw();};
+  function advance(){
+    if(++pos===steps.length-1)stop();else draw();
+    if(pos===9||pos===13)window.dispatchEvent(new CustomEvent("drill-recovery",{detail:pos===9?"booster":"ship"}));
+  }
+  $("play-drill").onclick=()=>{if(timer)return stop();if(pos===steps.length-1)pos=0;timer=setInterval(advance,+$("drill-rate").value);draw();};
+  $("drill-jump").oninput=e=>{pos=+e.target.value;stop();};
+  $("drill-rate").onchange=()=>{if(timer){clearInterval(timer);timer=setInterval(advance,+$("drill-rate").value);}};
   $("step-drill").onclick=()=>{stop();advance();};
   $("reset-drill").onclick=()=>{pos=0;stop();};
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});

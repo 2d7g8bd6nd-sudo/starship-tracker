@@ -16,7 +16,7 @@
  if(!ctx)return;
  const wrap=canvas.parentElement,button=document.getElementById("earth-toggle");
  const status=document.getElementById("globe-status"),reset=document.getElementById("recenter");
- const sphere=document.createElement("canvas"),size=480,R=size/2;
+ const sphere=document.createElement("canvas"),size=matchMedia("(max-width: 600px)").matches?320:480,R=size/2;
  sphere.width=sphere.height=size;
  const surface=sphere.getContext("2d"),world=document.createElement("canvas");
  world.width=world.height=512;
@@ -36,7 +36,11 @@
      const v=Math.floor(256*(1-Math.asinh(Math.tan(Math.max(-85,Math.min(85,lat))*rad))/Math.PI));
      const p=4*(u+512*v),k=4*(i+j*size);
      const z=Math.sqrt(z2),sun=Math.sin(lat*rad)*Math.sin(declination)+Math.cos(lat*rad)*Math.cos(declination)*Math.cos((lon-noon)*rad),light=.26+.76*Math.sqrt(Math.max(0,sun)),rim=(1-z)**3;
-     for(let c=0;c<3;c++)out.data[k+c]=pixels[p+c]*light+rim*[48,124,193][c];
+     // Smooth twilight and atmospheric scattering at the limb.
+     const twilight=Math.exp(-Math.abs(sun)*14)*(1-z*.6);
+     out.data[k]=pixels[p]*light+rim*48+twilight*46;
+     out.data[k+1]=pixels[p+1]*light+rim*124+twilight*19;
+     out.data[k+2]=pixels[p+2]*light+rim*193+twilight*9;
      out.data[k+3]=255;
    }
    surface.putImageData(out,0,0);dirty=false;
@@ -51,7 +55,10 @@
    ctx.drawImage(sphere,w/2-r,h/2-r,2*r,2*r);ctx.shadowBlur=0;
    const point=v=>{
      const p=project(v.lat,v.lon,center,tilt);
-     return p.z>=0?[w/2+r*p.x,h/2-r*p.y]:null;
+     const altitude=Math.max(0,(v.alt||0)/(latest.profile?1:1000));
+     const radius=r*(1+altitude/6371);
+     if(p.z<0&&Math.hypot(p.x,p.y)*radius<r)return null;
+     return [w/2+radius*p.x,h/2-radius*p.y];
    };
    const hidden=[];
    if(latest)for(const kind of ["booster","ship"]){
@@ -79,7 +86,11 @@
  function focus(){
    const a=latest?.ship||latest?.booster,b=latest?.booster||a;
    if(!a)return;
-   center=a.lon+((b.lon-a.lon+540)%360-180)/2;tilt=(a.lat+b.lat)/2;dirty=true;queue();
+   const lon=a.lon+((b.lon-a.lon+540)%360-180)/2,lat=(a.lat+b.lat)/2;
+   if(Math.abs(lon-center)>.4||Math.abs(lat-tilt)>.4){
+     center=lon;tilt=lat;dirty=true;
+   }
+   queue();
  }
  function display(){
    wrap.classList.toggle("lite-ready",!flat);

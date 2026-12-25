@@ -25,6 +25,10 @@
      if(!last){add("p","Sin muestras");continue;}
      add("p",last.source+" · "+last.utc+(archive?"":Date.now()-time(last)>120000?" · Señal caducada":""));
      const expired=!archive&&Date.now()-time(last)>120000;
+     if(!expired&&(last.lox_pct!=null||last.ch4_pct!=null)){
+       const pct=n=>Number.isFinite(n)?format(n)+" %":"—";
+       add("p","Oxígeno "+pct(last.lox_pct)+" · Metano "+pct(last.ch4_pct));
+     }
      const engines=expired?null:last.engines;
      add("p",Array.isArray(engines)&&engines.length?"Raptor · "+engines.map((x,i)=>(i+1)+(x?" encendido":" apagado")).join(" / "):"Raptor · sin datos individuales");
      const alt=series.map(x=>x.alt_m/1000),speed=series.map(x=>x.speed_m_s);
@@ -63,7 +67,7 @@
    reset(){live=[];if(!archive)load([],false);},
    receive(flight,v,ms){
      if(live[0]?.flight!==flight)live=[];
-     live.push({flight,stage:v.kind,utc:new Date(ms).toISOString(),alt_m:v.alt,speed_m_s:v.speed,source:v.source,vehicle:v.name,engines:v.engines});
+     live.push({flight,stage:v.kind,utc:new Date(ms).toISOString(),alt_m:v.alt,speed_m_s:v.speed,source:v.source,vehicle:v.name,lox_pct:v.lox_pct,ch4_pct:v.ch4_pct,engines:v.engines});
      if(live.length>1200)live.shift();
      if(!archive)load(live,false);
    },
@@ -94,6 +98,7 @@
        !["ship","booster"].includes(x.stage)||typeof x.utc!=="string"||!Number.isFinite(Date.parse(x.utc))||
        !Number.isFinite(x.alt_m)||x.alt_m< -10000||x.alt_m>2000000||
        !(x.speed_m_s===null||Number.isFinite(x.speed_m_s)&&x.speed_m_s>=0)||
+       [x.lox_pct,x.ch4_pct].some(n=>n!=null&&(!Number.isFinite(n)||n<0||n>100))||
        (x.engines!=null&&(!Array.isArray(x.engines)||x.engines.length>40||x.engines.some(v=>typeof v!=="boolean")))||
        typeof x.source!=="string"))throw Error();
      load(input.map(x=>({...x,source:"Archivo externo sin verificar · "+x.source})),true);

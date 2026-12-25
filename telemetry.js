@@ -35,6 +35,10 @@
   const gpsDate = (gps) => new Date(GPS_EPOCH_MS + (gps - GPS_UTC_LEAP_S) * 1000);
   const ageSeconds = (gps) => Math.max(0, (Date.now() - gpsDate(gps).getTime()) / 1000);
 
+  function percent(raw) {
+    const n=num(raw);
+    return n!=null && n>=0 && n<=100 ? n : null;
+  }
   function ecefFrom(lat, lon, alt) {
     const a = 6378137, e2 = 6.69437999014e-3;
     const p = lat * Math.PI / 180, l = lon * Math.PI / 180;
@@ -131,7 +135,10 @@
             const rawSpeed = speedKmh != null ? speedKmh/3.6 : num(candidate.speed_mps ?? candidate.spd ?? candidate.speed ?? candidate.velocity);
             const vehicle = {flight,key:vehicleKey,kind,number,name,lat,lon,alt,gps,
               mission:num(candidate.mission_time ?? candidate.mission_time_s ?? candidate.met),
-              rawSpeed,ecef,engines:Array.isArray(candidate.engine_states) &&
+              rawSpeed,ecef,
+              lox_pct:percent(candidate.lox_pct ?? candidate.lox_percent),
+              ch4_pct:percent(candidate.ch4_pct ?? candidate.methane_percent),
+              engines:Array.isArray(candidate.engine_states) &&
                 candidate.engine_states.length<=40 && candidate.engine_states.every(x=>typeof x==="boolean")
                 ?candidate.engine_states:null};
             vehicle.age=ageSeconds(gps);
@@ -167,7 +174,7 @@
     }
   }
 
-  async function readFeed(flight) {
+  async function readFeed(flight,onPrimary) {
     // Optional edge gateway: configure window.STARSHIP_TELEMETRY_GATEWAY_URL
     // before this script is loaded. The gateway itself prioritizes SpaceX feeds.
     const gatewayUrl = typeof window!=="undefined" && typeof window.STARSHIP_TELEMETRY_GATEWAY_URL === "string"
@@ -187,6 +194,13 @@
           (!v.flight && [OFFICIAL,OFFICIAL_CDN].includes(url) &&
             ["elapsed","launched"].includes(globalThis.window?.missionClock?.phase)));
         const rows=matches.filter(v=>v.age<=120);
+        // Show the newest direct sample even if a mirror is still waiting for a timeout.
+        if(url===OFFICIAL && onPrimary && rows.length){
+          const direct=new Map();
+          for(const row of rows)if(!direct.has(row.kind)||row.gps>direct.get(row.kind).gps)
+            direct.set(row.kind,{...row,source:name,rank:0});
+          onPrimary([...direct.values()]);
+        }
         const age=matches.reduce((min,v)=>Math.min(min,v.age),Infinity);
         const empty=Object.keys(doc).length===0 || ["samples","vehicles","data","result","feed","tracker","payload"]
           .some(k=>doc[k] && typeof doc[k]==="object" && !Object.keys(doc[k]).length);
@@ -315,6 +329,14 @@
       const v=displayRows.find(row=>row.kind===kind);
       const info=document.querySelector("#signal-"+kind+" span");
       if(info)info.textContent=v ? fmt(v.lat,3)+"°, "+fmt(v.lon,3)+"° · "+fmt(v.alt/1000,1)+" km · "+gpsDate(v.gps).toISOString().slice(11,19)+" UTC" : "Sin señal reciente";
+      const extra=$("systems-"+kind);
+      if(extra){
+        const pct=n=>n==null?"—":fmt(n,1)+" %";
+        const engines=v?.engines;
+        extra.textContent=v ? v.source+" · "+(v.speed==null?"Velocidad pendiente":fmt(v.speed,1)+" m/s"+(v.rawSpeed==null?" (derivada)":""))+
+          " · Raptor "+(engines?.length?engines.filter(Boolean).length+"/"+engines.length+" activos":"sin datos")+
+          " · LOX "+pct(v.lox_pct)+" · CH₄ "+pct(v.ch4_pct) : "";
+      }
       if(any)$("key-"+kind).hidden=!v;
     }
     if (any) {
@@ -419,14 +441,11 @@
     if(!current || pollBusy || document.hidden)return;
     const flight=current, request=generation;
     pollBusy=true;
-    try{
-      const result=await readFeed(flight);
+    function receive(rows){
       if(request!==generation)return;
-      reportSources(result);
-      lastDiagnostics=result.diagnostics;
-      for(const v of result.rows){
+      for(const v of rows){
         const prior=lastGood.get(v.kind);
-        if(prior && prior.gps>=v.gps && !(prior.rank>1 && v.rank<=1))continue;
+        if(prior && (prior.gps>v.gps || (prior.gps===v.gps && prior.rank<=v.rank)))continue;
         if(prior && (prior.key!==v.key || prior.gps>=v.gps)){
           trails.delete(prior.key);
           lastSamples.delete(prior.key);
@@ -442,6 +461,13 @@
         lastSeen=Math.max(lastSeen||0,gpsDate(v.gps).getTime());
       }
       publish();
+    }
+    try{
+      const result=await readFeed(flight,receive);
+      if(request!==generation)return;
+      reportSources(result);
+      lastDiagnostics=result.diagnostics;
+      receive(result.rows);
     }finally{
       pollBusy=false;
       if(request!==generation && current)poll();
@@ -452,6 +478,7 @@
     const style = document.createElement("style");
     style.textContent = ".has-live-telemetry .orbital-map{background:#071321}.has-live-telemetry .simulation-badge{color:#70d7c1}.has-live-telemetry .vehicle-marker{filter:drop-shadow(0 0 7px currentColor)}.has-live-telemetry #booster-marker{color:#e8bd6c}.has-live-telemetry #ship-marker{color:#70d7c1}";
     document.head.appendChild(style);
+    window.addEventListener("online",poll);
     window.addEventListener("missionclock",sync);
     sync();
     if(!current){
