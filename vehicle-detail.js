@@ -32,7 +32,6 @@ async function updateActivity(){
 }
 updateActivity();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateActivity();});
-if(location.hash){requestAnimationFrame(()=>document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));}
 if(v.tests?.some(t=>t.xPostId)){const load=()=>{if(window.twttr?.widgets?.load)window.twttr.widgets.load(root);};if(window.twttr?.widgets){load();}else{const script=document.createElement("script");script.src="https://platform.twitter.com/widgets.js";script.async=true;script.onload=load;document.head.appendChild(script);}}
 }catch(e){root.innerHTML='<article class="notice"><b>No se pudo cargar el expediente</b><p>'+esc(e.message)+'</p><p>Comprueba la conexión e inténtalo de nuevo.</p></article>';}
 }

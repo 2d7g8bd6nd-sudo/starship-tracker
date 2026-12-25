@@ -51,7 +51,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=310, version="3.1.0";
+  const build=311, version="3.1.1";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -113,3 +113,54 @@ if(typeof window!=="undefined"&&typeof matchMedia==="function"){
  window.addEventListener("pageshow",window.trackerTheme);
  window.addEventListener("storage",window.trackerTheme);
 }
+
+// A fragment can move after navigation as catalogues, images or widgets arrive.
+(()=>{
+ const main=document.querySelector("main");
+ if(!main)return;
+ let stop=()=>{};
+ function follow(){
+   stop();
+   if(!location.hash)return;
+   let id;
+   try{id=decodeURIComponent(location.hash.slice(1));}catch{return;}
+   if(id==="historial"&&location.pathname.endsWith("/explorar.html")){
+     location.replace("./historial.html");return;
+   }
+   const controller=new AbortController();
+   const {signal}=controller;
+   let frame,focused=false;
+   function align(){
+     const target=document.getElementById(id);
+     if(!target||!main.contains(target)||!target.getClientRects().length)return;
+     // Use the page's scroll padding and the target's scroll margin.
+     target.scrollIntoView({block:"start",behavior:"instant"});
+     if(!focused&&id==="buscador"){
+       focused=true;
+       document.getElementById("global-search-input")?.focus({preventScroll:true});
+     }
+   }
+   function schedule(){
+     cancelAnimationFrame(frame);
+     frame=requestAnimationFrame(align);
+   }
+   const resize=new ResizeObserver(schedule);
+   const timer=setTimeout(()=>stop(),15000);
+   stop=()=>{
+     controller.abort();resize.disconnect();clearTimeout(timer);cancelAnimationFrame(frame);
+   };
+   for(const type of ["wheel","touchstart","pointerdown","keydown","pagehide"])
+     window.addEventListener(type,stop,{capture:true,passive:true,signal});
+   window.addEventListener("load",schedule,{once:true,signal});
+   resize.observe(main);
+   for(const child of main.children)if(child.matches("section,article,div"))resize.observe(child);
+   schedule();
+ }
+ window.addEventListener("hashchange",follow);
+ document.addEventListener("click",event=>{
+   const a=event.target.closest?.("a[href]");
+   if(!a||event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+   if(a.hash&&a.href===location.href)follow();
+ });
+ if(performance.getEntriesByType("navigation")[0]?.type!=="back_forward")follow();
+})();

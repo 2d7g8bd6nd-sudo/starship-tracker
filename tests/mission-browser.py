@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     load("index")
     check("#status","Próxima misión")
     check("#app-version","Al día")
-    version={"version":"3.1.1","build":311}
+    version={"version":"3.1.2","build":312}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 3.1.1")
+    check("#app-version","Disponible 3.1.2")
     version=None
     for width in [390,1440,320]:
         page.set_viewport_size({"width":width,"height":844})
