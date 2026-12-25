@@ -1,7 +1,8 @@
 (()=>{
 const byId=id=>document.getElementById(id);
 function legacy(){
- if(/^#(buscador|vehiculos|estado|vuelos|pruebas|avisos|fuentes|evidencia|calidad-datos|objetivos|historial)$/.test(location.hash))
+ if(location.hash==="#historial"){location.replace("./historial.html");return;}
+ if(/^#(buscador|vehiculos|estado|vuelos|pruebas|avisos|fuentes|evidencia|calidad-datos|objetivos)$/.test(location.hash))
    location.replace("./explorar.html"+location.hash);
 }
 legacy();

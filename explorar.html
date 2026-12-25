@@ -89,7 +89,7 @@
 <div class="notice"><b>Transparencia de datos</b><p>El inventario recoge 14 vehículos con registros públicos de producción, pruebas o preparación: 4 Boosters y 10 Ships. Las identificaciones y fases proceden de seguimiento especializado independiente, no de un inventario oficial completo de SpaceX. Los vehículos futuros sin número o evidencia de fabricación no se cuentan como unidades existentes.</p></div>
 <div class="stats">
 <article><span>Vehículos en seguimiento</span><strong>14</strong><small>4 Boosters · 10 Ships</small></article>
-<article><span>Vuelos registrados</span><strong>5</strong><small>Flights 12–16 completados</small></article>
+<article><span>Vuelos registrados</span><strong id="flight-count">—</strong><small>Misiones del catálogo</small></article>
 <article><span>Próximo lanzamiento</span><strong id="next-flight">Por anunciar</strong><small id="next-date">Sin T-0 verificado</small></article>
 </div>
 </section>
@@ -177,15 +177,5 @@
 </main>
 <footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
 <script src="./app.js" defer></script><script src="./data-quality.js" defer></script>
-<script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script>
-function focusSection(){
- const target=document.getElementById(location.hash.slice(1));
- if(target?.matches("main section")){
-   target.scrollIntoView();
-   if(target.id==="buscador") document.getElementById("global-search-input").focus({preventScroll:true});
- }
-}
-window.addEventListener("load",focusSection);
-window.addEventListener("hashchange",focusSection);
-</script></body>
+<script src="./nav.js" defer></script><script src="./countdown.js" defer></script></body>
 </html>

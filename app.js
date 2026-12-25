@@ -94,6 +94,8 @@ async function renderFlights() {
     if (!response.ok) throw new Error("Catálogo de vuelos no disponible");
     const catalogue = await response.json();
     const flights = [...(catalogue.flights || [])].reverse();
+    const count=document.getElementById("flight-count");
+    if(count)count.textContent=String(flights.length);
     const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     target.innerHTML = flights.map(flight => '<article class="flight-card" data-search-type="Vuelo"><button class="favorite-toggle" type="button" data-favorite data-favorite-id="'+esc(flight.name)+'" aria-label="Guardar '+esc(flight.name)+'" aria-pressed="false">☆</button><div class="flight-number">F'+String(flight.id).padStart(2,"0")+'</div><div class="flight-content"><div class="flight-meta"><span>'+esc(flight.date)+'</span><span class="flight-status">'+esc(flight.status)+'</span></div><h3>'+esc(flight.name)+'</h3><p>'+esc(flight.summary)+'</p><a href="'+esc(flight.url)+'" target="_blank" rel="noopener noreferrer">Consultar fuente ↗</a>'+(flight.id<16?' <a href="./compare.html?a='+flight.id+'&b='+(flight.id+1)+'">Comparar con el siguiente vuelo ↗</a>':"")+"</div></article>").join("");
   } catch {
