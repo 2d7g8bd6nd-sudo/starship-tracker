@@ -115,11 +115,12 @@ export async function notify(db,countdown){
   }
   // Store only changes; retry temporary delivery failures for at most 15 minutes.
   if((await db.get("device"))?.id!==device.id)return;
-  const pending=lines.length?{id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
+  const archived=lines[0]?.startsWith("Flight ")&&countdown?.phase==="completed"?countdown.flight:null;
+  const pending=lines.length?{archived,id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
     target:lines[0].startsWith("Flight ")?"mission":lines[0].startsWith("Starbase ·")?"starbase":lines[0].startsWith("TFR ")?"air":"alerts",device:device.id}:await db.get("pending");
   if(lines.length)await db.put({pending,baseline:next});
   else if(JSON.stringify(previous)!==JSON.stringify(next))await db.put("baseline",next);
   if(!pending)return;
   if(pending.device!==device.id||now-pending.at>900000||
-    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target}))await db.delete("pending");
+    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target,archived:pending.archived}))await db.delete("pending");
 }

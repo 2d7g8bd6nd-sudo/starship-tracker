@@ -23,3 +23,6 @@ body.launching #main-content{grid-template-columns:minmax(0,1fr);max-width:1900p
 body.launching .mission-workspace{grid-column:1/-1;min-width:0}
 body.cameras-only header,body.cameras-only main>*:not(#cameras),body.cameras-only footer{display:none!important}
 body.cameras-only main{padding:0;margin:0 auto}
+#flight-info>p:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+#flight-info>p:last-child a{display:inline-flex;align-items:center;min-height:44px}
+#streams>a,#manifest>strong{display:inline-block;margin:.35rem .45rem .35rem 0}

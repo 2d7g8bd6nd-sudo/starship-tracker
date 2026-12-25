@@ -1,3 +1,4 @@
+import clock from "../countdown.js";
 import select from "./window.cjs";
 import valid from "./profile.cjs";
 import telemetry from "../telemetry.js";
@@ -62,8 +63,8 @@ export class Archive {
     return this.sql.exec("SELECT MAX(flight) AS id FROM flight_events WHERE phase='completed'").one().id||16;
   }
   remember(item,raw){
-    const last=this.sql.exec("SELECT phase,signature FROM flight_events WHERE flight=? ORDER BY seq DESC LIMIT 1",item.flight).toArray()[0];
-    const signature=JSON.stringify([item,raw]);
+    const last=this.sql.exec("SELECT phase,signature FROM flight_events WHERE flight=? AND (phase='completed' OR json_extract(body,'$.id') IS ?) ORDER BY seq DESC LIMIT 1",item.flight,item.id??null).toArray()[0];
+    const signature=clock.eventKey(item,raw);
     if(last?.signature===signature||last?.phase==="completed")return;
     const event={...item,at:new Date().toISOString(),raw};
     this.sql.exec("INSERT INTO flight_events(flight,phase,signature,body) VALUES(?,?,?,?)",item.flight,item.phase,signature,JSON.stringify(event));

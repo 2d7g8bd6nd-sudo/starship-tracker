@@ -1,11 +1,13 @@
 const assert=require("node:assert/strict");
-const {select,reconcile,api}=require("../countdown.js");
+const {select,reconcile,api,eventKey}=require("../countdown.js");
 const active={Name:"Starship Flight 17",Status:"launched"};
 const end={...active,Status:"completed"};
 const next={Name:"Starship Flight 18",TZeroLaunchDate:{Seconds:Math.floor(Date.now()/1000)+3600}};
 const log=[];
 const record=(s,raw)=>log.push([s.flight,s.phase,raw.Status]);
 const initial=select([active]);
+assert.equal(eventKey(initial,{TZeroValue:2}),eventKey(initial,{TZeroValue:1}));
+assert.notEqual(eventKey(initial,active),eventKey(initial,end));
 for(const status of ["propellant loading completed","cancelled","hold","postponed","finished loading"])
   assert.notEqual(select([{...end,Status:status}]).phase,"completed");
 for(const data of [[],[next]]){

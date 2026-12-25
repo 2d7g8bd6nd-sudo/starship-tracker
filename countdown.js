@@ -89,8 +89,14 @@
       next.frozen = previous.frozen ?? (previous.target ? Math.max(0,Math.ceil((previous.target-now)/1000)) : null);
     return next;
   }
+  // A ticking clock is not a new schedule. Keep the original payload for each actual change.
+  function eventKey(item,raw){
+    const {TZeroValue,checked_at,...fields}=raw||{};
+    const {id,phase,target,frozen,loading}=item;
+    return JSON.stringify([id,phase,target,frozen,loading,fields]);
+  }
   if (typeof module !== "undefined") {
-    module.exports = {select,numberOf,idOf,reconcile,api,completed};
+    module.exports = {select,numberOf,idOf,reconcile,api,completed,eventKey};
     return;
   }
   const labels = {waiting:"Sin próxima misión identificada",pending:"Pendiente de T-0",hold:"Cuenta atrás en pausa",
@@ -109,8 +115,8 @@
       try{rows=JSON.parse(localStorage.getItem(key))||[];}catch{}
       journal.set(item.flight,Array.isArray(rows)?rows:[]);
     }
-    const rows=journal.get(item.flight),last=rows.at(-1);
-    if(last?.phase!=="completed" && (!last||["id","phase","target","frozen","loading"].some(k=>last[k]!==item[k])||JSON.stringify(last.raw)!==JSON.stringify(raw))){
+    const rows=journal.get(item.flight),last=rows.findLast(e=>e.id===item.id);
+    if(last?.phase!=="completed" && (!last||eventKey(last,last.raw)!==eventKey(item,raw))){
       rows.push(event);
       try{localStorage.setItem(key,JSON.stringify(rows));}catch{}
     }

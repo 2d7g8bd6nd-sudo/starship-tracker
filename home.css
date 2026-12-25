@@ -75,4 +75,6 @@ footer button{color:var(--mint);padding:8px}
 .day #preview .shortcuts a{background:#fff}
 .day #preview .news :is(time,i){color:#41556b}
 #preview .facts[hidden],#preview .news[hidden]{display:none}
-.flight-links{display:flex;flex-wrap:wrap;gap:.75rem;margin:.8rem 0}.flight-links a{color:#78efd6;font-weight:600;font-size:.92rem}
+.flight-links{padding-inline:3.8cqw;display:flex;flex-wrap:wrap;gap:.75rem;margin:.8rem 0}.flight-links a{color:#78efd6;font-weight:600;font-size:.92rem}
+
+.day #preview .flight-links a{color:#006458}

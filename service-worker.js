@@ -55,7 +55,9 @@ async function saveMessage(key,item){
 self.addEventListener("push",event=>{
  let data={};
  try{data=event.data?.json()||{};}catch{}
- const path=Object.hasOwn(destinations,data.target)?destinations[data.target]:destinations.alerts;
+ const path=Number.isSafeInteger(data.archived)&&data.archived>0?
+   "historial.html?flight="+data.archived+"#records":
+   Object.hasOwn(destinations,data.target)?destinations[data.target]:destinations.alerts;
  const title=String(data.title||"Hay novedades en el centro de alertas.").slice(0,180);
  const id=String(data.id||crypto.randomUUID()).slice(0,128);
  const key=new URL(".messages/m-"+encodeURIComponent(id==="tracker-test"?crypto.randomUUID():id),scope).href;
@@ -66,7 +68,8 @@ self.addEventListener("push",event=>{
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
  const {key,path}=event.notification.data||{};
- const target=new URL(Object.values(destinations).includes(path)?path:"alertas.html",scope).href;
+ const allowed=Object.values(destinations).includes(path)||/^historial\.html\?flight=[1-9]\d*#records$/.test(path);
+ const target=new URL(allowed?path:"alertas.html",scope).href;
  event.waitUntil((async()=>{
    const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
    const page=pages.find(p=>p.url===target);
