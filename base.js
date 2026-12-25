@@ -169,6 +169,13 @@
      area=name;nearby();
      const box=[x-.004,y-.003,x+.004,y+.003].join(",");
      frame($("sat"),"https://www.openstreetmap.org/export/embed.html?bbox="+box+"&layer=mapnik&marker="+y+","+x,name);
+     const toggle=add($("sat"),"button","Vista satélite");
+     toggle.onclick=()=>{
+       const f=$("sat").querySelector("iframe");
+       if(toggle.getAttribute("aria-pressed")==="true"){btn.click();return;}
+       f.src="https://www.google.com/maps?q="+y+","+x+"&z=17&t=k&output=embed";
+       toggle.setAttribute("aria-pressed","true");toggle.textContent="Volver al mapa";
+     };
      link($("sat"),"Abrir vista satélite ↗","https://www.google.com/maps/@"+y+","+x+",17z/data=!3m1!1e3");
    };
  }
@@ -213,7 +220,8 @@
    if(e.key==="Escape"&&$("cameras").classList.contains("wide"))$("expand").click();
  });
  for(const btn of cams)btn.onclick=()=>openCameras([btn]);
- $("dual").onclick=()=>openCameras([...cams]);
+ $("dual").onclick=()=>openCameras([...cams].slice(0,2));
+ $("multi").onclick=()=>openCameras([...cams]);
  async function openCameras(buttons){
    close();
    const current=selection;
@@ -238,6 +246,7 @@
    if(current!==selection)return;
    if(typeof id!=="string"||!/^[\w-]{11}$/.test(id)){
      id=lastKnown[key];
+     if(!id){status.textContent="Sin emisión verificada para "+btn.textContent;return;}
      status.textContent="No se pudo actualizar la cámara. Se muestra el último enlace conocido.";
    }else status.hidden=true;
    const slot=add(out,"div");
@@ -268,6 +277,11 @@
    unit.onchange=()=>{
      const v=d.vehicles.find(x=>x.id===unit.value),el=$("movement");el.replaceChildren();
      add(el,"h3",v.location||"Sin ubicación");add(el,"p",v.status+" · "+v.evidence);
+     const filter=add(el,"select");filter.setAttribute("aria-label","Filtrar historial");
+     for(const label of ["Todos los hitos","Traslados","Pruebas"])filter.add(new Option(label));
+     filter.onchange=()=>{for(const r of el.querySelectorAll("article"))
+       r.hidden=filter.selectedIndex===1?!/traslad|transporte|regres|salida|llegada/i.test(r.textContent):
+       filter.selectedIndex===2?!/prueba|cri[oó]|encendido|static fire/i.test(r.textContent):false;};
      for(const m of [...v.milestones].reverse()){
        const row=add(el,"article");add(row,"small",m.date+" · "+m.level);add(row,"b",m.event);link(row,"Ver fuente ↗",m.url);
      }

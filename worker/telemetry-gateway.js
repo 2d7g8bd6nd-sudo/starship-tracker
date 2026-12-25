@@ -98,7 +98,7 @@ export default {
   },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (["/profile","/archive","/status","/push","/push/test"].includes(path))return route(request,env);
+    if (["/flights","/push/check","/profile","/archive","/status","/push","/push/test"].includes(path))return route(request,env);
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "*";
     const cors = corsHeaders(origin, allowed);
@@ -121,8 +121,8 @@ export default {
         // Treat the provider's public directory as text. Never execute remote JS.
         const list = (await res.text()).match(/\bliveStreamLinks\s*=\s*\[([^\]]*)\]/)?.[1] || "";
         const cameras = {};
-        for (const [,name,id] of list.matchAll(/\{\s*name:\s*"(Labcam|Rover 1)"\s*,\s*url:\s*"https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"\s*\}/gi)) {
-          cameras[name.toLowerCase() === "labcam" ? "lab" : "rover"] = id;
+        for (const [,name,id] of list.matchAll(/\{\s*name:\s*"(Labcam|Rover 1|Rover 2|Nerdle(?: Cam)?)"\s*,\s*url:\s*"https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"\s*\}/gi)) {
+          cameras[/^nerdle/i.test(name) ? "nerdle" : /^lab/i.test(name) ? "lab" : name.endsWith("2") ? "rover2" : "rover"] = id;
         }
         if (Object.keys(cameras).length) return jsonResponse({ cameras }, 200, cors);
       } catch { /* The client can still offer the last known links. */ }

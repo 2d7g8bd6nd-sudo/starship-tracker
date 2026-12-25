@@ -8,7 +8,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./operations.css">
-<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"></head>
+<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./flight31.css"></head>
 <body class="operations">
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
@@ -65,7 +65,7 @@
 <p>Las capturas se calculan sobre vuelos realizados. El catálogo no especifica todos los intentos ni el éxito global de cada misión. Los intervalos usan el primer día de cada ficha.</p>
 <div id="generations"></div><p id="reuse"></p><details><summary>Evolución vuelo a vuelo</summary><div id="history"></div></details>
 <p><a href="./mission.html#review">Ver máximos de velocidad y altitud de una grabación ↗</a></p></section>
-<section id="performance"><h2>Raptor en vuelo</h2>
+<section id="outcomes" class="f31"></section><section id="performance"><h2>Raptor en vuelo</h2>
 <p>Encendidos logrados frente a los previstos en cada maniobra. Los porcentajes describen únicamente los intentos documentados. No miden la fiabilidad de toda la flota ni la vida útil de cada motor.</p>
 <label>Generación del vehículo <select id="generation"><option value="">Todas</option><option>V1</option><option>V2</option><option>V3</option></select></label>
 <label>Maniobra <select id="burn"><option value="">Todas</option><option>Retorno</option><option>Aterrizaje</option><option>Inserción</option></select></label>
@@ -99,4 +99,4 @@
 <p>El grabador conserva las muestras identificadas por vuelo. Conecta tu cuenta privada para descargarlas y abrirlas en <a href="./mission.html">Mission Control</a>.</p>
 <form id="gps-export" hidden><label>Vuelo <input id="gps-flight" type="number" min="1" step="1" required placeholder="17"></label>
 <button id="gps-save">Descargar NDJSON</button><p id="gps-result" role="status"></p></form></section></main>
-<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script src="./operations.js" defer></script><script defer src="./stats.js"></script><script defer src="./account.js"></script></body></html>
+<footer>Starship Tracker · Proyecto independiente</footer><script src="./nav.js" defer></script><script src="./countdown.js" defer></script><script src="./operations.js" defer></script><script defer src="./stats.js"></script><script defer src="./account.js"></script><script defer src="./flight31.js"></script></body></html>

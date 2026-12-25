@@ -9,7 +9,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"></head>
+<script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./flight31.css"></head>
 <body class="alerts-redesign">
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
@@ -76,14 +76,14 @@
 #push-panel fieldset input{margin:0;width:18px;height:18px;accent-color:#52dbc5}
 #push-panel legend{padding-inline:6px;font-weight:600}
 #push-panel fieldset p{font-size:.875rem;line-height:1.55}
-#push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="notice" id="push-panel"><p class="eyebrow">EN TU DISPOSITIVO</p><h2>Notificaciones</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
+#push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="f31" id="inbox"></section><section class="notice" id="push-panel"><p id="enrolled"></p><p class="eyebrow">EN TU DISPOSITIVO</p><h2>Notificaciones</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
 <button class="btn secondary">Conectar</button></form>
 <button hidden id="push-toggle" type="button" class="btn primary"></button> <fieldset id="push-choices" hidden><legend>Categorías de envío</legend>
 <label><input type="checkbox" checked value="launch"> Lanzamiento</label>
 <label><input type="checkbox" checked value="air"> Espacio aéreo</label>
 <label><input type="checkbox" checked value="access"> Carretera y playa</label>
 <label><input type="checkbox" checked value="news"> Documentos oficiales</label>
-<p>Elige al menos una categoría. Los avisos se envían a un único dispositivo.</p></fieldset>
+<p>Elige al menos una categoría. Los avisos se envían a un único dispositivo.</p><label>Filtrar noticias por vehículo (opcional) <input id="push-units" placeholder="S44, B25" maxlength="160"></label><small>Los avisos de lanzamiento, accesos y espacio aéreo siguen siendo generales.</small></fieldset>
 <button hidden id="push-send" type="button" class="btn secondary">Probar aviso remoto</button>
 <button hidden id="push-remove" type="button" class="btn secondary">Desactivar avisos remotos</button>
 <button hidden id="push-close" class="btn secondary" type="button">Cerrar sesión</button> <button hidden id="push-test" class="btn secondary" type="button">Probar aviso local</button><p role="status" id="push-result"></p></section><script src="./push.js" defer></script>
@@ -119,4 +119,4 @@
 </main>
 <footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
 <script src="./nav.js" defer></script><script src="./activity.js" defer></script><script src="./alertas.js" defer></script>
-</body></html>
+<script defer src="./inbox.js"></script></body></html>

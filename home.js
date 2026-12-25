@@ -31,15 +31,18 @@ const facts=[...document.querySelectorAll(".fact small,.fact b")];
 const archive=facts.map(el=>el.textContent);
 function put(el,text){if(el.textContent!==text)el.textContent=text;}
 window.addEventListener("missionclock",({detail:s})=>{
- const next=s.flight>16;
- byId("tick").hidden=next;
- byId("tick").style.display=next?"none":"";
- put(byId("title"),next?"Flight "+s.flight:"Flight 16");
- put(byId("status"),next?s.label:"Misión completada");
- put(byId("summary"),next?(s.clock?"T− "+s.clock:s.phase==="elapsed"?"Esperando confirmación":"Seguimiento de misión"):"Ambas etapas recuperadas");
- put(byId("meta"),next?(s.date||(s.clock?"Días · horas · minutos · segundos":"SpaceX · Starship")):"21–22 dic 2026 · Starbase, Texas");
- const data=next?["Último vuelo","Flight 16","Booster F16","Capturado","Ship F16","Capturada","Starlink F16","24 en órbita"]:[...archive];
- if(!next&&(s.phase==="offline"||s.cached||s.disconnected))data[7]="Sin verificar";
+ const last=s.lastCompleted||16,next=s.flight||last+1;
+ byId("tick").hidden=true;byId("tick").style.display="none";
+ put(byId("title"),"Flight "+next);
+ put(byId("status"),s.flight?s.label:"Próxima misión");
+ put(byId("summary"),s.flight?(s.clock?"T− "+s.clock:s.phase==="elapsed"?"Esperando confirmación":"Seguimiento de misión"):"A la espera de SpaceX");
+ put(byId("meta"),s.date||(s.flight&&s.clock?"Días · horas · minutos · segundos":s.phase==="offline"?"Fuente no disponible":"Último vuelo completado · Flight "+last));
+ const data=["Último vuelo","Flight "+last,"Cierre","Oficial","Misión","Flight "+next,"Ventana",s.target?"Publicada":"Sin fecha"];
+ document.getElementById("latest-report").href="./historial.html?flight="+last+"#records";
+ document.getElementById("latest-report").textContent="Informe de Flight "+last+" →";
+ const mode=s.phase==="launched"||s.phase==="elapsed"||(s.phase==="scheduled"&&!s.cached&&!s.disconnected&&s.target-Date.now()<=3600000);
+ const launch=document.getElementById("on-air");
+ launch.hidden=!mode;launch.style.display=mode?"inline-flex":"none";
  facts.forEach((el,i)=>put(el,data[i]));
 });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

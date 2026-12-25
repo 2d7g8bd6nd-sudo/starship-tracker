@@ -66,7 +66,8 @@
      await navigator.serviceWorker.register("./service-worker.js");
      reg=await navigator.serviceWorker.ready;
      config=response;
-     choices.querySelectorAll("input").forEach(x=>x.checked=config.categories?.includes(x.value)??true);
+     el("units").value=(config.units||[]).join(", ");
+     choices.querySelectorAll("input[type=checkbox]").forEach(x=>x.checked=config.categories?.includes(x.value)??true);
      paint();
      note(config.active?"Hay un dispositivo registrado. Guardar aquí puede sustituirlo.":"Conectado. Elige los avisos que quieres recibir.");
    });
@@ -86,14 +87,16 @@
      }
    }
    sub??=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
-   const data={...sub.toJSON(),categories,applicationServerKey:key};
+   const units=el("units").value.toUpperCase().split(/[, ]+/).filter(Boolean);
+   if(units.some(x=>!/^[BS]\d{1,4}$/.test(x))){note("Usa códigos separados por comas, por ejemplo S44, B25.");return;}
+   const data={...sub.toJSON(),categories,units,applicationServerKey:key};
    try{await call("PUT",data);}
    catch(e){
      if(e.message!=="409")throw e;
      if(!confirm("¿Sustituir el dispositivo que recibía los avisos por este?")){note("Se conserva el dispositivo anterior.");return;}
      await call("PUT",{...data,replace:true});
    }
-   config.active=true;paint();
+   config.active=true;paint();window.checkDevice?.();
    note("Dispositivo registrado. Pulsa «Probar aviso remoto» para comprobar la entrega.");
  });
  send.onclick=()=>action(async()=>{
@@ -104,7 +107,7 @@
    if(!confirm("¿Desactivar los avisos del dispositivo registrado?"))return;
    await call("DELETE");config.active=false;paint();note("Avisos remotos desactivados.");
    const sub=await reg.pushManager.getSubscription();
-   if(sub)await sub.unsubscribe();
+   if(sub)await sub.unsubscribe();window.checkDevice?.();
  });
  close.onclick=locked;
  window.addEventListener?.("pagehide",locked);

@@ -1,7 +1,7 @@
 name: Validar Starbase sin publicar
 on:
   push:
-    branches: [prep/v2.1-starbase, prep/v2.1.1-servicios, prep/v2.2]
+    branches: [prep/v2.1-starbase, prep/v2.1.1-servicios, prep/v2.2, prep/v3.1]
     paths: ['worker/**','tests/**','scripts/**','*.js','*.html','*.css','version.json','.github/workflows/prepare-check.yml']
   workflow_dispatch:
 permissions:

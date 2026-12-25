@@ -1,0 +1,25 @@
+.f31{box-sizing:border-box;min-width:0;max-width:100%;margin:1rem 0;padding:clamp(14px,2vw,24px);color:#eaf4fb;background:#0d1924;border:1px solid #293d4b;border-radius:18px;line-height:1.55;overflow-wrap:anywhere;scroll-margin-top:6rem}
+.f31 h2,.f31 h3{margin:.4em 0;line-height:1.2;font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.025em}
+.f31 p,.f31 li,.f31 summary,.f31 small{color:#bdcedb;font-size:.95rem;margin:.5rem 0;line-height:1.55}
+.f31 a,.f31 strong{color:#78efd6}
+.f31 button,.f31 select,#movement select,#push-panel fieldset #push-units{box-sizing:border-box;font:inherit;max-width:100%;min-height:44px;background:#07101a;color:#ecf7ff;padding:.52rem .8rem;border:1px solid #395060;border-radius:10px;margin:.2rem .25rem .2rem 0;cursor:pointer}
+#push-panel fieldset #push-units{width:9rem;min-width:6rem;cursor:text}
+.f31 [aria-pressed=true],.f31 button:hover{background:#78efd6;color:#07101a}
+.f31 [hidden]{display:none!important}
+.f31 article{border-top:1px solid #293d4b;padding:.75rem 0}
+#inbox{grid-column:1/-1}
+#inbox ol,#flight-info ol{padding-left:1.3rem;max-height:22rem;overflow:auto}
+.stages31{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}
+.stages31>div{background:#07101a;border-radius:16px;text-align:center;padding:1rem}
+.disk31{width:min(175px,100%);aspect-ratio:1;position:relative;margin:1rem auto;border-radius:50%;border:1px solid #294256}
+.disk31 i{background:#586979;position:absolute;border-radius:50%;width:10%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.disk31 i.on{background:#78efd6;box-shadow:0 0 8px #78efd650}
+.disk31 i.off{background:#ffb964}
+.stages31 progress{width:80%;accent-color:#78efd6}
+#live-video iframe{width:100%;height:min(70vh,620px);border:0}
+.launching #broadcast{border-color:#78efd6}
+.launching .mission-hero,.launching .mission-sidebar{display:none!important}
+body.launching #main-content{grid-template-columns:minmax(0,1fr);max-width:1900px;margin:auto}
+body.launching .mission-workspace{grid-column:1/-1;min-width:0}
+body.cameras-only header,body.cameras-only main>*:not(#cameras),body.cameras-only footer{display:none!important}
+body.cameras-only main{padding:0;margin:0 auto}

@@ -55,40 +55,38 @@
   }
   function update(){
     const s=window.missionClock;
-    const archive=!s.flight;
-    const flight=s.flight||16;
-    const gps=window.gpsStatus?.flight===flight?window.gpsStatus:null;
-    const done=archive || s.phase==="completed";
-    const phase=done?"MISIÓN COMPLETADA":gps?.live?"GPS RECIENTE":gps?.lost?"SEÑAL PERDIDA · ESTADO SIN CONFIRMAR":s.label;
+    const flight=s.flight||(s.lastCompleted||16)+1;
+    const gps=window.gpsStatus?.flight===s.flight?window.gpsStatus:null;
+    const phase=gps?.live?"GPS RECIENTE":gps?.lost?"SEÑAL PERDIDA · ESTADO SIN CONFIRMAR":!s.flight&&s.phase==="offline"?"Flight "+flight+" · "+s.label:s.label;
     put(".mission-summary h2","STARSHIP FLIGHT "+flight);
-    put(".mission-summary h2 + p",archive?"Booster 23 y Ship 43 · series según seguimiento independiente":"Super Heavy · Starship");
+    put(".mission-summary h2 + p","Super Heavy · Starship");
     put(".orbital-map-head span:first-child","STARSHIP FLIGHT "+flight);
-    put(".mission-window small:first-child",archive?"INFORME DE MISIÓN":"T-0 · DÍAS / HORAS / MIN / SEG");
-    put("#mission-target-date",archive?"21–22 DIC 2026":s.clock||phase);
-    put("#mission-target-window",archive?"Ambas etapas recuperadas":s.date||s.label);
+    put(".mission-window small:first-child",s.clock?"T-0 · DÍAS / HORAS / MIN / SEG":"ESTADO DE MISIÓN");
+    put("#mission-target-date",s.clock||phase);
+    put("#mission-target-window",s.date||(s.clock?s.label:"Último cierre oficial · F"+s.lastCompleted));
     put("#mission-state",phase);
     put(".mission-status-panel .panel-tag",phase);
     const signal=gps?.live?"Muestras GPS recientes · "+gps.stages.join(" y ")+" · "+new Date(gps.last).toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid"})+" Madrid":gps?.lost?"GPS interrumpido · resultados sin confirmar":"";
-    put(".recent-events-head span",archive?"VERIFICADOS":signal?"SEÑAL GPS":"POR CONFIRMAR");
-    put(".mission-status-panel .no-events span",archive?"21 dic · Captura del Booster y despliegue de 24 Starlink V3. 22 dic · Captura de la Ship.":signal||"Consulta el informe de SpaceX para confirmar los hitos.");
-    put(".upcoming-panel h2",archive?"Hitos de Flight 16":"Hitos de misión");
-    put(".upcoming-panel .panel-tag",archive?"CONFIRMADOS":"REFERENCIA");
-    q(".mission-footer-actions a").href=archive?"https://www.spacex.com/launches/starship-flight-16":"https://www.spacex.com/launches/";
-    document.querySelectorAll(".status-step").forEach((el,i)=>el.classList.toggle("active",archive || (i===0 && ["scheduled","hold","launched"].includes(s.phase)) || (i===1 && s.phase==="launched")));
-    document.querySelectorAll(".upcoming-state").forEach(el=>el.textContent=archive?"Confirmado":"Sin verificar");
+    put(".recent-events-head span",signal?"SEÑAL GPS":"POR CONFIRMAR");
+    put(".mission-status-panel .no-events span",signal||"Consulta el informe de SpaceX para confirmar los hitos.");
+    put(".upcoming-panel h2","Hitos de misión");
+    put(".upcoming-panel .panel-tag","REFERENCIA");
+    q(".mission-footer-actions a").href="https://www.spacex.com/launches/";
+    document.querySelectorAll(".status-step").forEach((el,i)=>el.classList.toggle("active",(i===0&&["scheduled","hold","launched"].includes(s.phase))||(i===1&&s.phase==="launched")));
+    document.querySelectorAll(".upcoming-state").forEach(el=>el.textContent="Sin verificar");
     document.querySelectorAll(".mission-event").forEach((el,i)=>{
-      const verified=archive && [1,3,4,5,6,7,8].includes(i);
+      const verified=i===1&&s.phase==="launched"&&!s.disconnected;
       el.classList.toggle("done",verified);
       el.classList.toggle("pending",!verified);
       el.querySelector(".event-state").textContent=verified?"CONFIRMADO POR SPACEX":"REFERENCIA NOMINAL";
     });
     if(!gps?.live){
-      put("#last-event",archive?"22 dic · Captura de Starship":gps?.lost?"Última señal "+gps.last:"Sin evento confirmado");
-      put(".mission-alert",archive?"Flight 16 finalizó con la captura de las dos etapas. La simulación es ilustrativa.":phase+" · Sin posiciones GPS recientes.");
-      put("#telemetry-connection",done?"ARCHIVO · SIN DIRECTO":gps?.lost?"SEÑAL PERDIDA":"SIN GPS RECIENTE");
+      put("#last-event",gps?.lost?"Última señal "+gps.last:"Sin evento confirmado");
+      put(".mission-alert",phase+" · Sin posiciones GPS recientes. La simulación es ilustrativa.");
+      put("#telemetry-connection",gps?.lost?"SEÑAL PERDIDA":"SIN GPS RECIENTE");
       for(const k of ["booster","ship"]){
-        put("#"+k+"-telemetry-state",done?"Misión completada":"Sin señal reciente");
-        put("#"+k+"-telemetry-recovery",archive?"Captura en Starbase":"Sin confirmar");
+        put("#"+k+"-telemetry-state","Sin señal reciente");
+        put("#"+k+"-telemetry-recovery","Sin confirmar");
       }
     }
     t0=s.target;
@@ -99,7 +97,7 @@
     }
     else if(t0 && flight===16)render();
     else if(t0)root.textContent="Flight "+flight+" · Carga sin confirmar. No hay un perfil de propelentes verificado para este vuelo.";
-    else root.textContent=archive?"Operaciones finalizadas. "+s.label+".":s.label+" · Secuencia nominal detenida.";
+    else root.textContent=s.label+" · Secuencia nominal detenida.";
   }
   window.addEventListener("missionclock",update);
   window.addEventListener("gpschange",update);

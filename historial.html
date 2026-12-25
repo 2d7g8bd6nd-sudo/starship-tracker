@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><title>Historial de etapas · STARSHIP TRACKER</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./tracker.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080d16"><title>Historial de etapas · STARSHIP TRACKER</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./flight31.css"></head>
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
@@ -42,7 +42,7 @@
 <main id="main-content"><section class="section history-page">
 <div class="history-intro"><p class="eyebrow">ARCHIVO DE MISIONES</p><h1>Historial de etapas</h1>
 <p class="section-lead">Accede por separado al historial de la primera etapa Super Heavy y de la segunda etapa Starship. Cada registro corresponde a una misión; no se atribuyen números de serie que SpaceX no haya publicado.</p>
-</div><style>#replay select,#sim-rate{font:inherit;color:#fff;background:#10273b;padding:10px;border:1px solid #416079;border-radius:8px}#replay h2{font-size:clamp(1rem,3vw,1.4rem);line-height:1.45;min-height:3em;overflow-wrap:anywhere}#replay{margin-block:24px}#replay[hidden]{display:none}</style><section id="replay" class="notice" hidden aria-label="Reproducción histórica">
+</div><style>#replay select,#sim-rate{font:inherit;color:#fff;background:#10273b;padding:10px;border:1px solid #416079;border-radius:8px}#replay h2{font-size:clamp(1rem,3vw,1.4rem);line-height:1.45;min-height:3em;overflow-wrap:anywhere}#replay{margin-block:24px}#replay[hidden]{display:none}</style><section id="records" class="f31"><h2>Archivo de misiones</h2><label>Consultar <select id="flight-picker"></select></label><div id="flight-info" aria-live="polite"></div></section><section id="replay" class="notice" hidden aria-label="Reproducción histórica">
 <p class="eyebrow">ARCHIVO · SECUENCIA POR HITOS</p>
 <div style="display:flex;flex-wrap:wrap;gap:12px">
 <label>Vuelo <select id="archive-flight"></select></label>
@@ -57,4 +57,4 @@
 <section id="ships" class="history-group"><h2>Segunda etapa · Starship</h2><p class="section-lead">Evolución y resultado de la nave en cada vuelo.</p><div id="ship-history" class="vehicle-history"></div></section>
 <p class="data-note">Aviso: los nombres de las fichas describen la etapa asociada a cada vuelo. No equivalen a números de serie oficiales.</p><a class="btn secondary" href="./index.html">← Volver al centro de seguimiento</a></section></main>
 <footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
-<script src="./history.js" defer></script><script src="./nav.js" defer></script></body></html>
+<script src="./history.js" defer></script><script src="./nav.js" defer></script><script defer src="./public-data.js"></script><script defer src="./countdown.js"></script><script defer src="./flight31.js"></script></body></html>
