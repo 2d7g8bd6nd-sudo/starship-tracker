@@ -21,3 +21,6 @@
 body:has(#cameras.wide){overflow:hidden}
 #cameras.wide>p:first-of-type{display:none}
 #cameras.wide iframe{max-height:72dvh}
+#video>div{padding:.75rem;border-radius:14px;background:#07111b}
+#video [role=status]{margin:.3rem 0;font-size:.94rem;line-height:1.45}
+#video a{display:inline-flex;min-height:44px;align-items:center}

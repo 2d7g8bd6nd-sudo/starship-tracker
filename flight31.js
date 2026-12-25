@@ -146,6 +146,15 @@
    }).catch(()=>add(records,"p","Récords GPS sin verificar."));
  }
  if($("launchmode")){
+   const tools=$("operations-tools");
+   function revealTools(){
+     if(location.hash==="#operations-tools")tools.open=true;
+   }
+   window.addEventListener("hashchange",revealTools);revealTools();
+   for(const a of document.querySelectorAll('a[href="#operations-tools"]'))a.addEventListener("click",()=>tools.open=true);
+   tools.ontoggle=()=>{
+     if(!tools.open)tools.querySelector('[data-panel][aria-expanded="true"]')?.click();
+   };
    const signatures={};
    window.renderStage=(kind,v)=>{
      const key=JSON.stringify([v?.engines,v?.ch4_pct,v?.lox_pct]);

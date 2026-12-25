@@ -11,6 +11,8 @@
      if(!badge)badge=add(home,"span","");
      badge.className="unread";badge.textContent=unread.length?" ("+unread.length+")":"";return;
    }
+   const newest=rows.reduce((t,x)=>Math.max(t,x.data.at),0);
+   document.getElementById("last-notice").textContent=newest?"Último aviso recibido · "+new Date(newest).toLocaleString("es-ES"):"Sin avisos recibidos en el historial local.";
    root.replaceChildren();
    add(root,"h2","Avisos recibidos · "+unread.length+" sin leer");
    add(root,"p","Historial guardado en este dispositivo desde la activación del registro.");
@@ -25,22 +27,40 @@
      a.onclick=async e=>{e.preventDefault();await mark(item);location.assign(a.href);refresh();};
    }
  }
- const render=()=>refresh().catch(()=>{if(root)root.textContent="Historial local no disponible.";});
+ const render=()=>refresh().catch(()=>{if(root){root.textContent="Historial local no disponible.";document.getElementById("last-notice").textContent="Último aviso sin verificar."; }});
  render();navigator.serviceWorker?.addEventListener?.("message",e=>{if(e.data==="tracker-inbox")render();});
  if(!root)return;
  function expand(){if(location.hash==="#airspace")document.getElementById("airspace").open=true;}
  expand();window.addEventListener("hashchange",expand);
+ const button=document.getElementById("device-refresh");
+ let request=0;
  window.checkDevice=async()=>{
-   const out=document.getElementById("enrolled");
+   const seq=++request,out=document.getElementById("enrolled");
+   const finish=(message,active=false)=>{
+     if(seq!==request)return;
+     out.textContent=message;out.dataset.active=String(active);
+     document.getElementById("device-time").textContent="Última comprobación · "+new Date().toLocaleString("es-ES");
+     button.disabled=false;
+   };
+   button.disabled=true;
    try{
+     if(!navigator.serviceWorker||!("Notification" in window)||!("PushManager" in window))
+       return finish("Avisos no disponibles en este navegador. En iPhone, abre la app desde la pantalla de inicio.");
+     if(Notification.permission==="denied")return finish("Notificaciones bloqueadas en los ajustes de este dispositivo.");
      const reg=await navigator.serviceWorker.getRegistration();
      const sub=await reg?.pushManager?.getSubscription();
-     if(!sub||Notification.permission!=="granted"){out.textContent="Sin suscripción local activa.";return;}
+     if(!sub||Notification.permission!=="granted")return finish("Sin suscripción local activa.");
      const res=await fetch("https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/push/check",{
        method:"POST",body:JSON.stringify({endpoint:sub.endpoint}),credentials:"omit",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(7000)});
      if(!res.ok)throw Error();
-     out.textContent=(await res.json()).active?"Este dispositivo está registrado para recibir avisos.":"Este dispositivo no figura en el servidor.";
-   }catch{out.textContent="No se ha podido comprobar el registro de este dispositivo.";}
+     const {active}=await res.json();
+     if(typeof active!=="boolean")throw Error();
+     finish(active?"Avisos activos en este dispositivo.":"Este dispositivo no figura en el servidor.",active);
+   }catch{finish("Registro sin verificar. Comprueba la conexión e inténtalo de nuevo.");}
  };
+ function update(){render();window.checkDevice();}
+ button.onclick=update;
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)update();});
+ window.addEventListener("pageshow",e=>{if(e.persisted)update();});
  window.checkDevice();
 })();

@@ -189,7 +189,7 @@
  const cams=document.querySelectorAll("[data-cam]");
  const lastKnown={lab:"1_XLpEKtW8Y",rover:"inCQ49QGmqQ"};
  let selection=0,api;
- const players=new Set();
+ const players=new Map();
  function youtube(){
    if(window.YT?.Player)return Promise.resolve(window.YT);
    if(!api)api=new Promise((resolve,reject)=>{
@@ -203,11 +203,11 @@
  }
  function close(){
    selection++;
-   for(const player of players)player.destroy();
+   for(const dispose of [...players.values()])dispose();
    players.clear();$("expand").hidden=true;
    $("cameras").classList.remove("wide");
    $("expand").textContent="Ampliar";
-   $("dual").setAttribute("aria-pressed","false");
+   $("dual").setAttribute("aria-pressed","false");$("multi").setAttribute("aria-pressed","false");
    for(const b of cams)b.setAttribute("aria-pressed","false");
    $("video").replaceChildren();$("stop-cam").hidden=true;
  }
@@ -225,50 +225,101 @@
  async function openCameras(buttons){
    close();
    const current=selection;
-   $("dual").setAttribute("aria-pressed",String(buttons.length>1));
+   $("dual").setAttribute("aria-pressed",String(buttons.length===2));
+   $("multi").setAttribute("aria-pressed",String(buttons.length===cams.length));
    $("stop-cam").hidden=$("expand").hidden=false;
    for(const btn of buttons)btn.setAttribute("aria-pressed","true");
    $("video").textContent="Consultando las cámaras…";
-   let directory;
+   const directory=await cameraDirectory();
+   if(current!==selection)return;
+   $("video").replaceChildren();
+   for(const btn of buttons)showCamera(add($("video"),"div"),btn,directory,current);
+ }
+ async function cameraDirectory(){
    try{
      const res=await fetch("https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/cameras",
        {signal:AbortSignal.timeout(4500),cache:"no-store"});
-     if(res.ok)directory=(await res.json()).cameras;
+     if(res.ok)return (await res.json()).cameras;
    }catch{}
-   if(current!==selection)return;
-   $("video").replaceChildren();
-   for(const btn of buttons)showCamera(btn,directory?.[btn.dataset.cam],current,buttons);
  }
- async function showCamera(btn,id,current,buttons){
-   const out=add($("video"),"div"),key=btn.dataset.cam;
+ const videoId=id=>typeof id==="string"&&/^[\w-]{11}$/.test(id);
+ async function showCamera(out,btn,directory,current,replaced=false){
+   players.get(out)?.();
+   out.replaceChildren();
+   const key=btn.dataset.cam,live=directory?.[key],id=videoId(live)?live:lastKnown[key];
+   add(out,"strong",btn.textContent);
    const status=add(out,"p");
    status.setAttribute("role","status");
-   if(current!==selection)return;
-   if(typeof id!=="string"||!/^[\w-]{11}$/.test(id)){
-     id=lastKnown[key];
-     if(!id){status.textContent="Sin emisión verificada para "+btn.textContent;return;}
-     status.textContent="No se pudo actualizar la cámara. Se muestra el último enlace conocido.";
-   }else status.hidden=true;
    const slot=add(out,"div");
+   const active=()=>current===selection&&out.isConnected&&slot.isConnected;
+   function retry(){
+     add(slot,"button","Volver a consultar").onclick=async e=>{
+       e.currentTarget.disabled=true;
+       const fresh=await cameraDirectory();
+       if(active())showCamera(out,btn,fresh,current);
+     };
+   }
+   if(!id){status.textContent="Sin emisión verificada. Consulta el canal de Avid Space.";retry();return;}
+   status.textContent=videoId(live)?"Pulsa reproducir para iniciar el vídeo.":"Se muestra el último enlace conocido. Emisión sin verificar.";
    const f=frame(slot,"https://www.youtube-nocookie.com/embed/"+id+
      "?playsinline=1&enablejsapi=1&origin="+encodeURIComponent(location.origin),btn.textContent);
+   f.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
    const direct=add(out,"a","Abrir "+btn.textContent+" en YouTube ↗");
    direct.href="https://www.youtube.com/watch?v="+id;
    direct.target="_blank";direct.rel="noopener";
-   function unavailable(message){
-     if(current!==selection||!f.isConnected)return;
-     slot.replaceChildren();status.hidden=false;status.textContent=message;
-     add(slot,"button","Volver a consultar").onclick=()=>openCameras(buttons);
+   let timer,player,failed=false,buffering=false;
+   function dispose(){
+     clearTimeout(timer);
+     players.delete(out);
+     try{player?.destroy();}catch{}
    }
+   players.set(out,dispose);
+   async function unavailable(message){
+     if(!active()||failed)return;
+     failed=true;dispose();slot.replaceChildren();
+     status.textContent=message+" Puedes abrir YouTube o cambiar de cámara.";
+     retry();
+     if(replaced)return;
+     const fresh=await cameraDirectory();
+     if(active()&&videoId(fresh?.[key])&&fresh[key]!==id)showCamera(out,btn,fresh,current,true);
+   }
+   function warn(){
+     if(!active()||failed)return;
+     status.textContent="No se ha podido comprobar el vídeo. Si sigue en negro, ábrelo en YouTube.";
+     if(!slot.querySelector("button"))retry();
+   }
+   function watch(){
+     clearTimeout(timer);
+     timer=setTimeout(()=>unavailable("La reproducción no avanza."),12000);
+   }
+   function state(e){
+     if(!active()||failed)return;
+     if(e.data===0)return unavailable("La emisión ha terminado.");
+     if(e.data===3){if(!buffering)watch();buffering=true;status.textContent="Cargando vídeo…";return;}
+     clearTimeout(timer);
+     buffering=false;
+     if(e.data===1){
+       status.textContent="Reproduciendo";
+       slot.querySelector("button")?.remove();
+       const start=e.target?.getCurrentTime?.();
+       if(Number.isFinite(start))timer=setTimeout(()=>{
+         if(active()&&!failed&&e.target.getPlayerState?.()===1&&e.target.getCurrentTime()===start)
+           unavailable("La reproducción se ha detenido.");
+       },12000);
+     }else if(e.data===2)status.textContent="En pausa";
+     else timer=setTimeout(warn,12000);
+   }
+   timer=setTimeout(warn,12000);
    try{
      const YT=await youtube();
-     if(current!==selection)return;
-     players.add(new YT.Player(f,{events:{
-       onError:()=>unavailable("No se puede reproducir aquí. Prueba en YouTube o elige otra cámara."),
-       onStateChange:e=>{if(e.data===0)unavailable("La emisión ha terminado. Consulta si hay otra disponible.");}
-     }}));
-   }catch{ /* The iframe and direct link work independently of the control API. */ }
- };
+     if(!active()||failed)return;
+     player=new YT.Player(f,{events:{
+       onReady:()=>{if(active()&&!failed&&!buffering)clearTimeout(timer);},
+       onError:()=>unavailable("No se puede reproducir aquí."),
+       onStateChange:state
+     }});
+   }catch{warn();}
+ }
  trackerData("vehicles").then(d=>{
    $("asof").textContent="Inventario del "+d.updated_at+" · Sin seguimiento GPS de los traslados.";
    const unit=$("unit");

@@ -26,3 +26,14 @@ body.cameras-only main{padding:0;margin:0 auto}
 #flight-info>p:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 #flight-info>p:last-child a{display:inline-flex;align-items:center;min-height:44px}
 #streams>a,#manifest>strong{display:inline-block;margin:.35rem .45rem .35rem 0}
+
+#operations-tools>summary{cursor:pointer;padding:14px 0;color:#78efd6;font-weight:650;line-height:1.5}
+#operations-tools[open]>summary{margin-bottom:.6rem}
+#operations-tools,#telemetry-panel,#inbox,#push-panel,#weather{scroll-margin-top:6rem}
+@media(max-width:760px){
+ .dashboard-primary-grid #telemetry-panel{order:-1;grid-row:auto}
+ .dashboard-primary-grid .orbital-section{grid-row:auto}
+}
+#device-summary{grid-column:1/-1}
+#device-summary small,#device-summary strong{display:block;margin:.6rem 0}
+#enrolled[data-active=false]{color:#ffcb8d}

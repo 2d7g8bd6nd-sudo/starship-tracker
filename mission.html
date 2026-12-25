@@ -12,24 +12,43 @@
 <div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
 <a href="./index.html">Inicio</a>
 <a href="./explorar.html#buscador">Buscar y favoritos</a>
-<a href="./explorar.html#vehiculos">Vehículos</a>
-<a href="./historial.html">Historial de etapas</a>
+<details class="nav-group" name="destinos"><summary>Misión</summary>
 <a href="./mission.html">Vuelo en directo</a>
-<a href="./compare.html">Comparador de vuelos</a>
+<a href="./mission.html#telemetry-panel">Telemetría</a>
+<a href="./starbase.html#launch">Próximo lanzamiento</a>
+<a href="./intelligence.html">Inteligencia de misión</a>
+<a href="./explorar.html#estado">Estado del programa</a>
+<a href="./explorar.html#objetivos">Objetivos del programa</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Starbase</summary>
+<a href="./starbase.html">Starbase en directo</a>
+<a href="./starbase.html#cameras">Cámaras</a>
 <a href="./platforms.html">Plataformas de lanzamiento</a>
-<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./starbase.html#access">Cierres y restricciones</a>
+<a href="./starbase.html#weather">Meteorología</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Vehículos</summary>
+<a href="./explorar.html#vehiculos">Vehículos</a>
+<a href="./raptor.html">Raptor y Starship 3D</a>
 <a href="./explorar.html#pruebas">Pruebas</a>
+<a href="./starbase.html#yard">Movimientos</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Historial</summary>
+<a href="./historial.html#records">Archivo de vuelos</a>
+<a href="./historial.html">Historial de etapas</a>
+<a href="./explorar.html#vuelos">Vuelos y misiones</a>
+<a href="./compare.html">Comparador de vuelos</a>
+<a href="./operaciones.html">Operaciones y estadísticas</a>
+</details>
+<details class="nav-group" name="destinos"><summary>Alertas</summary>
+<a href="./alertas.html">Centro de alertas</a>
+<a href="./alertas.html#inbox">Avisos recibidos</a>
+<a href="./alertas.html#push-panel">Configurar notificaciones</a>
 <a href="./explorar.html#avisos">Avisos y documentación</a>
 <a href="./explorar.html#fuentes">Fuentes oficiales</a>
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
-<a href="./explorar.html#objetivos">Objetivos del programa</a>
-<a href="./starbase.html">Starbase en directo</a>
-<a href="./raptor.html">Raptor y Starship 3D</a>
-<a href="./operaciones.html">Operaciones y estadísticas</a>
-<a href="./intelligence.html">Inteligencia de misión</a>
-<a href="./alertas.html">Centro de alertas</a>
-<a href="./explorar.html#estado">Estado del programa</a>
+</details>
 <details><summary>Fotos de archivo y licencias</summary>
 <p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
 <a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
@@ -100,7 +119,7 @@
 </section>
 <aside class="telemetry-panel dashboard-panel" id="telemetry-panel">
   <div class="dashboard-panel-head"><div><h2>Telemetría</h2></div><span class="panel-tag" id="telemetry-connection">CONECTANDO…</span></div>
-  <nav class="flight-jumps" aria-label="Detalle de vuelo"><a href="#review">Gráficas</a><a href="#propellant-title">Propelentes</a><a href="#operations-tools">Simulacro</a></nav>
+  <nav class="flight-jumps" aria-label="Detalle de vuelo"><a href="#review">Gráficas</a><a href="#propellant-title">Propelentes</a><a href="#operations-tools">Herramientas</a></nav>
   <div class="telemetry-group"><h3>Parámetros de vuelo</h3>
     <div><span>Altitud · Ship</span><strong><span id="ship-altitude">—</span> <small>km</small></strong></div><div><span>Velocidad · Ship</span><strong><span id="ship-speed">—</span> <small>km/s</small></strong></div><div><span>Inclinación</span><strong>—</strong></div><div><span>Apogeo</span><strong>— <small>km</small></strong></div><div><span>Perigeo</span><strong>— <small>km</small></strong></div><div><span>Tiempo de misión</span><strong id="ship-mission-time">—</strong></div>
   </div>
@@ -110,7 +129,7 @@
    <details class="telemetry-diagnostics"><summary>Diagnóstico de conexión · fuentes y errores</summary><pre id="telemetry-diagnostics-output">Esperando el primer intento de conexión…</pre></details>
 </aside>
 </div>
-<section id="operations-tools" aria-label="Herramientas de misión">
+<details id="operations-tools"><summary>Herramientas · Conexiones, historial GPS y simulacro</summary>
   <div class="ops-bar">
     <strong id="health-summary" role="status">Comprobando fuentes…</strong>
     <button data-panel="health">Conexiones</button>
@@ -160,7 +179,7 @@
     <input aria-label="Progreso de la maniobra" type="range" min="0" max="1000" value="1000" id="history-time">
     <button id="history-play">Reproducir maniobra</button>
   </section>
-</section>
+</details>
 <div id="systems-view" class="f31"><h2>Motores y propelentes</h2><p>Esquema orientativo · Verde encendido, ámbar apagado, gris sin datos.</p><div class="stages31"><div id="disk-booster"></div><div id="disk-ship"></div></div></div>
 <section class="dashboard-panel" id="review">
 <div class="dashboard-panel-head"><h2>Datos por etapa</h2><button id="tv">Pantalla completa</button></div>
