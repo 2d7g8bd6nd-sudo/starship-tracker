@@ -12,7 +12,13 @@
   const trailEntities={ship:null,booster:null};
   const simulatedTrailEntities={};
   const centerButton=document.getElementById("recenter");
-  let follow=true;
+  const scaleButton=document.getElementById("scale-view");
+  let follow=true,overview=true;
+  if(scaleButton)scaleButton.onclick=()=>{
+    overview=!overview;
+    scaleButton.textContent=overview?"Acercar a las etapas":"Ver la Tierra";
+    follow=true;followView();
+  };
   function followView(){
     if(!viewer || !follow)return;
     const live=mode==="live";
@@ -20,7 +26,8 @@
     const b=live?pendingVehicles.get("booster"):pendingSimulation?.booster;
     if(!a)return;
     const dx=b?((b.lon-a.lon+540)%360-180):0,dy=b?b.lat-a.lat:0;
-    const height=Math.min(21000000,Math.max(1450000,Math.hypot(dx,dy)*155000+680000,live?a.alt*3:0));
+    const aspect=Math.max(.5,host.clientWidth/host.clientHeight||1);
+    const height=overview?Math.max(8400000,Math.min(26000000,7400000* Math.max(aspect,1/aspect)+1000000)):Math.min(21000000,Math.max(1450000,Math.hypot(dx,dy)*155000+680000,live?a.alt*3:0));
     viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(a.lon+dx/2,a.lat+dy/2,height)});
   }
   centerButton.onclick=()=>{follow=true;followView();};
@@ -72,10 +79,13 @@
       viewer.scene.screenSpaceCameraController.minimumZoomDistance=90000;
       viewer.scene.screenSpaceCameraController.maximumZoomDistance=50000000;
       centerButton.hidden=false;
+      if(scaleButton)scaleButton.hidden=false;
       const fallback=()=>{
         if(!viewer)return;
         wrap.classList.remove("cesium-ready");
         centerButton.hidden=true;
+        if(scaleButton)scaleButton.hidden=true;
+        wrap.classList.remove("loading-earth");
         viewer.useDefaultRenderLoop=false;
         const failed=viewer;
         viewer=null;syncEarth();
@@ -87,8 +97,15 @@
       viewer.resolutionScale=Math.min(1,1.5/(window.devicePixelRatio||1));
       viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(-97.156,25.997,14500000),orientation:{heading:0,pitch:-Cesium.Math.PI_OVER_TWO,roll:0}});
       wrap.classList.add("cesium-ready");
+      if(viewer.scene.globe.tileLoadProgressEvent){
+        wrap.classList.add("loading-earth");
+        const done=viewer.scene.globe.tileLoadProgressEvent.addEventListener(count=>{
+          if(count===0){wrap.classList.remove("loading-earth");done();}
+        });
+        setTimeout(()=>wrap.classList.remove("loading-earth"),15000);
+      }
       setStatus("GLOBO 3D ACTIVO · IMAGEN SATELITAL · STARBASE");
-      const resize=()=>viewer&&viewer.resize();
+      const resize=()=>{if(viewer){viewer.resize();followView();}};
       window.addEventListener("resize",resize,{passive:true});
       if(window.ResizeObserver){new ResizeObserver(resize).observe(host);}
     }catch(error){viewer=null;console.warn("[Starship Globe]",error);setStatus("Vista 2D · longitud y latitud");}

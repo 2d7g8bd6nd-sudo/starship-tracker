@@ -9,7 +9,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./operations.css">
 <script src="./public-data.js" defer></script><link rel="stylesheet" href="./tracker.css"><link rel="stylesheet" href="./base.css"></head>
-<body class="operations">
+<body class="operations starbase-page">
 <a class="skip-link" href="#main-content">Saltar al contenido principal</a><svg aria-hidden="true" style="position:absolute;width:0;height:0">
 <symbol id="logo" viewBox="0 0 56 36"><path d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></symbol>
 <symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
@@ -50,8 +50,15 @@
 </details></dialog>
 <main id="main-content">
 <div class="mast"><small>BOCA CHICA &nbsp; / &nbsp; TEXAS</small><h1>Starbase</h1>
-<nav><a href="#access">Accesos</a><a href="#cameras">Cámaras</a><a href="#map">Mapa</a><a href="#yard">Vehículos</a><a href="#regulatory">Permisos</a></nav></div>
-<section><small>PRÓXIMA MISIÓN</small><h2 id="window">Consultando SpaceX…</h2>
+<nav><a href="#cameras">Cámaras</a><a href="#map">Mapa</a><a href="#launch">Misión</a><a href="#access">Accesos</a><a href="#yard">Vehículos</a><a href="#regulatory">Permisos</a></nav></div>
+<section id="cameras"><h2>Cámaras</h2>
+<p>Avid Space · YouTube se carga al elegir una cámara.</p>
+<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="dual">Ver ambas</button> <button id="expand" hidden>Ampliar</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
+<p class="more-cams"><a target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCFwMITSkc1Fms6PoJoh1OUQ/streams">Avid Space ↗</a> <a target="_blank" rel="noopener" href="https://www.labpadre.com/">LabPadre ↗</a></p></section>
+<section id="map"><h2>Plataformas y mapa</h2><div id="places"></div><div id="local-units"></div><div id="sat" hidden></div>
+<p>Posiciones orientativas. El inventario y las imágenes pueden tener distintas fechas. La disponibilidad para lanzar requiere confirmación.</p>
+<div id="pads"></div><a href="./platforms.html">Ver todas las plataformas →</a></section>
+<section id="launch"><small>PRÓXIMA MISIÓN</small><h2 id="window">Consultando SpaceX…</h2>
 <p id="time"></p><div id="readiness"></div>
 <details><summary>Cambios del reloj en esta sesión</summary><ol id="changes"></ol></details>
 <p><a href="https://www.spacex.com/launches/">Calendario de SpaceX ↗</a></p>
@@ -61,15 +68,7 @@
 <p>Consulta los horarios y posibles revocaciones en la fuente antes de desplazarte.</p>
 <a href="https://www.starbase.texas.gov/beach-road-access">Avisos del Ayuntamiento ↗</a></section>
 <section><h2>Estado de las fuentes</h2><p id="last"></p><button id="refresh">Actualizar</button>
-<div id="health" aria-live="polite"></div><a href="./mission.html#operations-tools">Comprobar GPS →</a></section></div>
-<section id="cameras"><h2>Cámaras de Starbase</h2>
-<p>Elige una cámara de Avid Space para cargar el reproductor de YouTube.</p>
-<button data-cam="lab">Lab Cam</button> <button data-cam="rover">Rover 1</button> <button id="dual">Ver ambas</button> <button id="expand" hidden>Ampliar</button> <button id="stop-cam" hidden>Cerrar</button><div id="video"></div>
-<p><a target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCFwMITSkc1Fms6PoJoh1OUQ/streams">Directos de Avid Space ↗</a></p>
-<p><a target="_blank" rel="noopener" href="https://www.labpadre.com/">Más cámaras en LabPadre ↗</a></p></section>
-<section id="map"><h2>Complejo de Starbase</h2><div id="places"></div><div id="local-units"></div><div id="sat" hidden></div>
-<p>Ubicaciones orientativas. La imagen satelital puede ser anterior a los últimos cambios. El estado de una plataforma procede del inventario y no confirma que esté disponible para lanzar.</p>
-<div id="pads"></div><a href="./platforms.html">Ver todas las plataformas →</a></section>
+<details><summary>Disponibilidad por fuente</summary><div id="health" aria-live="polite"></div></details><a href="./mission.html#operations-tools">Comprobar GPS →</a></section></div>
 <section id="yard"><h2>Última ubicación documentada</h2><p id="asof"></p><label>Vehículo <select id="unit"></select></label><div id="movement"></div>
 <p><a href="./operaciones.html#agenda">Calendario de pruebas y movimientos →</a></p></section>
 <section id="zones"><h2>Mar y espacio aéreo</h2><div id="zones-list"></div>

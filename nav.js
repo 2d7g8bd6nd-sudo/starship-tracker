@@ -40,7 +40,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=220, version="2.2.0";
+  const build=300, version="3.0.0";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";

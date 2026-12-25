@@ -53,6 +53,8 @@ with sync_playwright() as pw:
                         expect(page.locator("#global-search-results .search-result").first).to_be_visible()
                     if path=="platforms":
                         expect(page.locator(".platform-card")).to_have_count(5)
+                        expect(page.locator("#map-reset")).to_be_hidden()
+                        expect(page.locator(".map-layer-switch")).to_be_hidden()
                     if slug.endswith("#pruebas"):
                         page.locator('button[data-kind=ship]').click()
                         expect(page.locator(".test-event[data-kind=booster]:visible")).to_have_count(0)
@@ -65,6 +67,10 @@ with sync_playwright() as pw:
                         expect(page.locator(".recovery-bars")).to_have_count(2)
                     if path=="mission":
                         expect(page.locator(".orbital-map")).to_be_visible()
+                        if width < 760:
+                            expect(page.locator(".mobile-flight a:visible")).to_have_count(4)
+                    if path=="starbase":
+                        assert page.locator("#cameras").bounding_box()["y"] < 600
                     if path=="alertas":
                         page.locator("#airspace summary").click()
                         pref=page.locator('[data-alert-pref="launches"]')

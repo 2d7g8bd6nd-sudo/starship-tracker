@@ -51,16 +51,23 @@
 </details></dialog>
 <main id="main-content" class="alerts-page">
 <section class="alerts-hero">
-<p class="eyebrow">CENTRO DE ALERTAS</p>
-<h1>Alertas <span>y avisos</span></h1>
-<p>Elige qué temas quieres priorizar en el registro de novedades. Tus preferencias se guardan en este dispositivo.</p>
+<p class="eyebrow">PREFERENCIAS</p>
+<h1>Alertas</h1>
+<nav class="flight-jumps" aria-label="Secciones de alertas"><a href="#topics">Temas</a><a href="#push-panel">Notificaciones</a><a href="#airspace">Espacio aéreo</a><a href="#news-list">Novedades</a></nav>
 <div class="alerts-status"><i></i><span id="alerts-selection-summary">Cargando tus preferencias…</span></div>
 </section>
-<details class="notice" id="airspace"><summary>Brownsville · Restricciones aéreas FAA</summary>
-<p role="status">Comprobando el listado regional…</p><ul></ul>
-<p>Solo TFR de Brownsville, Boca Chica y Starbase. Pueden corresponder a otras operaciones. La lista no confirma un lanzamiento ni sustituye la consulta completa de NOTAM.</p>
-<a href="https://tfr.faa.gov/" target="_blank" rel="noopener">Consultar FAA ↗</a> · <a href="https://www.navcen.uscg.gov/broadcast-notice-to-mariners-search?district=8" target="_blank" rel="noopener">Avisos marítimos del distrito 8 ↗</a></details>
-<script src="./airspace.js" defer></script><p class="notice" id="coverage" role="status" hidden></p>
+<section class="alerts-grid">
+<article class="alerts-panel" id="topics">
+<div class="alerts-panel-head"><div><p class="eyebrow">EN ESTA WEB</p><h2>Mis temas</h2></div><span class="pill">AUTO-GUARDADO</span></div>
+<p class="alerts-intro">Elige qué novedades ver primero.</p>
+<label class="alert-option"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l5-2 9-9 2-6-6 2-9 9z M8 11l-5 1-1 4 4-1 M13 16l-1 5-4 1 1-4 M14 8l2 2"/></svg><span><b>Vuelos y ventanas de lanzamiento</b><small>Cambios de fecha, hora, ventana y objetivos de misión.</small></span><input type="checkbox" data-alert-pref="launches" checked><i></i></label>
+<label class="alert-option"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V8q0-3 3-6 3 3 3 6v9z M9 12l-4 6v2l4-3m6-5 4 6v2l-4-3M12 19v3"/></svg><span><b>Boosters y Ships</b><small>Construcción, asignaciones, traslados y cambios de estado.</small></span><input type="checkbox" data-alert-pref="vehicles" checked><i></i></label>
+<label class="alert-option"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8"/></svg><span><b>Pruebas y ensayos</b><small>Pruebas criogénicas, estáticas, motores y campañas de ensayo.</small></span><input type="checkbox" data-alert-pref="tests" checked><i></i></label>
+<label class="alert-option"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H5V3h1m8 0v5h5m-11 4h8m-8 4h6"/></svg><span><b>FAA, FCC y documentación</b><small>Licencias, expedientes, NOTAM y avisos operativos.</small></span><input type="checkbox" data-alert-pref="documents" checked><i></i></label>
+<label class="alert-option"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M6 21V4h5v17M6 8h5m-5 5h5m0-7h9m-9 5h6m0 4v6"/></svg><span><b>Plataformas e infraestructura</b><small>Starbase, Florida y proyectos de nuevas instalaciones.</small></span><input type="checkbox" data-alert-pref="sites" checked><i></i></label>
+<div class="alerts-actions"><button class="btn secondary" id="reset-alert-prefs" type="button">Restaurar selección inicial</button></div>
+<p class="alerts-feedback" id="alerts-feedback" role="status" aria-live="polite">Estos filtros ordenan el registro sin activar notificaciones push. Actualmente predominan los documentos oficiales.</p>
+</article>
 <style>#push-panel [hidden]{display:none!important}
 #push-panel input[type=password]{max-width:100%;width:19rem;padding:.7rem;border-radius:.6rem;font:inherit;color:inherit;background:transparent;border:1px solid currentColor}
 #push-panel form,#push-panel fieldset{margin-block:1rem;min-width:0}
@@ -69,7 +76,7 @@
 #push-panel fieldset input{margin:0;width:18px;height:18px;accent-color:#52dbc5}
 #push-panel legend{padding-inline:6px;font-weight:600}
 #push-panel fieldset p{font-size:.875rem;line-height:1.55}
-#push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="notice" id="push-panel"><h2>Notificaciones push</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
+#push-panel button{margin:.35rem .15rem;white-space:normal;max-width:100%}</style><section class="notice" id="push-panel"><p class="eyebrow">EN TU DISPOSITIVO</p><h2>Notificaciones</h2><p role="status" id="push-status">Comprobando disponibilidad…</p><form id="push-login" hidden><label>Clave personal<br><input type="password" id="push-key" required autocomplete="current-password"></label>
 <button class="btn secondary">Conectar</button></form>
 <button hidden id="push-toggle" type="button" class="btn primary"></button> <fieldset id="push-choices" hidden><legend>Categorías de envío</legend>
 <label><input type="checkbox" checked value="launch"> Lanzamiento</label>
@@ -80,22 +87,16 @@
 <button hidden id="push-send" type="button" class="btn secondary">Probar aviso remoto</button>
 <button hidden id="push-remove" type="button" class="btn secondary">Desactivar avisos remotos</button>
 <button hidden id="push-close" class="btn secondary" type="button">Cerrar sesión</button> <button hidden id="push-test" class="btn secondary" type="button">Probar aviso local</button><p role="status" id="push-result"></p></section><script src="./push.js" defer></script>
-<section class="alerts-grid">
-<article class="alerts-panel">
-<div class="alerts-panel-head"><div><p class="eyebrow">TUS PREFERENCIAS</p><h2>Temas que quieres priorizar</h2></div><span class="pill">AUTO-GUARDADO</span></div>
-<p class="alerts-intro">Activa o desactiva los filtros. Se aplican automáticamente al registro disponible.</p>
-<label class="alert-option"><span><b>Vuelos y ventanas de lanzamiento</b><small>Cambios de fecha, hora, ventana y objetivos de misión.</small></span><input type="checkbox" data-alert-pref="launches" checked><i></i></label>
-<label class="alert-option"><span><b>Boosters y Ships</b><small>Construcción, asignaciones, traslados y cambios de estado.</small></span><input type="checkbox" data-alert-pref="vehicles" checked><i></i></label>
-<label class="alert-option"><span><b>Pruebas y ensayos</b><small>Pruebas criogénicas, estáticas, motores y campañas de ensayo.</small></span><input type="checkbox" data-alert-pref="tests" checked><i></i></label>
-<label class="alert-option"><span><b>FAA, FCC y documentación</b><small>Licencias, expedientes, NOTAM y avisos operativos.</small></span><input type="checkbox" data-alert-pref="documents" checked><i></i></label>
-<label class="alert-option"><span><b>Plataformas e infraestructura</b><small>Starbase, Florida y proyectos de nuevas instalaciones.</small></span><input type="checkbox" data-alert-pref="sites" checked><i></i></label>
-<div class="alerts-actions"><button class="btn secondary" id="reset-alert-prefs" type="button">Restaurar selección inicial</button></div>
-<p class="alerts-feedback" id="alerts-feedback" role="status" aria-live="polite">Los filtros solo organizan las entradas clasificadas del registro; no envían notificaciones push. Actualmente predominan los documentos oficiales.</p>
-</article>
+</section>
+<details class="notice" id="airspace"><summary>Brownsville · Restricciones aéreas FAA</summary>
+<p role="status">Comprobando el listado regional…</p><ul></ul>
+<p>Solo TFR de Brownsville, Boca Chica y Starbase. Pueden corresponder a otras operaciones. La lista no confirma un lanzamiento ni sustituye la consulta completa de NOTAM.</p>
+<a href="https://tfr.faa.gov/" target="_blank" rel="noopener">Consultar FAA ↗</a> · <a href="https://www.navcen.uscg.gov/broadcast-notice-to-mariners-search?district=8" target="_blank" rel="noopener">Avisos marítimos del distrito 8 ↗</a></details>
+<script src="./airspace.js" defer></script><p class="notice" id="coverage" role="status" hidden></p>
 <article class="alerts-panel alerts-monitor">
-<div class="alerts-panel-head"><div><p class="eyebrow">ESTADO DEL SERVICIO</p><h2>¿Está funcionando?</h2></div><span class="evidence-tag official">AUTOMÁTICO</span></div>
+<div class="alerts-panel-head"><div><p class="eyebrow">ESTADO DEL SERVICIO</p><h2>Estado de las fuentes</h2></div><span class="evidence-tag official">AUTOMÁTICO</span></div>
 <div class="monitor-indicator"><span class="monitor-pulse"></span><div><b>Comprobación programada cada 3 horas</b><small id="feed-updated">Esperando la primera actualización automática…</small></div></div>
-<p>Revisión automática cada 3 horas. Aquí puedes comprobar qué fuentes responden y cuáles tienen limitaciones.</p>
+<details class="source-detail"><summary>Ver conexiones y limitaciones</summary>
 <div id="feed-source-status" class="feed-source-status" aria-live="polite"><p class="empty-source-state">Comprobando disponibilidad de fuentes…</p></div>
 <details class="alerts-caveat"><summary>¿Por qué algunas fuentes aparecen como parciales o pendientes?</summary><p>La FAA requiere autorización técnica para el acceso automático a NMS. La consulta FCC ECFS necesita credenciales y expedientes confirmados. NAVCEN puede bloquear consultas automatizadas. Una fuente sin respuesta no significa que no haya actividad.</p></details>
 <div class="alerts-official-links">
@@ -105,9 +106,8 @@
 <a class="text-link" href="https://api2.fcc.gov/api/exp/v1.0.0/edocspublic/rss" target="_blank" rel="noopener">FCC publicaciones RSS ↗</a><a class="text-link" href="https://www.fcc.gov/ecfs/help/public_api" target="_blank" rel="noopener">FCC ECFS API ↗</a>
 <a class="text-link" href="https://www.navcen.uscg.gov/subscribe-email-rss-feeds" target="_blank" rel="noopener">USCG NAVCEN ↗</a>
 </div>
-</article>
-</section>
-<section class="alerts-panel alerts-feed">
+</details></article>
+<section class="alerts-panel alerts-feed" id="news-list">
 <div class="alerts-panel-head"><div><p class="eyebrow">ÚLTIMAS PUBLICACIONES</p><h2>Novedades detectadas</h2><p class="alerts-intro">Documentos y actualizaciones localizados por el sistema. Abre siempre la fuente original para verificar el contenido.</p></div><span class="pill" id="feed-count">CARGANDO</span></div>
 <div id="alerts-feed-list" class="alerts-feed-list"><div class="empty-alerts"><span>◎</span><h3>Cargando novedades</h3><p>Consultando el último registro automático.</p></div></div>
 </section>

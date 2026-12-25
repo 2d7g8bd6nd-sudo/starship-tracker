@@ -4,7 +4,8 @@ const code=fs.readFileSync("globe3d.js","utf8");
 const entities=[],canvas=new EventTarget(),classes=new Set(),status={},center={};
 let destroyed=false;
 const host=Object.assign(new EventTarget(),{closest:()=>({classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}})});
-const nodes={"cesium-globe":host,"globe-status":status,recenter:center};
+const scale={};
+const nodes={"scale-view":scale,"cesium-globe":host,"globe-status":status,recenter:center};
 const document={getElementById:key=>nodes[key],createElement:()=>({dataset:{}}),head:{appendChild(){}}};
 class Viewer{
  constructor(){
@@ -30,6 +31,10 @@ const visible=()=>entities.filter(e=>e.show&&e.point);
 const profile={stack:[],ship:[],booster:[]};
 g.updateSimulation({ship,booster,profile,together:true,time:0});
 assert.equal(visible().length,1);assert.equal(visible()[0].position[2],72000);
+assert.ok(g.viewer().camera.last.destination[2]>8000000);
+scale.onclick();
+assert.ok(g.viewer().camera.last.destination[2]<2000000);
+scale.onclick();
 g.updateSimulation({ship,booster,profile,together:false,time:2});
 assert.equal(visible().length,2);
 g.setMode("live");g.updateVehicle({...ship,alt:82000});

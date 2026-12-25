@@ -45,16 +45,67 @@
   <a class="sidebar-link active" href="./mission.html"><span>◉</span> Panel de misión</a>
   <a class="sidebar-link" href="#orbital-title"><span>◎</span> Seguimiento orbital</a>
   <a class="sidebar-link" href="#telemetry-panel"><span>⌁</span> Telemetría</a>
+  <a class="sidebar-link" href="#operations-tools"><span>▷</span> Simulacro y GPS</a>
   <a class="sidebar-link" href="#mission-timeline"><span>≋</span> Cronología</a>
   <a class="sidebar-link" href="./explorar.html#vehiculos"><span>◇</span> Vehículos</a>
   <a class="sidebar-link" href="./platforms.html"><span>⌖</span> Plataformas</a>
   <div class="sidebar-bottom"><span class="network-dot"></span><div><b>Conexión de datos</b><small>Sin telemetría externa</small></div></div>
 </aside>
 <div class="mission-workspace">
-<section class="mission-hero dashboard-hero"><div><p class="eyebrow">SEGUIMIENTO DE VUELO</p><h1>Mission Control</h1><p class="intro">Centro de seguimiento de vuelo, dinámica orbital y estado de misión.</p></div><div class="mission-topline"><span class="mission-status"><i></i> SEGUIMIENTO OPERATIVO</span><span id="mission-clock">--:--:-- UTC</span></div></section>
+<nav class="mobile-flight" aria-label="Secciones de vuelo"><a href="#orbital-title">Órbita</a><a href="#telemetry-panel">Datos</a><a href="#operations-tools">Ensayo y GPS</a><a href="#mission-timeline">Hitos</a></nav>
+<section class="mission-hero dashboard-hero"><div><p class="eyebrow">CENTRO DE VUELO</p><h1>Mission Control</h1></div><div class="mission-topline"><span id="mission-clock">--:--:-- UTC</span></div></section>
 <section class="mission-console dashboard-console">
 <div class="mission-summary"><div><p class="eyebrow">MISIÓN SELECCIONADA</p><h2>STARSHIP FLIGHT 16</h2><p>Super Heavy · Starship</p></div><div class="mission-window"><small>FECHA OBJETIVO PUBLICADA</small><strong id="mission-target-date">Consultando SpaceX</strong><small id="mission-target-window">T-0 oficial pendiente</small></div></div>
 <div class="mission-alert"><b><span>!</span> DATOS DE VUELO NO CONECTADOS</b><p>El panel presenta una visualización conceptual. No recibe telemetría ni posiciones reales de SpaceX; los estados solo se actualizarán cuando exista una fuente verificable.</p></div>
+<div class="dashboard-primary-grid">
+<section class="orbital-section" aria-labelledby="orbital-title">
+  <div class="timeline-heading"><div><h2 id="orbital-title">Seguimiento orbital</h2></div><span class="simulation-badge">Simulación</span></div>
+  <div class="orbital-console">
+    <div class="orbital-map-head"><span><i></i> STARSHIP FLIGHT 16</span><span>SIMULACIÓN</span></div>
+    <div class="orbital-map-wrap cesium-globe-wrap"><div id="cesium-globe" class="cesium-globe" role="img" aria-label="Globo terrestre 3D con imágenes satelitales y seguimiento de las etapas Starship"></div>
+      <canvas id="earth-lite" width="900" height="510" tabindex="0" aria-label="Globo terrestre. Arrastra o usa las flechas para girar."></canvas><small class="earth-credit">Imágenes de Esri, Maxar, Earthstar Geographics y colaboradores</small>
+      <svg class="orbital-map" viewBox="0 0 900 440" role="img" aria-labelledby="orbital-svg-title orbital-svg-desc">
+<title id="orbital-svg-title">Posición en longitud y latitud</title><desc id="orbital-svg-desc">Modelo simulado</desc>
+<defs><pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse" x="30" y="10"><path d="M70 0H0V70" fill="none" stroke="#324960" stroke-width="2"/></pattern></defs>
+<rect x="30" y="10" width="840" height="420" fill="url(#grid)" stroke="#48607a"/>
+<path d="M30 220h840M450 10v420" stroke="#68849c" stroke-dasharray="6 6"/>
+<g fill="#a3b8c9" font-size="22"><text x="40" y="42">90° N</text><text x="40" y="211">0°</text><text x="40" y="417">180° O</text><text x="780" y="417">180° E</text></g>
+<g id="stack-marker" class="vehicle-marker"><circle r="10" fill="#fff" stroke="#70d7c1"/></g>
+<g id="booster-marker" class="vehicle-marker booster-marker"><circle r="12"/></g>
+<g id="ship-marker" class="vehicle-marker ship-marker"><circle r="7"/></g>
+<g class="map-legend"></g>
+</svg>
+    </div>
+    <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="earth-toggle" type="button" hidden>Mapa 2D</button><button id="scale-view" type="button" hidden>Acercar a las etapas</button><button id="recenter" type="button" hidden>Recentrar</button></div>
+    <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
+    <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
+      <button type="button" class="orbital-stage active" data-orbital-stage="0">Ascenso</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="1">Separación</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="2">Retorno</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="3">Vuelo Ship</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="4">Reentrada</button>
+      <button type="button" class="orbital-stage" data-orbital-stage="5">Fin del modelo</button>
+    </div>
+    <div class="orbital-readout">
+      <div class="orbital-readout-main"><p class="eyebrow" id="orbital-phase-label">FASE 01 · ASCENSO</p><h3 id="orbital-phase-title">Ascenso con etapas acopladas</h3><p id="orbital-phase-description">Super Heavy y Starship ascienden como un único conjunto hasta el hot staging.</p></div>
+      <div class="orbital-readout-units"><div><span>BOOSTER</span><strong id="booster-position">CONJUNTO ACOPLADO</strong></div><div><span>SHIP</span><strong id="ship-position">CONJUNTO ACOPLADO</strong></div></div><details class="orbit-detail"><summary>Magnitudes simuladas</summary><div class="simulation-metrics"><div><span>ALTITUD SHIP</span><strong id="sim-ship-altitude">—</strong></div><div><span>VELOCIDAD SHIP</span><strong id="sim-ship-speed">—</strong></div><div><span>RANGO SHIP · STARBASE</span><strong id="sim-ship-distance">—</strong></div><div><span>ALTITUD BOOSTER</span><strong id="sim-booster-altitude">—</strong></div><div><span>VELOCIDAD BOOSTER</span><strong id="sim-booster-speed">—</strong></div><div><span>RANGO BOOSTER · STARBASE</span><strong id="sim-booster-distance">—</strong></div><div><span>TIEMPO DE MISIÓN</span><strong id="sim-mission-time">T+00:00</strong></div><div><span>POSICIÓN SHIP</span><strong id="sim-ship-coords">—</strong></div><div><span>POSICIÓN BOOSTER</span><strong id="sim-booster-coords">—</strong></div></div></details>
+    </div>
+  </div>
+  <p class="orbital-disclaimer">Simulación educativa con tiempo y trayectorias aproximados. Las muestras GPS recientes sustituyen el modelo automáticamente.</p>
+</section>
+<aside class="telemetry-panel dashboard-panel" id="telemetry-panel">
+  <div class="dashboard-panel-head"><div><h2>Telemetría</h2></div><span class="panel-tag" id="telemetry-connection">CONECTANDO…</span></div>
+  <nav class="flight-jumps" aria-label="Detalle de vuelo"><a href="#review">Gráficas</a><a href="#propellant-title">Propelentes</a><a href="#operations-tools">Simulacro</a></nav>
+  <div class="telemetry-group"><h3>Parámetros de vuelo</h3>
+    <div><span>Altitud · Ship</span><strong><span id="ship-altitude">—</span> <small>km</small></strong></div><div><span>Velocidad · Ship</span><strong><span id="ship-speed">—</span> <small>km/s</small></strong></div><div><span>Inclinación</span><strong>—</strong></div><div><span>Apogeo</span><strong>— <small>km</small></strong></div><div><span>Perigeo</span><strong>— <small>km</small></strong></div><div><span>Tiempo de misión</span><strong id="ship-mission-time">—</strong></div>
+  </div>
+  <div class="telemetry-group"><h3>Super Heavy</h3><div><span>Estado</span><strong id="booster-telemetry-state" class="pending-value">Esperando señal</strong></div><div><span>Altitud</span><strong id="booster-telemetry-altitude">—</strong></div><div><span>Velocidad</span><strong id="booster-telemetry-speed">—</strong></div><div><span>Posición</span><strong id="booster-telemetry-position">Sin datos</strong></div><div><span>Recuperación</span><strong id="booster-telemetry-recovery">Por confirmar</strong></div></div>
+  <div class="telemetry-group"><h3>Starship</h3><div><span>Estado</span><strong id="ship-telemetry-state" class="pending-value">Esperando señal</strong></div><div><span>Altitud</span><strong id="ship-telemetry-altitude">—</strong></div><div><span>Velocidad</span><strong id="ship-telemetry-speed">—</strong></div><div><span>Posición</span><strong id="ship-telemetry-position">Sin datos</strong></div><div><span>Recuperación</span><strong id="ship-telemetry-recovery">Por confirmar</strong></div></div>
+  <p class="telemetry-footnote">Conectando con el feed público de SpaceX. Las cifras solo aparecerán cuando llegue una muestra GPS real.</p>
+   <details class="telemetry-diagnostics"><summary>Diagnóstico de conexión · fuentes y errores</summary><pre id="telemetry-diagnostics-output">Esperando el primer intento de conexión…</pre></details>
+</aside>
+</div>
 <section id="operations-tools" aria-label="Herramientas de misión">
   <div class="ops-bar">
     <strong id="health-summary" role="status">Comprobando fuentes…</strong>
@@ -118,55 +169,6 @@
 <form id="video-form"><label>URL de YouTube de la emisión <input type="url" required id="video-url"></label> <button>Ver aquí</button></form><div id="video-box"></div></details>
 </section>
 <section class="dashboard-panel propellant-panel" aria-labelledby="propellant-title"><div class="dashboard-panel-head"><div><p class="eyebrow">GROUND OPERATIONS · COUNTDOWN</p><h2 id="propellant-title">Carga de propelentes y secuencia de lanzamiento</h2></div><span class="panel-tag">SECUENCIA NOMINAL</span></div><div id="propellant-sequence" aria-live="polite"><div class="ops-feed-state">Conectando con la secuencia oficial…</div></div></section>
-<div class="dashboard-primary-grid">
-<section class="orbital-section" aria-labelledby="orbital-title">
-  <div class="timeline-heading"><div><p class="eyebrow">MISSION CONTROL</p><h2 id="orbital-title">Seguimiento orbital</h2></div><span class="simulation-badge">Simulación</span></div>
-  <div class="orbital-console">
-    <div class="orbital-map-head"><span><i></i> STARSHIP FLIGHT 16</span><span>SIMULACIÓN</span></div>
-    <div class="orbital-map-wrap cesium-globe-wrap"><div id="cesium-globe" class="cesium-globe" role="img" aria-label="Globo terrestre 3D con imágenes satelitales y seguimiento de las etapas Starship"></div>
-      <canvas id="earth-lite" width="900" height="510" tabindex="0" aria-label="Globo terrestre. Arrastra o usa las flechas para girar."></canvas><small class="earth-credit">Imágenes de Esri, Maxar, Earthstar Geographics y colaboradores</small>
-      <svg class="orbital-map" viewBox="0 0 900 440" role="img" aria-labelledby="orbital-svg-title orbital-svg-desc">
-<title id="orbital-svg-title">Posición en longitud y latitud</title><desc id="orbital-svg-desc">Modelo simulado</desc>
-<defs><pattern id="grid" width="70" height="70" patternUnits="userSpaceOnUse" x="30" y="10"><path d="M70 0H0V70" fill="none" stroke="#324960" stroke-width="2"/></pattern></defs>
-<rect x="30" y="10" width="840" height="420" fill="url(#grid)" stroke="#48607a"/>
-<path d="M30 220h840M450 10v420" stroke="#68849c" stroke-dasharray="6 6"/>
-<g fill="#a3b8c9" font-size="22"><text x="40" y="42">90° N</text><text x="40" y="211">0°</text><text x="40" y="417">180° O</text><text x="780" y="417">180° E</text></g>
-<g id="stack-marker" class="vehicle-marker"><circle r="10" fill="#fff" stroke="#70d7c1"/></g>
-<g id="booster-marker" class="vehicle-marker booster-marker"><circle r="12"/></g>
-<g id="ship-marker" class="vehicle-marker ship-marker"><circle r="7"/></g>
-<g class="map-legend"></g>
-</svg>
-    </div>
-    <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="earth-toggle" type="button" hidden>Mapa 2D</button><button id="recenter" type="button" hidden>Recentrar</button></div>
-    <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
-    <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
-      <button type="button" class="orbital-stage active" data-orbital-stage="0">Ascenso</button>
-      <button type="button" class="orbital-stage" data-orbital-stage="1">Separación</button>
-      <button type="button" class="orbital-stage" data-orbital-stage="2">Retorno</button>
-      <button type="button" class="orbital-stage" data-orbital-stage="3">Vuelo Ship</button>
-      <button type="button" class="orbital-stage" data-orbital-stage="4">Reentrada</button>
-      <button type="button" class="orbital-stage" data-orbital-stage="5">Fin del modelo</button>
-    </div>
-    <div class="orbital-readout">
-      <div class="orbital-readout-main"><p class="eyebrow" id="orbital-phase-label">FASE 01 · ASCENSO</p><h3 id="orbital-phase-title">Ascenso con etapas acopladas</h3><p id="orbital-phase-description">Super Heavy y Starship ascienden como un único conjunto hasta el hot staging.</p></div>
-      <div class="orbital-readout-units"><div><span>BOOSTER</span><strong id="booster-position">CONJUNTO ACOPLADO</strong></div><div><span>SHIP</span><strong id="ship-position">CONJUNTO ACOPLADO</strong></div></div><details class="orbit-detail"><summary>Magnitudes simuladas</summary><div class="simulation-metrics"><div><span>ALTITUD SHIP</span><strong id="sim-ship-altitude">—</strong></div><div><span>VELOCIDAD SHIP</span><strong id="sim-ship-speed">—</strong></div><div><span>RANGO SHIP · STARBASE</span><strong id="sim-ship-distance">—</strong></div><div><span>ALTITUD BOOSTER</span><strong id="sim-booster-altitude">—</strong></div><div><span>VELOCIDAD BOOSTER</span><strong id="sim-booster-speed">—</strong></div><div><span>RANGO BOOSTER · STARBASE</span><strong id="sim-booster-distance">—</strong></div><div><span>TIEMPO DE MISIÓN</span><strong id="sim-mission-time">T+00:00</strong></div><div><span>POSICIÓN SHIP</span><strong id="sim-ship-coords">—</strong></div><div><span>POSICIÓN BOOSTER</span><strong id="sim-booster-coords">—</strong></div></div></details>
-    </div>
-  </div>
-  <p class="orbital-disclaimer">Simulación educativa con tiempo y trayectorias aproximados. Las muestras GPS recientes sustituyen el modelo automáticamente.</p>
-</section>
-<aside class="telemetry-panel dashboard-panel" id="telemetry-panel">
-  <div class="dashboard-panel-head"><div><p class="eyebrow">FLIGHT DATA</p><h2>Telemetría</h2></div><span class="panel-tag" id="telemetry-connection">CONECTANDO…</span></div>
-  <div class="telemetry-tabs"><span class="selected">General</span><span>Actitud</span><span>Sistemas</span></div>
-  <div class="telemetry-group"><h3>Parámetros de vuelo</h3>
-    <div><span>Altitud · Ship</span><strong><span id="ship-altitude">—</span> <small>km</small></strong></div><div><span>Velocidad · Ship</span><strong><span id="ship-speed">—</span> <small>km/s</small></strong></div><div><span>Inclinación</span><strong>—</strong></div><div><span>Apogeo</span><strong>— <small>km</small></strong></div><div><span>Perigeo</span><strong>— <small>km</small></strong></div><div><span>Tiempo de misión</span><strong id="ship-mission-time">—</strong></div>
-  </div>
-  <div class="telemetry-group"><h3>Super Heavy</h3><div><span>Estado</span><strong id="booster-telemetry-state" class="pending-value">Esperando señal</strong></div><div><span>Altitud</span><strong id="booster-telemetry-altitude">—</strong></div><div><span>Velocidad</span><strong id="booster-telemetry-speed">—</strong></div><div><span>Posición</span><strong id="booster-telemetry-position">Sin datos</strong></div><div><span>Recuperación</span><strong id="booster-telemetry-recovery">Por confirmar</strong></div></div>
-  <div class="telemetry-group"><h3>Starship</h3><div><span>Estado</span><strong id="ship-telemetry-state" class="pending-value">Esperando señal</strong></div><div><span>Altitud</span><strong id="ship-telemetry-altitude">—</strong></div><div><span>Velocidad</span><strong id="ship-telemetry-speed">—</strong></div><div><span>Posición</span><strong id="ship-telemetry-position">Sin datos</strong></div><div><span>Recuperación</span><strong id="ship-telemetry-recovery">Por confirmar</strong></div></div>
-  <p class="telemetry-footnote">Conectando con el feed público de SpaceX. Las cifras solo aparecerán cuando llegue una muestra GPS real.</p>
-   <details class="telemetry-diagnostics"><summary>Diagnóstico de conexión · fuentes y errores</summary><pre id="telemetry-diagnostics-output">Esperando el primer intento de conexión…</pre></details>
-</aside>
-</div>
 <div class="mission-metrics dashboard-metrics"><article><small>ESTADO DE MISIÓN</small><strong id="mission-state">CONSULTANDO</strong></article><article><small>ÚLTIMO EVENTO VERIFICADO</small><strong id="last-event">Sin eventos</strong></article><article><small>FUENTE DE SEGUIMIENTO</small><strong>SpaceX · pendiente</strong></article></div>
 <div class="dashboard-lower-grid">
   <section class="dashboard-panel upcoming-panel"><div class="dashboard-panel-head"><div><p class="eyebrow">MISSION SEQUENCE</p><h2>Próximos hitos</h2></div><span class="panel-tag">PREVISTOS</span></div>
@@ -201,4 +203,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./ship3d.js" defer></script><script src="./rehearsal.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=20261222-4" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=220" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./ship3d.js" defer></script><script src="./rehearsal.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=300" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=220" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script></body></html>

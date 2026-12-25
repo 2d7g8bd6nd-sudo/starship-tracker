@@ -178,3 +178,146 @@ body .skip-link:focus{position:fixed;top:8px;left:8px;background:var(--panel);pa
 .day body{--bg:#edf4f8;--panel:#fff;--line:#c9d6e0;--text:#112336;--muted:#41556b;--accent:#006856;--mint:#006856;background:var(--bg);color:var(--text)}
 .day body :is(.tracker-header,#site-menu,#review,.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading,.mission-topline,.mission-sidebar,.alert-feed-item,.vehicle,.test-event,.hero,.orbital-display,.mission-console,.dashboard-panel,.orbital-console,.ops-panel,.mission-column,.compare-select-card,.compare-method,.intel-panel,.intel-stat,.alerts-panel,.alerts-feed,.platform-map-section,.platform-card,.platform-overview article,.notice,.flight-card,.vehicle-history-card,.generation-card,.assignment-card,.history-entry-link,.vehicle-test-card,.stage-card,.stats-pair article,.timeline-pair article){--bg:#060b11;--panel:#0d1722;--line:#253442;--text:white;--muted:#acbccb;--accent:#79f1d4;--mint:#79f1d4;background-color:#0d1722;color:#fff}
 .day .operations main :is(button,select,label){color:#112336}
+
+/* Interiores 3.0. El índice conserva su propia hoja de estilos. */
+body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading),
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading,
+body.operations main>:is(.intro,.mast){
+  position:relative;isolation:isolate;overflow:hidden;border:0;border-bottom:1px solid #314356;border-radius:0;
+  background:#07101b;color:#f5f9ff;margin:0 0 24px;padding:clamp(24px,3.8vw,60px) clamp(18px,3vw,48px);
+}
+body main :is(.platform-hero,.compare-hero,.alerts-hero,.history-intro,.intel-hero,.dashboard-hero,.vehicle-detail-heading)::before,
+body.home-page main :is(#vehiculos,#vuelos,#pruebas,#buscador)>.heading::before,
+body.operations main>:is(.intro,.mast)::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:linear-gradient(90deg,#07101b 3%,#07101bf2 24%,#07101b66 63%,transparent),linear-gradient(0deg,#020810aa,transparent 58%),var(--art) 50% var(--pos)/cover no-repeat;
+  width:100%;mask-image:none;opacity:1
+}
+body.operations .mast{--art:url('./photos/booster.jpg');--pos:40%}
+body.starbase-page .mast{--art:url('./photos/tower.jpg');--pos:22%}
+body.operations main>.intro{--art:url('./photos/ship.jpg');--pos:35%}
+body main :is(.mast,.intro,.alerts-hero,.dashboard-hero,.compare-hero,.intel-hero,.platform-hero,.history-intro,.vehicle-detail-heading) :is(.eyebrow,small){color:#79f1d4;letter-spacing:.13em;font-weight:700;font-size:11px}
+body.operations main>:is(.mast,.intro) h1{font-size:clamp(38px,5.6vw,76px);line-height:1.04;letter-spacing:-.06em;margin:10px 0 18px}
+body main :is(.mast,.intro,.alerts-hero) nav,body main .flight-jumps{display:flex;flex-wrap:wrap;gap:0 19px;align-items:center}
+body main :is(.mast,.intro,.alerts-hero) nav a,body main .flight-jumps a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-size:14px;color:#eff7ff;font-weight:600}
+body main :is(.mast,.intro,.alerts-hero) nav a:hover,body main .flight-jumps a:hover{text-decoration:underline;text-underline-offset:6px;color:#79f1d4}
+body main p:is(.intro,.section-lead){max-width:60ch}
+body main :is(.history-intro,.intel-hero,.platform-hero,.compare-hero) :is(.intro,.section-lead){color:#d8e6f2}
+body main :is(button,input,select,a,summary):focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+body main :is(button,select,summary){cursor:pointer}
+body main :is(h2,h3){line-height:1.2}
+body main summary{padding-block:12px}
+body.operations main>section:not(.wide),body.operations main>.columns>section,
+body main :is(.platform-map-section,.compare-method,.intel-panel,.dashboard-panel,.mission-console),
+body.alerts-redesign .alerts-page :is(.alerts-panel,#push-panel,#airspace){
+  border-radius:0;border:0;border-top:1px solid var(--line);box-shadow:none;background:transparent;
+  padding:clamp(18px,2.4vw,36px) 0;margin-block:0;min-width:0
+}
+body.operations main .columns{column-gap:clamp(24px,4vw,60px)}
+body.operations main section h2,body.alerts-redesign main .alerts-panel h2,body.alerts-redesign #push-panel h2{font-size:clamp(23px,2.15vw,34px);letter-spacing:-.04em}
+body.operations main section a{font-size:15px;text-underline-offset:4px;text-decoration-thickness:1px}
+body.operations main section button,body.alerts-redesign main .btn.secondary{border-radius:10px;min-height:44px;font-size:14px;font-weight:600;line-height:1.3}
+body.alerts-redesign main .btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:14px}
+body.starbase-page #cameras:not(.wide){padding-top:0;border:0}
+body.starbase-page #cameras :is(h2,p){margin:0 0 12px}
+body.starbase-page #cameras .more-cams{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0 0}
+body.starbase-page #cameras #dual{background:var(--mint);color:var(--bg);font-weight:700}
+body.starbase-page #cameras:has([data-cam][aria-pressed=true]) #dual[aria-pressed=false]{background:var(--bg);color:var(--text)}
+body.starbase-page #cameras button,body.starbase-page #places button{padding:10px 14px;font-size:15px}
+body.starbase-page #map #pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));column-gap:32px}
+body.starbase-page #pads article b{font-size:19px;letter-spacing:-.025em}
+body.starbase-page #pads article p{margin:6px 0 0}
+body.starbase-page #readiness article{grid-template-columns:1fr 1.5fr;align-items:center}
+body.starbase-page #readiness article b{font-size:15px}
+body.starbase-page #readiness article small{font-size:14px}
+body.starbase-page #health article{gap:16px}
+body.starbase-page #health article small{font-size:13px}
+body.starbase-page #health article b{font-size:15px}
+/* La zona de seguimiento se ve antes que los controles de archivo. */
+body.mission-dashboard-body main .dashboard-hero{margin:0;padding:24px clamp(16px,2.5vw,36px);gap:10px}
+body.mission-dashboard-body main .mission-topline{padding:0;background:transparent;border:0}
+body.mission-dashboard-body #mission-clock{font:600 13px ui-monospace,monospace;color:#e3eff7}
+body.mission-dashboard-body main .dashboard-hero h1{margin:5px 0;font-size:clamp(33px,4vw,60px)}
+body.mission-dashboard-body main .mission-console{padding:0;border:0}
+body.mission-dashboard-body .dashboard-console .mission-summary{display:flex;align-items:center;justify-content:space-between;flex-flow:row wrap;background:none;border:0;box-shadow:none;gap:10px;padding:18px 0;margin:0}
+body.mission-dashboard-body .mission-summary h2{font-size:clamp(18px,1.8vw,28px);margin:0 0 5px}
+body.mission-dashboard-body .mission-summary .eyebrow{display:none}
+body.mission-dashboard-body .mission-summary .mission-window{text-align:left}
+body.mission-dashboard-body .mission-summary .mission-window strong{font-size:16px}
+body.mission-dashboard-body main .mission-alert{background:none;border:0;border-left:2px solid #e6b45e;border-radius:0;padding:4px 12px;margin:0 0 18px;font-size:14px;line-height:1.5}
+body.has-live-telemetry main .mission-alert{border-color:var(--mint)}
+body.mission-dashboard-body .dashboard-primary-grid{align-items:start;gap:clamp(18px,2vw,32px)}
+body.mission-dashboard-body .dashboard-primary-grid .orbital-console{background:#050c14;border:1px solid #23394d;border-radius:14px}
+body.mission-dashboard-body .dashboard-primary-grid .orbital-section{padding:0;border:0;background:transparent}
+body.mission-dashboard-body .dashboard-primary-grid .orbital-disclaimer{font-size:13px;line-height:1.5}
+body.mission-dashboard-body #telemetry-panel{padding-top:12px}
+body.mission-dashboard-body #telemetry-panel .flight-jumps a{color:var(--mint);font-size:13px}
+body.mission-dashboard-body #telemetry-panel .telemetry-group :is(strong,span){font-size:13px;line-height:1.45}
+body.mission-dashboard-body #telemetry-panel .telemetry-group h3{font-size:17px}
+body.mission-dashboard-body #telemetry-panel .telemetry-footnote{font-size:13px;line-height:1.5}
+body.mission-dashboard-body .dashboard-primary-grid .orbital-stage{min-height:44px;font-size:13px}
+body.mission-dashboard-body .mission-sidebar .sidebar-link{font-size:13px;min-height:44px}
+body.mission-dashboard-body #operations-tools{background:var(--panel);border-radius:12px}
+body.mission-dashboard-body .simulation-badge{white-space:normal;line-height:1.4}
+/* Los temas afectan a la lectura. Los permisos del dispositivo se ajustan aparte. */
+body.alerts-redesign .alerts-page .alerts-hero{padding-block:clamp(22px,3.1vw,48px);margin-bottom:20px}
+body.alerts-redesign .alerts-page .alerts-hero .alerts-status{background:none;padding:0;border:0;color:#79f1d4;font-size:14px;line-height:1.5}
+body.alerts-redesign .alerts-page .alerts-hero .alerts-status i{background:#79f1d4;box-shadow:none}
+body.alerts-redesign .alerts-grid{gap:clamp(20px,5vw,72px);align-items:start;margin:0}
+body.alerts-redesign .alerts-page .alerts-panel-head{align-items:center;flex-wrap:wrap;gap:8px}
+body.alerts-redesign #topics .pill{font-size:10px;color:var(--mint);border:0;background:none;padding:0}
+body.alerts-redesign #topics .alert-option{display:grid;grid-template-columns:24px minmax(0,1fr) 44px;gap:14px;align-items:center;padding:17px 0;border-color:var(--line)}
+#topics .alert-option svg{width:24px;fill:none;stroke:var(--mint);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#topics .alert-option b{font-size:16px;line-height:1.3}
+#topics .alert-option small{font-size:13px;line-height:1.45;color:var(--muted)}
+#topics .alert-option i{width:44px;height:26px;background:#354656}
+#topics .alert-option i:after{width:20px;height:20px;left:3px;top:3px}
+#topics .alert-option input:checked+i{background:var(--mint)}
+#topics .alert-option input:checked+i:after{transform:translateX(18px);background:#05141d}
+body.alerts-redesign #push-panel{display:block;color:var(--text);overflow-wrap:anywhere}
+body.alerts-redesign #push-panel p:not(.eyebrow),body.alerts-redesign #topics p:not(.eyebrow){font-size:14px;line-height:1.55;color:var(--muted)}
+body.alerts-redesign #push-panel input[type=password]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px;color:var(--text);min-height:46px;padding:10px}
+body.alerts-redesign main .source-detail summary{font-size:15px;color:var(--mint);font-weight:600}
+body.alerts-redesign .alerts-page .feed-source-row{background:none;border:none;border-top:1px solid var(--line);border-radius:0}
+body.alerts-redesign .alerts-page .alert-feed-item{border-radius:0;background:none;border:none;border-top:1px solid var(--line)}
+@media(max-width:760px){
+ body main :is(.dashboard-hero,.platform-hero,.compare-hero,.history-intro,.alerts-hero,.intel-hero,.vehicle-detail-heading,.mast,.intro)::before{background-position:center,center,60% var(--pos)}
+ body.mission-dashboard-body .mission-sidebar{padding:6px 12px}
+ body.mission-dashboard-body .mission-workspace{padding-top:6px}
+ body.mission-dashboard-body main .dashboard-hero{padding-block:16px;gap:6px}
+ body.mission-dashboard-body .mission-summary p:not(.eyebrow),body.mission-dashboard-body .mission-window small{font-size:11px}
+ body.mission-dashboard-body .dashboard-console .mission-summary{padding:14px 0}
+ body.alerts-redesign .alerts-page .alerts-grid{grid-template-columns:minmax(0,1fr);gap:4px}
+ body.alerts-redesign #topics .alert-option{gap:10px}
+ body.operations main>:is(.mast,.intro) nav,body.alerts-redesign .alerts-hero .flight-jumps{gap:0 14px}
+ body.operations main>:is(.mast,.intro) nav a,body.alerts-redesign .alerts-hero .flight-jumps a{font-size:14px}
+ body.operations main section button{margin:3px 1px}
+ body main :is(input,select,textarea):not([type=checkbox],[type=radio],[type=range]){font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes tracker-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+ body main :is(.mast,.dashboard-hero,.alerts-hero,.history-intro,.intel-hero,.compare-hero,.platform-hero),body main details[open]>:not(summary){animation:tracker-in .25s ease-out}
+ body main :is(button,a,.alert-option i:after){transition:background-color .18s,color .18s,transform .18s,border-color .18s}
+ body main button:active:not(:disabled){transform:scale(.97)}
+}
+body.starbase-page #places{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.starbase-page #places a{margin-inline:6px}
+body.starbase-page #places button{margin:0}
+body main .map-frame:has(.map-offline){height:auto;min-height:0}
+body main #launch-sites-map.map-offline{height:auto;min-height:0;position:static;padding:24px;color:var(--muted);background:var(--panel);line-height:1.55}
+body main .map-frame:has(.map-offline) .map-layer-switch,body main #map-reset[hidden],.mobile-flight{display:none}
+body main .dashboard-hero::before{--pos:61%}
+@media(max-width:760px){
+ body.mission-dashboard-body main .mission-sidebar{display:none}
+ body.mission-dashboard-body main .mobile-flight{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ .mobile-flight a{display:inline-flex;min-height:44px;align-items:center;color:var(--mint);font-size:clamp(12px,3.55vw,15px);font-weight:600;text-decoration:none}
+ body main :is(.platform-hero,.compare-hero,.history-intro,.intel-hero,.alerts-hero,.mast,.intro)::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#020815a6,transparent);z-index:-1;pointer-events:none}
+}
+.cesium-globe-wrap.loading-earth::after{
+ content:"Cargando imágenes de la Tierra…";position:absolute;inset:12px auto auto 12px;
+ background:#04101fdf;border:1px solid #2e4454;border-radius:8px;
+ font-size:12px;color:#dcf7ff;padding:8px 12px;pointer-events:none;z-index:3
+}
+body.mission-dashboard-body .orbital-console a{color:var(--mint);text-underline-offset:4px}
+body.mission-dashboard-body .orbit-info{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body.mission-dashboard-body #globe-status{flex:1 1 190px}

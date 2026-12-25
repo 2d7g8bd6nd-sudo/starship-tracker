@@ -22,7 +22,11 @@ function card(p){const photo=platformPhotos[p.id];return '<article id="platform-
 function render(filter="all"){const visible=platforms.filter(p=>filter==="all"||p.status===filter);list.innerHTML=visible.map(card).join("");for(const key of ["operational","repair","building","planned"])document.querySelector("#count-"+key).textContent=platforms.filter(p=>p.status===key).length;}
 buttons.forEach(b=>b.addEventListener("click",()=>{buttons.forEach(x=>x.classList.toggle("active",x===b));render(b.dataset.status);filterMap(b.dataset.status)}));
 let launchMap;const markers={};let streetLayer,satelliteLayer;
-function initMap(){const el=document.getElementById("launch-sites-map");if(!el||!window.L){if(el)el.textContent="No se ha podido cargar el mapa. Comprueba tu conexión.";return;}
+function initMap(){const el=document.getElementById("launch-sites-map");if(!el||!window.L){if(el){
+  el.textContent="Mapa sin conexión. Puedes consultar las fichas de las plataformas más abajo.";
+  el.classList.add("map-offline");
+  document.getElementById("map-reset").hidden=true;
+}return;}
 launchMap=L.map(el,{scrollWheelZoom:false}).setView([28.1,-87.5],4);
 streetLayer=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});satelliteLayer=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,maxNativeZoom:19,attribution:'Tiles &copy; Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});streetLayer.addTo(launchMap);
 platforms.forEach(p=>{const icon=L.divIcon({className:"launch-marker-wrap",html:'<span class="launch-marker '+p.status+'"></span>',iconSize:[22,22],iconAnchor:[11,11]});const m=L.marker([p.lat,p.lng],{icon}).addTo(launchMap);m.bindPopup('<div class="launch-popup"><b>'+p.name+'</b><span class="popup-status '+p.status+'">'+p.statusLabel+'</span><p>'+p.region+'</p><small>'+p.coordNote+'</small><br><button type="button" data-platform="'+p.id+'">Ver ficha</button></div>');m.on("popupopen",e=>{const btn=e.popup.getElement().querySelector("button");btn?.addEventListener("click",()=>document.querySelector('[data-platform-card="'+p.id+'"]')?.scrollIntoView({behavior:"smooth",block:"center"}));});markers[p.id]={marker:m,platform:p};});setTimeout(()=>launchMap.invalidateSize(),150);}
