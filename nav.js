@@ -15,15 +15,26 @@
    toggle.setAttribute("aria-expanded","true");
    document.documentElement.classList.add("menu-visible");
  };
- dialog.onclose=()=>{
+ // The native close event is queued and can arrive after a quick reopen.
+ function syncClosed(){
+   if(dialog.open)return;
    toggle.setAttribute("aria-expanded","false");
    document.documentElement.classList.remove("menu-visible");
+ }
+ function closeMenu(){
+   dialog.close();
+   syncClosed();
+ }
+ dialog.onclose=syncClosed;
+ dialog.oncancel=e=>{
+   e.preventDefault();
+   closeMenu();
  };
  dialog.onclick=e=>{
-   if(e.target.closest("a,button"))dialog.close();
+   if(e.target.closest("a,button"))closeMenu();
    else if(e.target===dialog){
      const r=dialog.getBoundingClientRect();
-     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu();
    }
  };
  const mark=()=>{

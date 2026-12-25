@@ -20,6 +20,12 @@ const ctx={window:new EventTarget(),location:{assign(url){this.url=url}},documen
 }};
 vm.runInNewContext(read("nav.js").split("// Compare")[0],ctx);
 button.onclick();assert.ok(menuBox.open);assert.equal(button["aria-expanded"],"true");
+let handled=false;
+menuBox.oncancel({preventDefault(){handled=true}});
+assert.ok(handled&&!menuBox.open);
+assert.equal(button["aria-expanded"],"false");
+button.onclick();menuBox.onclose();
+assert.equal(button["aria-expanded"],"true");
 menuBox.onclick({target:{closest:()=>true}});assert.equal(button["aria-expanded"],"false");
 search.onclick();assert.equal(ctx.location.url,"./explorar.html#buscador");
 assert.ok(read("service-worker.js").includes('"./tracker.css"'));
