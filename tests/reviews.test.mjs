@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
-import {reviews,validate,deliver} from "../worker/reviews.mjs";
+import {reviews,validate,deliver,reviewMessage} from "../worker/reviews.mjs";
 const db=new DatabaseSync(":memory:");
 const sql={exec(q,...args){const s=db.prepare(q);const rows=s.all(...args);return {toArray:()=>rows,one:()=>rows[0]}}};
 const env={REVIEWS_TO:"owner@example.org",REVIEWS_FROM:"mailer@example.org",RESEND_API_KEY:"fake"};
@@ -38,4 +38,21 @@ test("Sin configuración no se contacta con el proveedor. Un error temporal cons
  sql.exec("UPDATE reviews SET retry=0 WHERE id=?",item.id);
  await deliver(sql,env,async()=>Response.json({id:"retry"}));
  assert.equal(sql.exec("SELECT sent FROM reviews WHERE id=?",item.id).one().sent,1);
+});
+
+test("Asuntos únicos, hora de Madrid, estrellas, logo y texto seguro",()=>{
+ const row={seq:4,at:Date.parse("2026-12-26T23:45:49Z")};
+ const item=validate({...base,score:5,comment:"<img src=x>\nA & B"});
+ const a=reviewMessage(row,item);
+ assert.equal(a.subject,"⭐ Starship Tracker · 5/5 · Valoración #004");
+ assert.notEqual(a.subject,reviewMessage({...row,seq:5},item).subject);
+ assert.deepEqual(a,reviewMessage(row,item));
+ assert.match(a.text,/27\/12\/2026.*00:45/);
+ assert.match(a.html,/★★★★★/);
+ assert.ok(a.html.includes("&lt;img src=x&gt;<br>A &amp; B"));
+ assert.ok(a.html.includes("cid:"+a.attachments[0].content_id));
+ assert.ok(a.attachments[0].content.startsWith("iVBOR"));
+ const b=reviewMessage({seq:1000,at:Date.parse("2026-07-01T22:30:00Z")},validate(base));
+ assert.match(b.text,/02\/07\/2026.*00:30/);
+ assert.match(b.html,/☆☆☆☆☆/);assert.match(b.subject,/#1000$/);
 });
