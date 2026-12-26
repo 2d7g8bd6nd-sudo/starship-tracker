@@ -38,7 +38,7 @@ test("Avisos simultáneos, detalle, destino y lectura sin duplicados",async()=>{
  const scope="https://example.test/tracker/";
  const cache={match:async k=>messages.get(k)?.clone(),put:async(k,v)=>messages.set(k,v)};
  const self={registration:{scope,showNotification:async(_,n)=>shown.push(n)},clients:{matchAll:async()=>[],openWindow:async url=>opened.push(url)},addEventListener:(k,cb)=>callbacks[k]=cb};
- vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self,Response,URL,crypto:globalThis.crypto,caches:{open:async()=>cache}});
+ vm.runInNewContext(fs.readFileSync("notice-store.js","utf8")+"\n"+fs.readFileSync("service-worker.js","utf8"),{importScripts(){},self,Response,URL,crypto:globalThis.crypto,caches:{open:async()=>cache}});
  function dispatch(kind,props){
    let pending;
    callbacks[kind]({...props,waitUntil:p=>pending=p});return pending;

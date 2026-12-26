@@ -61,7 +61,7 @@ with sync_playwright() as pw:
   assert p.locator("#base-brief .stages31>div").count()==6
   capture("starbase","#base-brief")
   visit("alertas.html")
-  p.evaluate("""async()=>{const cache=await caches.open("tracker-inbox");await cache.put("./.messages/m-qa",Response.json({title:"Prueba de aviso",body:"Nueva hora de despegue",destination:"mission.html?launch=1",at:Date.now(),read:false,path:"alertas.html?notice=qa#inbox"}))}""")
+  p.evaluate("""async()=>{const key=new URL("./.messages/m-qa",location.href).href;await trackerNotices.put(key,{title:"Prueba de aviso",body:"Nueva hora de despegue",destination:"mission.html?launch=1",at:Date.now(),read:false,path:"alertas.html?notice=qa#inbox"});await caches.delete("tracker-inbox")}""")
   visit("alertas.html?notice=qa#inbox")
   p.wait_for_function("document.querySelector('#inbox').textContent.length>0")
   print("INBOX",p.text_content("#inbox")[:300],p.evaluate("async()=> (await (await caches.open('tracker-inbox')).keys()).map(k=>k.url)"),flush=True)

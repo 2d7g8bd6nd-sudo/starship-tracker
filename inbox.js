@@ -3,14 +3,7 @@
  if(!root&&!home)return;
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
  async function refresh(){
-   const cache=await caches.open("tracker-inbox");
-   const rows=(await Promise.all((await cache.keys()).map(async key=>{
-     try{
-       const data=await (await cache.match(key.url)).json();
-       if(typeof data?.path==="string"&&typeof data.title==="string"&&Number.isFinite(data.at))return {key:key.url,data};
-     }catch{}
-     return null;
-   }))).filter(Boolean);
+   const rows=await trackerNotices.all();
    const unread=rows.filter(x=>!x.data.read);
    if(!root){
      let badge=home.querySelector(".unread");
@@ -52,7 +45,7 @@
      add(root,"p","El detalle no está disponible en este dispositivo.");
      add(root,"a","Consultar las últimas noticias").href="#news-list";
    }
-   const mark=({key,data})=>cache.put(key,Response.json({...data,read:true}));
+   const mark=({key,data})=>trackerNotices.put(key,{...data,read:true});
    if(unread.length)add(root,"button","Marcar todos como leídos").onclick=async()=>{await Promise.all(unread.map(mark));refresh();};
    const ol=add(root,"ol","");
    for(const item of rows.sort((a,b)=>b.data.at-a.data.at)){
