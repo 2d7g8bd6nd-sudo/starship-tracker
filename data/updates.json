@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T08:27:49.813955+00:00",
+  "generated_at": "2026-12-26T11:28:34.415117+00:00",
   "interval_hours": 3,
   "status": "partial",
   "sources": [
@@ -87,7 +87,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031585+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041699+00:00"
     },
     {
       "id": "2026-20963",
@@ -100,7 +100,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031644+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041773+00:00"
     },
     {
       "id": "2026-19897",
@@ -113,7 +113,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031693+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041837+00:00"
     },
     {
       "id": "2026-18135",
@@ -126,7 +126,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031720+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041873+00:00"
     },
     {
       "id": "2026-15089",
@@ -139,7 +139,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031744+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041904+00:00"
     },
     {
       "id": "2026-14148",
@@ -152,7 +152,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031769+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041936+00:00"
     },
     {
       "id": "fcc-icfs-starship-grant-2026",
@@ -165,7 +165,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:49.813669+00:00"
+      "retrieved_at": "2026-12-26T11:28:34.414877+00:00"
     },
     {
       "id": "2026-03291",
@@ -178,7 +178,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031834+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.041984+00:00"
     },
     {
       "id": "2026-02108",
@@ -191,7 +191,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031858+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042013+00:00"
     },
     {
       "id": "2025-23314",
@@ -204,7 +204,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031873+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042033+00:00"
     },
     {
       "id": "2025-18523",
@@ -217,7 +217,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031895+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042061+00:00"
     },
     {
       "id": "2025-18411",
@@ -230,7 +230,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031923+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042099+00:00"
     },
     {
       "id": "2025-14888",
@@ -243,7 +243,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031952+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042139+00:00"
     },
     {
       "id": "2025-09079",
@@ -256,7 +256,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031974+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042170+00:00"
     },
     {
       "id": "2025-08232",
@@ -269,7 +269,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.031999+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042201+00:00"
     },
     {
       "id": "fcc-icfs-starship-application-2025",
@@ -282,7 +282,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:49.813636+00:00"
+      "retrieved_at": "2026-12-26T11:28:34.414838+00:00"
     },
     {
       "id": "2024-27533",
@@ -295,7 +295,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032034+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042246+00:00"
     },
     {
       "id": "2024-24561",
@@ -308,7 +308,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032063+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042283+00:00"
     },
     {
       "id": "2024-16983",
@@ -321,7 +321,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032095+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042323+00:00"
     },
     {
       "id": "2024-10149",
@@ -334,7 +334,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032140+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042379+00:00"
     },
     {
       "id": "2024-05648",
@@ -347,7 +347,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032161+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042405+00:00"
     },
     {
       "id": "2024-03554",
@@ -360,7 +360,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032195+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042448+00:00"
     },
     {
       "id": "2023-25722",
@@ -373,7 +373,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032227+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042490+00:00"
     },
     {
       "id": "2023-25429",
@@ -386,7 +386,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032267+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042553+00:00"
     },
     {
       "id": "2023-08325",
@@ -399,7 +399,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032298+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042595+00:00"
     },
     {
       "id": "2022-12888",
@@ -412,7 +412,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.032323+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.042627+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/FONSI_ROD_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -425,7 +425,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.142622+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.405184+00:00"
     },
     {
       "id": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship/Final_Tiered_EA_Additional_Launch_Trajectories_Starship_RTLS_mission_profiles_SpaceX_Starship-Super_Heavy_Boca_Chica.pdf",
@@ -438,7 +438,7 @@
       "level": "OFICIAL",
       "evidence_level": "official",
       "category": "documents",
-      "retrieved_at": "2026-12-26T08:27:42.142572+00:00"
+      "retrieved_at": "2026-12-26T11:28:26.405126+00:00"
     }
   ]
 }
