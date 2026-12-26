@@ -66,3 +66,29 @@ const alert=changes(priorRoad,changedRoad,Date.now(),["launch","air","access","n
 assert.equal(alert.length,1);
 assert.ok(alert[0].startsWith("Starbase ·"));
 assert.deepEqual(changes(priorRoad,changedRoad,Date.now(),["air"]),[]);
+
+const accessOld={road:"No Road Delay.",beach:"Boca Chica Beach is open.",orders:["No public notices at this time."]};
+const accessNew={...accessOld,checked_at:stamp,road:"No road delays.",orders:[]};
+assert.equal(changes.accessDetail(accessOld,accessNew),null);
+assert.equal(changes.accessDetail({...accessOld,orders:["A","B"]},{...accessNew,orders:["B","A"]}),null);
+const closure=changes.accessDetail(accessOld,{...accessNew,road:"Road closed.",orders:["Order 27"]});
+assert.deepEqual(closure.rows[0],["Carretera","Sin demoras","Carretera cerrada"]);
+assert.match(changes.accessDetail(accessOld,{...accessNew,orders:["Revocation of order 27"]}).rows[0][0],/Revocación/);
+assert.match(changes.accessDetail(accessOld,{...accessNew,orders:["Order 28 replaces order 27"]}).rows[0][0],/Sustitución/);
+assert.equal(changes.accessDetail({...accessOld,checked_at:stamp},{...accessNew,road:"Road closed."}),null);
+(async()=>{
+ const cache=new Map(),hooks={};
+ let notice,url;
+ const scope="https://example.org/starship-tracker/";
+ const worker={addEventListener:(k,cb)=>hooks[k]=cb,registration:{scope,showNotification:(_,opts)=>notice=opts},
+   clients:{matchAll:async()=>[],openWindow:u=>url=u}};
+ const caches={open:async()=>({match:k=>cache.get(k)?.clone(),put:(k,v)=>cache.set(k,v)})};
+ vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self:worker,caches,Response,URL,crypto});
+ const run=(type,event)=>new Promise(resolve=>hooks[type]({...event,waitUntil:resolve}));
+ await run("push",{data:{json:()=>({title:"Starbase · Carretera cerrada",target:"starbase",id:"notice-1",access:closure})}});
+ await run("notificationclick",{notification:{...notice,close(){}}});
+ assert.equal(url,scope+"alertas.html?notice=notice-1#inbox");
+ const saved=await cache.get(notice.data.key).json();
+ assert.equal(saved.read,true);
+ assert.deepEqual(saved.access,closure);
+})().catch(err=>{console.error(err);process.exitCode=1;});

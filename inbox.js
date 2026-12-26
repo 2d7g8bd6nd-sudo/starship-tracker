@@ -16,6 +16,29 @@
    root.replaceChildren();
    add(root,"h2","Avisos recibidos · "+unread.length+" sin leer");
    add(root,"p","Historial guardado en este dispositivo desde la activación del registro.");
+   const id=new URL(location.href).searchParams.get("notice");
+   const selected=id&&rows.find(x=>x.data.path==="alertas.html?notice="+id+"#inbox"&&x.data.access);
+   if(selected){
+     const {access,title,destination}=selected.data;
+     const card=add(root,"article","");
+     add(card,"h3",title);
+     add(card,"small","Consulta municipal · "+new Date(access.at).toLocaleString("es-ES",{timeZone:"Europe/Madrid"})+" Madrid");
+     for(const [name,from,to] of access.rows){
+       add(card,"h4",name);
+       const order=name!=="Playa"&&name!=="Carretera";
+       add(card,"p",(order?"Salió del listado · ":"Antes · ")+from);
+       add(card,"strong",(order?"Se añadió · ":"En ese momento · ")+to);
+     }
+     add(card,"p","Registro histórico. Las horas del texto original corresponden a Texas. Comprueba la vigencia antes de desplazarte.");
+     add(card,"a","Consultar el aviso oficial de Starbase ↗").href="https://www.starbase.texas.gov/beach-road-access";
+     add(card,"p","");
+     add(card,"a","Ver carretera y playa").href="./starbase.html#access";
+     if(destination&&destination!=="starbase.html#access"&&new URL(destination,location.href).origin===location.origin)
+       add(card,"a"," · Ver también la actualización de misión o alertas").href=destination;
+   }else if(id){
+     add(root,"p","El detalle no está disponible en este dispositivo.");
+     add(root,"a","Consultar carretera y playa").href="./starbase.html#access";
+   }
    const mark=({key,data})=>cache.put(key,Response.json({...data,read:true}));
    if(unread.length)add(root,"button","Marcar todos como leídos").onclick=async()=>{await Promise.all(unread.map(mark));refresh();};
    const ol=add(root,"ol","");

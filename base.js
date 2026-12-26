@@ -102,13 +102,14 @@
    if(!valid)add(el,"p","Estado actual sin confirmar.").className="stale";
    if(!a?.checked_at)return;
    const root=valid?el:add(el,"details");
+   if(!valid&&location.hash==="#access")root.open=true;
    if(!valid)add(root,"summary","Último registro disponible");
    add(root,"small",date(a.checked_at)+" Madrid");
    add(root,"p",({"Boca Chica Beach is open.":"Playa abierta según el aviso.","Boca Chica Beach is closed.":"Playa cerrada según el aviso."})[a.beach]||a.beach);
-   add(root,"p",a.road==="No road delays."?"Sin demoras comunicadas en la carretera.":a.road);
+   add(root,"p",/^no road delays?\.?$/i.test(a.road?.trim())?"Sin demoras comunicadas en la carretera.":a.road);
    if(Array.isArray(a.orders)&&a.orders.length){
      const d=add(root,"details");add(d,"summary","Órdenes y revocaciones · hora de Texas");
-     for(const line of a.orders)add(d,"p",line);
+     for(const line of a.orders)add(d,"p",/^no public notices at this time\.?$/i.test(line)?"Sin avisos publicados en esa consulta.":line);
    }
  }
  function registry(d){

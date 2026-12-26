@@ -108,19 +108,25 @@ export async function notify(db,countdown){
           filtered={...data,items:data.items.filter(x=>Array.from((x.title+" "+x.summary).matchAll(/\b(ship|booster|s|b)[ -]?(\d{1,4})\b/gi),
             m=>m[1][0].toUpperCase()+m[2]).some(id=>watch.has(id)))};
         }
+        if(name==="airspace"&&previous.airspace?.access){
+          const last=previous.airspace.access;
+          if(!data.access||data.access.error||!(Date.parse(data.access.checked_at)>Date.parse(last.checked_at)))
+            filtered={...data,access:last};
+        }
         if(previous[name])lines.push(...changes(previous,{...previous,[name]:filtered},Date.now(),cats));
-        next[name]=name==="updates"?{generated_at:data.generated_at,items:data.items.map(({id})=>({id}))}:data;
+        next[name]=name==="updates"?{generated_at:data.generated_at,items:data.items.map(({id})=>({id}))}:filtered;
       }catch{/* Keep the last good source independently. */}
     }));
   }
   // Store only changes; retry temporary delivery failures for at most 15 minutes.
   if((await db.get("device"))?.id!==device.id)return;
   const archived=lines[0]?.startsWith("Flight ")&&countdown?.phase==="completed"?countdown.flight:null;
-  const pending=lines.length?{archived,id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
+  const access=lines.some(x=>x.startsWith("Starbase ·"))?changes.accessDetail(previous.airspace.access,next.airspace.access):null;
+  const pending=lines.length?{archived,access,id:crypto.randomUUID(),at:now,title:lines.join(" · ").slice(0,180),
     target:lines[0].startsWith("Flight ")?"mission":lines[0].startsWith("Starbase ·")?"starbase":lines[0].startsWith("TFR ")?"air":"alerts",device:device.id}:await db.get("pending");
   if(lines.length)await db.put({pending,baseline:next});
   else if(JSON.stringify(previous)!==JSON.stringify(next))await db.put("baseline",next);
   if(!pending)return;
   if(pending.device!==device.id||now-pending.at>900000||
-    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target,archived:pending.archived}))await db.delete("pending");
+    await deliver(db,device,{id:pending.id,title:pending.title,target:pending.target,archived:pending.archived,access:pending.access}))await db.delete("pending");
 }

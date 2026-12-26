@@ -1,4 +1,4 @@
-const CACHE="starship-tracker-v311";
+const CACHE="starship-tracker-v311-access1";
 const ASSETS=["./inbox.js","./flight31.css","./flight31.js","./starbase.html","./base.css","./base.js","./stats.js","./lab.js","./account.js","./data/push-config.json","./raptor.html","./raptor.css","./raptor.js","./ship3d.js","./rehearsal.js","./operaciones.html","./operations.css","./operations.js","./review.js","./review.css","./earth-lite.js","./airspace.js","./data/airspace.json","./tracker.css","./push.js","./activity.js","./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
   // Los fallos de descarga de una foto no bloquean la instalación de la aplicación.
@@ -55,20 +55,24 @@ async function saveMessage(key,item){
 self.addEventListener("push",event=>{
  let data={};
  try{data=event.data?.json()||{};}catch{}
- const path=Number.isSafeInteger(data.archived)&&data.archived>0?
+ const destination=Number.isSafeInteger(data.archived)&&data.archived>0?
    "historial.html?flight="+data.archived+"#records":
    Object.hasOwn(destinations,data.target)?destinations[data.target]:destinations.alerts;
  const title=String(data.title||"Hay novedades en el centro de alertas.").slice(0,180);
  const id=String(data.id||crypto.randomUUID()).slice(0,128);
+ const access=data.access;
+ const detail=access&&Number.isFinite(access.at)&&Array.isArray(access.rows)&&access.rows.length&&
+   access.rows.every(row=>Array.isArray(row)&&row.length===3&&row.every(x=>typeof x==="string"))&&/^[\w-]{1,128}$/.test(id);
+ const path=detail?"alertas.html?notice="+id+"#inbox":destination;
  const key=new URL(".messages/m-"+encodeURIComponent(id==="tracker-test"?crypto.randomUUID():id),scope).href;
  event.waitUntil(Promise.all([self.registration.showNotification("Starship Tracker",{
   body:title,data:{key,path},tag:id,icon:"./icon.svg"
- }),saveMessage(key,{title,path,at:Date.now(),read:false}).catch(()=>{})]));
+ }),saveMessage(key,{title,path,at:Date.now(),read:false,...(detail?{access,destination}:{})}).catch(()=>{})]));
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
  const {key,path}=event.notification.data||{};
- const allowed=Object.values(destinations).includes(path)||/^historial\.html\?flight=[1-9]\d*#records$/.test(path);
+ const allowed=/^alertas\.html\?notice=[\w-]{1,128}#inbox$/.test(path)||Object.values(destinations).includes(path)||/^historial\.html\?flight=[1-9]\d*#records$/.test(path);
  const target=new URL(allowed?path:"alertas.html",scope).href;
  event.waitUntil((async()=>{
    const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
