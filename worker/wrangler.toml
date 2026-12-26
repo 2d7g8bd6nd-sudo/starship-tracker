@@ -17,3 +17,8 @@ class_name = "Archive"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Archive"]
+
+[[ratelimits]]
+name = "REVIEW_LIMIT"
+namespace_id = "4101"
+simple = { limit = 3, period = 60 }
