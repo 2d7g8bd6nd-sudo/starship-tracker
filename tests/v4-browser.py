@@ -39,6 +39,8 @@ with sync_playwright() as pw:
   p.click('#dual-replay .transport button:nth-of-type(2)');p.wait_for_timeout(500)
   p.click('#dual-replay .transport button:nth-of-type(2)')
   assert int(p.input_value('#dual-replay input'))>58
+  visit("compare.html?a=16&b=15")
+  assert p.input_value("#flight-a")=="16" and p.input_value("#flight-b")=="15"
   visit("starbase.html#base-brief")
   assert p.locator("#base-brief .stages31>div").count()==6
   visit("alertas.html")
@@ -59,6 +61,13 @@ with sync_playwright() as pw:
   for label in ['Retraso','cancelado','Reanudación','Separación','Pérdida','recuperada','Captura de Starship']:assert label in labels
   assert p.evaluate("hits")==["booster","ship"]
   assert p.evaluate("missionClock.flight")==17
+  p.evaluate("""()=>{const t=Date.now();Date.now=()=>t+130000;window.dispatchEvent(new Event('pageshow'))}""")
+  assert p.evaluate("gpsStatus.lost && !gpsStatus.live")
+  assert "interrumpida" in p.inner_text('.mission-alert')
+  p.evaluate("""()=>{const data=[0,5,50].map(n=>({flight:16,stage:'ship',utc:new Date(100000+n*1000).toISOString(),alt_m:n*1000,speed_m_s:n,source:'prueba'}));flightReview.archive(data);document.querySelector('#review-log').click();const film=document.querySelector('#film');film.currentTime=5;film.dispatchEvent(new Event('timeupdate'));}""")
+  assert "18" in p.inner_text("#plots") and p.input_value("#seek")=="105000"
+  p.evaluate("""()=>{const f=document.querySelector('#film');f.currentTime=45;f.dispatchEvent(new Event('timeupdate'))}""")
+  assert "Sin muestra cercana" in p.inner_text("#plots")
   assert not errors,errors
   p.close()
  browser.close()

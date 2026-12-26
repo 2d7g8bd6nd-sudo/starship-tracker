@@ -100,6 +100,7 @@
 </svg>
     </div>
     <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="earth-toggle" type="button" hidden>Mapa 2D</button><button id="scale-view" type="button" hidden>Acercar a las etapas</button><button id="recenter" type="button" hidden>Recentrar</button></div>
+    <label class="orbit-focus" hidden>Centrar globo en <select id="focus-stage"><option value="both">Ambas etapas</option><option value="ship">Ship</option><option value="booster">Super Heavy</option></select><small id="focus-note"></small></label>
     <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
     <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">

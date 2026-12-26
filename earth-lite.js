@@ -83,8 +83,10 @@
    status.textContent="Globo ligero · "+(latest?.profile?"Simulación":"GPS")+(hidden.length?" · Fuera de vista: "+hidden.join(", "):"");
  }
  function queue(){if(!frame)frame=requestAnimationFrame(draw);}
+ const selection=document.getElementById("focus-stage");
  function focus(){
-   const a=latest?.ship||latest?.booster,b=latest?.booster||a;
+   const a=latest?.[selection.value]||latest?.ship||latest?.booster;
+   const b=selection.value==="both"?latest?.booster||a:a;
    if(!a)return;
    const lon=a.lon+((b.lon-a.lon+540)%360-180)/2,lat=(a.lat+b.lat)/2;
    if(Math.abs(lon-center)>.4||Math.abs(lat-tilt)>.4){
@@ -95,7 +97,7 @@
  function display(){
    wrap.classList.toggle("lite-ready",!flat);
    button.textContent=flat?"Ver globo":"Mapa 2D";
-   reset.hidden=flat;
+   selection.parentElement.hidden=flat;reset.hidden=flat;
    if(flat)status.textContent="Vista 2D · longitud y latitud";
    else focus();
    queue();
@@ -117,11 +119,12 @@
  };
  setInterval(()=>{dirty=true;if(enabled&&!flat&&!document.hidden)draw();},60000);
  window.lightEarth={
+   refocus(){if(enabled&&!flat&&pixels){follow=true;focus();}},
    update(data){
      latest=data;
      if(!enabled||flat||!pixels)return;
      // Keep the ground tracks in frame, while respecting manual rotation.
-     if(follow&&data&&[data.ship,data.booster].some(v=>v&&project(v.lat,v.lon,center,tilt).z<.22))focus();
+     if(follow&&data&&(selection.value!=="both"||[data.ship,data.booster].some(v=>v&&project(v.lat,v.lon,center,tilt).z<.22)))focus();
      queue();
    },
    async enable(){
