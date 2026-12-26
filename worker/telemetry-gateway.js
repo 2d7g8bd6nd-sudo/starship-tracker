@@ -98,7 +98,7 @@ export default {
   },
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (["/flights","/push/check","/profile","/archive","/status","/push","/push/test"].includes(path))return route(request,env);
+    if (["/reviews","/flights","/push/check","/profile","/archive","/status","/push","/push/test"].includes(path))return route(request,env);
     const origin = request.headers.get("Origin") || "";
     const allowed = env.ALLOWED_ORIGIN || "*";
     const cors = corsHeaders(origin, allowed);

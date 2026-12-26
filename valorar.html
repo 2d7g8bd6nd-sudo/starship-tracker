@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valora la web · Starship Tracker</title>
+<meta name="theme-color" content="#060d15"><link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:740px;padding:20px;color:#eff6fc;background:#060d15;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+a,small,output{color:#7eeed8}a{text-decoration:none}header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{margin-bottom:38px}header b{font-style:italic;letter-spacing:-.04em}h1{font-size:clamp(29px,6vw,46px);line-height:1.1;letter-spacing:-.05em;margin:10px 0 24px}
+fieldset{border:0;margin:0;padding:0;min-width:0}form,article,#stats{padding:clamp(16px,4vw,28px);border:1px solid #253a4a;background:#0b1722;border-radius:20px;margin-bottom:16px}
+legend,label{font-weight:550}p,footer{color:#b4c6d6}textarea,input:not([type=radio]),button{font:inherit;border:1px solid #365064;background:#050d16;color:white;min-height:46px;padding:11px;border-radius:10px;width:100%;margin:7px 0 15px}
+textarea{resize:vertical;min-height:125px}button{cursor:pointer;background:#79efd6;color:#061a19;font-weight:700}button:disabled{opacity:.6}
+#stars{display:flex;gap:4px;margin:12px 0 5px}#stars label{position:relative;flex:1}
+#stars span{display:grid;place-items:center;min-height:45px;border:1px solid #365064;border-radius:10px;font-size:23px;color:#8296ab}
+#stars input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#stars input:focus-visible+span{outline:2px solid white}#stars .lit,#stars input:checked+span{color:#79efd6;background:#103132;border-color:#79efd6}
+#rating{display:block;min-height:38px;font-size:.92rem}input{accent-color:#79efd6}#choices{display:flex;gap:16px;margin:10px 0;flex-wrap:wrap}
+#result,#status{white-space:pre-line;overflow-wrap:anywhere}#result article p{white-space:pre-wrap}footer{margin:28px 0;font-size:14px}
+[hidden]{display:none!important}.trap{position:absolute;left:-10000px}
+</style><script src="./valoraciones.js" defer></script></head><body>
+<header><b>STARSHIP TRACKER</b><a href="./index.html">← Inicio</a></header>
+<main><small id="tag">TU OPINIÓN</small><h1>¿Qué te parece Starship Tracker?</h1>
+<form id="review">
+<fieldset><legend>Puntuación de 0 a 5</legend><div id="stars"></div><output id="rating">Elige una puntuación</output></fieldset>
+<div class="row"><label for="comment">¿Qué mejorarías?</label><small id="count">0 / 1000</small></div>
+<textarea id="comment" maxlength="1000" placeholder="Escribe un comentario si quieres…"></textarea>
+<fieldset><legend>¿Cómo quieres enviarla?</legend>
+<div id="choices"><label><input name="mode" type="radio" value="anon" checked> Anónima</label>
+<label><input name="mode" type="radio" value="contact"> Identificada</label></div>
+<div id="contact" hidden><label>Nombre o alias<input id="alias" maxlength="80" autocomplete="nickname" disabled></label>
+<label>Correo para recibir respuesta<input id="mail" type="email" maxlength="254" autocomplete="email" disabled></label><p>Indica al menos uno de los dos.</p></div></fieldset>
+<label class="trap" aria-hidden="true">Sitio web<input id="website" tabindex="-1" autocomplete="off"></label>
+<p>Tu valoración es privada. Se guarda para mejorar la web y puede enviarse al responsable por correo mediante Resend. Incluye la versión y el tipo de dispositivo. Si eliges el modo anónimo, evita incluir datos personales en el comentario.</p>
+<button>Enviar valoración</button></form>
+<form id="login" hidden><label>Clave privada del Tracker<input id="token" type="password" autocomplete="off" required></label><button>Consultar valoraciones</button></form>
+<p id="status" role="status"></p><section id="panel" hidden><div id="stats"></div><div id="result"></div><button id="more">Ver anteriores</button><button id="exit">Cerrar sesión</button></section>
+</main><footer><span>STARSHIP TRACKER · 4.1</span><a id="switch" href="./valorar.html#privado">Panel privado</a></footer>
+</body></html>

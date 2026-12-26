@@ -1,0 +1,24 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {randomUUID} from "node:crypto";
+import {reviews,validate,deliver} from "../worker/reviews.mjs";
+const db=new DatabaseSync(":memory:");
+const sql={exec(q,...args){const s=db.prepare(q);const rows=s.all(...args);return {toArray:()=>rows,one:()=>rows[0]}}};
+const env={REVIEWS_TO:"owner@example.org",REVIEWS_FROM:"mailer@example.org",RESEND_API_KEY:"fake"};
+const base={score:0,anonymous:true,name:"oculto",email:"private@example.org",comment:"Prueba",version:"4.1",id:randomUUID()};
+const post=x=>reviews(new Request("https://local/reviews",{method:"POST",body:JSON.stringify(x)}),sql,env);
+test("Validación, privacidad, reintentos, media y correo simulado",async()=>{
+ for(const bad of [{score:6},{score:null},{score:1.5},{score:-1},{comment:"a".repeat(1001)},{website:"spam"},{anonymous:false,email:"invalid"}])assert.equal(validate({...base,...bad}),null);
+ assert.equal((await post(base)).status,201);
+ assert.equal((await post(base)).status,200);
+ await post({...base,anonymous:false,id:randomUUID(),score:5});
+ const calls=[];
+ await deliver(sql,env,async(url,r)=>{calls.push(JSON.parse(r.body));return Response.json({id:"test"})});
+ assert.equal(calls.length,2);assert.equal(calls[0].to[0],env.REVIEWS_TO);
+ assert.ok(!JSON.stringify(calls[0]).includes("private@"));assert.ok(!calls[0].text.includes("oculto"));
+ assert.equal(calls[1].reply_to,base.email);
+ const res=await (await reviews(new Request("https://local/reviews"),sql,env)).json();
+ assert.equal(res.stats[0].mean,2.5);assert.equal(res.items.length,2);assert.equal(res.items[0].sent,1);
+ await deliver(sql,env,()=>calls.push("duplicate"));assert.equal(calls.length,2);
+});
