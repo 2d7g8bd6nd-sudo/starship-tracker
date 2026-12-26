@@ -167,7 +167,9 @@
      const disk=add(root,"div");disk.className="disk31";disk.setAttribute("aria-hidden","true");
      let i=0;
      for(const [n,r] of ship?[[3,14],[3,37]]:[[3,9],[10,25],[20,42]])for(let j=0;j<n;j++){
-       const dot=add(disk,"i"),angle=j*Math.PI*2/n+(r===37?Math.PI/3:0);
+       const vacuum=ship && i>=3;
+       const dot=add(disk,"i"),angle=j*Math.PI*2/n+(vacuum?Math.PI/3:0);
+       if(vacuum)dot.style.width="22%";
        dot.style.left=50+r*Math.sin(angle)+"%";dot.style.top=50-r*Math.cos(angle)+"%";
        dot.className=states?(states[i]?"on":"off"):"";i++;
      }
