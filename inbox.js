@@ -4,7 +4,13 @@
  const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
  async function refresh(){
    const cache=await caches.open("tracker-inbox");
-   const rows=await Promise.all((await cache.keys()).map(async key=>({key,data:await (await cache.match(key)).json()})));
+   const rows=(await Promise.all((await cache.keys()).map(async key=>{
+     try{
+       const data=await (await cache.match(key.url)).json();
+       if(typeof data?.path==="string"&&typeof data.title==="string"&&Number.isFinite(data.at))return {key:key.url,data};
+     }catch{}
+     return null;
+   }))).filter(Boolean);
    const unread=rows.filter(x=>!x.data.read);
    if(!root){
      let badge=home.querySelector(".unread");
