@@ -12,6 +12,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base="http://127.0.0.1:%s/"%server.server_port
 def respond(route):
  url=route.request.url
+ if url.startswith(("blob:","data:")):return route.continue_()
  if url.startswith(base):return route.continue_()
  if "future_missions.json" in url and "mission.html" not in route.request.frame.url:return route.fulfill(json=[])
  if "future_missions.json" in url:return route.fulfill(json=[dict(Name="Starship Flight 17",Status="launched",WebcastUrl="https://youtube.com/watch?v=abcdefghijk",WebcastLive=True)])
@@ -20,9 +21,9 @@ def respond(route):
  route.abort()
 with sync_playwright() as pw:
  webkit=os.getenv("ENGINE")=="webkit"
- browser=pw.webkit.launch() if webkit else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+ browser=pw.webkit.launch_persistent_context("",is_mobile=True,has_touch=True,viewport={"width":390,"height":850}) if webkit else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
  for width in ([390] if webkit else [390,1440]):
-  p=browser.new_page(is_mobile=webkit,has_touch=webkit,viewport={"width":width,"height":850},service_workers="block")
+  p=browser.new_page() if webkit else browser.new_page(is_mobile=webkit,has_touch=webkit,viewport={"width":width,"height":850},service_workers="block")
   p.route("**/*",respond)
   errors=[]
   p.on("pageerror",lambda e: (errors.append(str(e)),print('ERROR',e)))
@@ -91,7 +92,12 @@ with sync_playwright() as pw:
   # Silent 54-second VP8 test clip, 64x64 at 1 fps.
   p.set_input_files("#local-film",{"name":"test.webm","mimeType":"video/webm","buffer":base64.b64decode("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")})
   print("FILM",p.evaluate("document.querySelector('#film').canPlayType('video/webm; codecs=vp8')"),flush=True)
+  p.locator("#film").scroll_into_view_if_needed()
+  p.evaluate("""()=>{const f=document.querySelector('#film');f.muted=true;f.play().catch(e=>window.playIssue=e.message)}""")
+  p.wait_for_timeout(1200)
+  print("MEDIA",p.evaluate("""()=>{const f=document.querySelector('#film');return [f.readyState,f.error?.message,window.playIssue,f.duration]}"""),flush=True)
   p.wait_for_function("document.querySelector('#film').readyState>=1",timeout=12000)
+  p.evaluate("document.querySelector('#film').pause()")
   p.evaluate("document.querySelector('#film').currentTime=5")
   p.wait_for_function("document.querySelector('#seek').value==='105000'")
   assert "18" in p.inner_text("#plots") and p.input_value("#seek")=="105000"

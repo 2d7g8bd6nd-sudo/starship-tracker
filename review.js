@@ -17,7 +17,7 @@
  $("local-film").onchange=e=>{
    const file=e.target.files[0];if(!file)return;
    stop();film.pause();if(objectUrl)URL.revokeObjectURL(objectUrl);
-   film.src=objectUrl=URL.createObjectURL(file);film.hidden=false;
+   film.hidden=false;film.preload="metadata";film.src=objectUrl=URL.createObjectURL(file);film.load();
  };
  film.onplay=()=>{stop();align();};
  film.ontimeupdate=film.onseeked=offset.onchange=align;
