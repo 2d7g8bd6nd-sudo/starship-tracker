@@ -54,11 +54,10 @@ function renderGenerations() {
 
 
 
-async function renderTests() {
+async function renderTests(catalogue) {
  const target=document.querySelector("#test-timeline"); if(!target)return;
  try {
-  const response=await fetch("./data/vehicles.json",{cache:"no-cache"}); if(!response.ok)throw new Error();
-  const catalogue=await response.json();
+  if(!catalogue)return;
   const events=(catalogue.vehicles||[]).flatMap(v=>(v.tests||[]).map(t=>({...t,vehicle:v.id,kind:t.kind||v.type})));
   const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   target.innerHTML=events.map(e=>{
@@ -80,8 +79,7 @@ async function renderTests() {
     document.getElementById("gallery-count").textContent=count===1?"1 prueba":count+" pruebas";
   };
   filters.forEach(button=>button.onclick=()=>applyFilter(button.dataset.kind));
-  applyFilter("all");
-  window.addEventListener("hashchange",()=>{if(location.hash.startsWith("#timeline-test-"))applyFilter("all");});
+  applyFilter(filters.length?[...filters].find(x=>x.getAttribute("aria-pressed")==="true")?.dataset.kind||"all":"all");
   if(events.some(e=>e.xUrl)&&!document.querySelector('script[data-x-widgets="true"]')){const script=document.createElement("script");script.src="https://platform.twitter.com/widgets.js";script.async=true;script.charset="utf-8";script.dataset.xWidgets="true";script.onload=()=>window.twttr?.widgets?.load(target);document.body.appendChild(script);}else if(window.twttr?.widgets)window.twttr.widgets.load(target);
  }catch{target.innerHTML='<p class="data-note">No se pudo cargar la cronología de pruebas.</p>';}
 }
@@ -125,28 +123,41 @@ filterButtons.forEach(button => button.addEventListener("click", () => {
   renderFleet(button.dataset.filter);
 }));
 
+let catalogueKey="",loadingFleet=false;
 async function loadFleet() {
+  if(loadingFleet)return;
+  loadingFleet=true;
   try {
     const response = await fetch("./data/vehicles.json", {cache:"no-cache"});
     if (!response.ok) throw new Error("Catálogo no disponible");
     const catalogue = await response.json();
+    if(!Array.isArray(catalogue.vehicles)||!catalogue.vehicles.length)throw Error();
+    const signature=JSON.stringify(catalogue);
+    if(signature===catalogueKey)return;
     FLEET = (catalogue.vehicles || []).map(unit => ({...unit, verified:unit.evidence === "Confirmado por SpaceX"}));
     const freshness=document.querySelector("#fleet-catalogue-updated");
     if(freshness){
-      const date=String(catalogue.updated_at||"").match(/^\\d{4}-\\d{2}-\\d{2}$/);
+      const date=String(catalogue.updated_at||"").match(/^\d{4}-\d{2}-\d{2}$/);
       const formatted=date?new Date(date[0]+"T00:00:00Z").toLocaleDateString("es-ES",{day:"2-digit",month:"long",year:"numeric",timeZone:"UTC"}):"fecha no disponible";
       freshness.textContent="Catálogo revisado: "+formatted+" · "+FLEET.length+" unidades · los números de serie se identifican como independientes cuando no hay confirmación oficial.";
     }
     renderFleet(document.querySelector(".fleet-tab.active")?.dataset.filter || "all");
+    renderTests(catalogue);
+    catalogueKey=signature;
   } catch {
+    if(catalogueKey)return;
     if (fleetList) fleetList.innerHTML = '<article class="fleet-empty"><h3>Inventario temporalmente no disponible</h3><p>No se ha podido cargar el catálogo de vehículos. Inténtalo de nuevo cuando haya conexión.</p></article>';
-  }
+  }finally{loadingFleet=false;}
 }
+window.addEventListener("hashchange",()=>{
+  if(location.hash.startsWith("#timeline-test-"))document.querySelector('.gallery-controls [data-kind="all"]')?.click();
+});
+setInterval(()=>{if(!document.hidden)loadFleet();},300000);
+window.addEventListener("online",loadFleet);
 loadFleet();
 renderGenerations();
 renderFlights();
 renderVehicleHistory();
-renderTests();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => {

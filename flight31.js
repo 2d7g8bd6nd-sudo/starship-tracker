@@ -41,6 +41,7 @@
        for(const stage of report.stages)add(out,"p",stage.name+" · "+stage.result);
        link(out,"Informe de misión ↗",report.url);
      }
+     const watchBox=add(out,"p");
      const message=add(out,"p","Consultando registro…");
      let after=0,stats=[],events=[],complete=false;
      try{
@@ -58,6 +59,24 @@
      if(events.length&&!rows.some(x=>x.phase==="completed"))rows.push(...device.filter(x=>x.phase==="completed"));
      message.textContent=(complete?"Registro consultado":"Servidor sin verificar")+(rows.length?
        (events.length?" · Historial del servidor":" · Historial local")+" · Horas de observación en Madrid":" · Sin cambios de reloj registrados.");
+     const attempt=rows.at(-1);
+     const savedMedia=attempt&&!["cancelled","postponed"].includes(attempt.phase)&&rows.slice().reverse().find(e=>e.id===attempt.id&&e.flight===n&&e.webcast?.url);
+     const media=window.trackerMedia?.(report?.webcast_url||savedMedia?.webcast.url);
+     if(media){
+       const a=link(watchBox,media.mission?"Ficha de emisión ↗":"Abrir vídeo de la emisión ↗",media.url);
+       a.target="_blank";a.rel="noopener noreferrer";
+       if(media.id){
+         const toggle=add(watchBox,"button","Ver aquí");
+         toggle.onclick=()=>{
+           const current=watchBox.querySelector("iframe");
+           if(current){current.remove();toggle.textContent="Ver aquí";return;}
+           const frame=add(watchBox,"iframe");
+           frame.title="Vídeo de Flight "+n;frame.allowFullscreen=true;
+           frame.src="https://www.youtube-nocookie.com/embed/"+media.id;
+           toggle.textContent="Cerrar vídeo";
+         };
+       }
+     }else watchBox.textContent="Sin enlace directo a una grabación verificada.";
      if(rows.length){
        const ol=add(out,"ol");
        for(const e of rows)add(ol,"li",date(e.at)+" · "+(phase[e.phase]||e.phase)+(e.target?" · T-0 "+date(e.target):"")+(e.loading?" · "+e.loading:""));

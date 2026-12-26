@@ -51,7 +51,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=311, version="3.1.1";
+  const build=400, version="4.0";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -89,6 +89,7 @@ if(typeof window!=="undefined"&&typeof matchMedia==="function"){
  window.trackerTheme=()=>{
    try{
      const p=JSON.parse(localStorage.getItem("tracker.preferences")||"{}");
+     document.documentElement.classList.toggle("amoled",p.theme==="amoled");
      document.documentElement.classList.toggle("day",p.theme==="light"||p.theme==="auto"&&system.matches);
      const news=document.querySelector("#preview .news");
      if(!news)return;

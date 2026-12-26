@@ -158,7 +158,9 @@
   }};
   // A separate playback state prevents simulated events reaching GPS storage or the real clock.
   const steps=[
-    ["T−50 min","Autorización de carga","En plataforma","Acoplada"],
+    ["Intento 1 · T−15 min","Retraso del lanzamiento","En espera","En espera"],
+    ["Intento 1 · T−10 min","Intento cancelado","Secuencia detenida","Sin despegue"],
+    ["Intento 2 · T−50 min","Autorización de carga","En plataforma","Acoplada"],
     ["T−36 min","Carga de propelentes","Carga de oxígeno","Carga de oxígeno"],
     ["T−10 min","Pausa del contador","Espera","Espera"],
     ["T−10 min","Reanudación","Preparación final","Preparación final"],
@@ -182,14 +184,14 @@
     $("drill-progress").value=pos;
     $("drill-title").textContent=time+" · "+title;
     $("drill-b").textContent=b;$("drill-s").textContent=s;
-    $("drill-link").textContent=pos===7?"GPS interrumpido · se ocultan las dos posiciones":pos===steps.length-1?"Fin del simulacro · ambas etapas recuperadas":"Secuencia simulada · "+(pos+1)+" de "+steps.length;
+    $("drill-link").textContent=pos===9?"GPS interrumpido · se ocultan las dos posiciones":pos===steps.length-1?"Fin del simulacro · ambas etapas recuperadas":"Secuencia simulada · "+(pos+1)+" de "+steps.length;
     $("step-drill").disabled=pos===steps.length-1;
     $("play-drill").textContent=timer?"Pausar":pos===steps.length-1?"Repetir":pos?"Continuar":"Iniciar simulacro";
   }
   function stop(){clearInterval(timer);timer=null;draw();}
   function advance(){
     if(++pos===steps.length-1)stop();else draw();
-    if(pos===9||pos===13)window.dispatchEvent(new CustomEvent("drill-recovery",{detail:pos===9?"booster":"ship"}));
+    if(pos===11||pos===15)window.dispatchEvent(new CustomEvent("drill-recovery",{detail:pos===11?"booster":"ship"}));
   }
   $("play-drill").onclick=()=>{if(timer)return stop();if(pos===steps.length-1)pos=0;timer=setInterval(advance,+$("drill-rate").value);draw();};
   $("drill-jump").oninput=e=>{pos=+e.target.value;stop();};

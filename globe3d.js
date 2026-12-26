@@ -14,6 +14,15 @@
   const centerButton=document.getElementById("recenter");
   const scaleButton=document.getElementById("scale-view");
   let follow=true,overview=true;
+  const focus=document.getElementById("focus-stage");
+  const hint=document.getElementById("focus-note");
+  focus.onchange=()=>{
+    follow=true;followView();window.lightEarth?.refocus();
+  };
+  function signal(){
+    const label=mode==="live"&&focus.value!=="both"&&!pendingVehicles.has(focus.value)?"Sin GPS de la etapa elegida. Se muestra la disponible.":"";
+    if(hint.textContent!==label)hint.textContent=label;
+  }
   if(scaleButton)scaleButton.onclick=()=>{
     overview=!overview;
     scaleButton.textContent=overview?"Acercar a las etapas":"Ver la Tierra";
@@ -22,8 +31,10 @@
   function followView(){
     if(!viewer || !follow)return;
     const live=mode==="live";
-    const a=live?(pendingVehicles.get("ship")||pendingVehicles.get("booster")):pendingSimulation?.ship;
-    const b=live?pendingVehicles.get("booster"):pendingSimulation?.booster;
+    const ship=live?pendingVehicles.get("ship"):pendingSimulation?.ship;
+    const booster=live?pendingVehicles.get("booster"):pendingSimulation?.booster;
+    const a=focus.value==="booster"?(booster||ship):(ship||booster);
+    const b=focus.value==="both"?booster:null;
     if(!a)return;
     const dx=b?((b.lon-a.lon+540)%360-180):0,dy=b?b.lat-a.lat:0;
     const aspect=Math.max(.5,host.clientWidth/host.clientHeight||1);
@@ -53,6 +64,7 @@
     if(text.startsWith("Vista 2D"))window.lightEarth?.enable();
   }
   function syncEarth(){
+    signal();
     window.lightEarth?.update(mode==="live"?{...Object.fromEntries(pendingVehicles),trails}:pendingSimulation);
   }
   function init(){
@@ -60,7 +72,7 @@
       viewer=new Cesium.Viewer(host,{
         baseLayer:false,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,
         sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,
-        selectionIndicator:false,shouldAnimate:true,scene3DOnly:true,
+        requestRenderMode:true,maximumRenderTimeChange:60,selectionIndicator:false,shouldAnimate:true,scene3DOnly:true,
         terrainProvider:new Cesium.EllipsoidTerrainProvider()
       });
       viewer.imageryLayers.removeAll();
@@ -78,12 +90,12 @@
       viewer.scene.fog.enabled=true;
       viewer.scene.screenSpaceCameraController.minimumZoomDistance=90000;
       viewer.scene.screenSpaceCameraController.maximumZoomDistance=50000000;
-      centerButton.hidden=false;
+      focus.parentElement.hidden=false;centerButton.hidden=false;
       if(scaleButton)scaleButton.hidden=false;
       const fallback=()=>{
         if(!viewer)return;
         wrap.classList.remove("cesium-ready");
-        centerButton.hidden=true;
+        focus.parentElement.hidden=true;centerButton.hidden=true;
         if(scaleButton)scaleButton.hidden=true;
         wrap.classList.remove("loading-earth");
         viewer.useDefaultRenderLoop=false;
@@ -120,6 +132,7 @@
     if(!last||Number(v.gps)>last.gps){list.push({gps:Number(v.gps),lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(list.length>700)list.shift();}
     syncEarth();
     if(!viewer)return;
+    viewer.scene.requestRender();
     const entity=ensureMarker(liveEntities,kind,v.name||kind.toUpperCase());
     entity.position=position(v);entity.show=mode==="live";
     followView();
@@ -136,6 +149,7 @@
     pendingSimulation=data;syncEarth();
     if(!viewer)return;
     if(mode==="live")return;
+    viewer.scene.requestRender();
     followView();
     for(const kind of ["booster","ship"]){
       const v=data[kind],joint=data.together;
@@ -192,8 +206,9 @@
     }
   }
   function hideVehicle(kind){
-    pendingVehicles.delete(kind);syncEarth();
-    trails[kind].length=0;
+    viewer?.scene.requestRender();
+    pendingVehicles.delete(kind);
+    trails[kind].length=0;syncEarth();
     if(liveEntities[kind])liveEntities[kind].show=false;
     if(trailEntities[kind])trailEntities[kind].show=false;
   }

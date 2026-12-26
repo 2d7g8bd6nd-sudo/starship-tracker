@@ -77,7 +77,7 @@
 <div class="mission-summary"><div><p class="eyebrow">MISIÓN SELECCIONADA</p><h2>STARSHIP FLIGHT 16</h2><p>Super Heavy · Starship</p></div><div class="mission-window"><small>FECHA OBJETIVO PUBLICADA</small><strong id="mission-target-date">Consultando SpaceX</strong><small id="mission-target-window">T-0 oficial pendiente</small></div></div>
 <div class="mission-alert"><b><span>!</span> DATOS DE VUELO NO CONECTADOS</b><p>El panel presenta una visualización conceptual. No recibe telemetría ni posiciones reales de SpaceX; los estados solo se actualizarán cuando exista una fuente verificable.</p></div>
 <div class="f31" id="broadcast"><button id="launchmode">Modo lanzamiento</button>
-<div id="streams" hidden><a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Emisión de SpaceX ↗</a>
+<div id="streams" hidden><a id="official-stream" href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Lanzamientos de SpaceX ↗</a> <a href="https://x.com/SpaceX" target="_blank" rel="noopener">SpaceX en X ↗</a><p id="stream-state" role="status">Sin emisión confirmada</p><button id="stream-open" hidden>Ver emisión aquí</button><button id="stream-alert" aria-pressed="false">Avisarme aquí al comenzar</button>
 <button id="show-video">Vídeo integrado</button> <button id="show-cams">Cámaras</button> <button id="show-tv">Pantalla completa</button>
 <a href="#systems-view">Motores</a> · <a href="#mission-timeline">Cronología</a><div id="live-video"></div></div></div>
 <div class="dashboard-primary-grid">
@@ -100,6 +100,7 @@
 </svg>
     </div>
     <div class="orbit-info"><span id="globe-status">Cargando vista 3D…</span><button id="earth-toggle" type="button" hidden>Mapa 2D</button><button id="scale-view" type="button" hidden>Acercar a las etapas</button><button id="recenter" type="button" hidden>Recentrar</button></div>
+    <label class="orbit-focus" hidden>Centrar globo en <select id="focus-stage"><option value="both">Ambas etapas</option><option value="ship">Ship</option><option value="booster">Super Heavy</option></select><small id="focus-note"></small></label>
     <div id="orbit-key"><span id="combined">● Etapas acopladas</span><span id="key-booster" hidden>● Booster</span><span id="key-ship" hidden>● Ship</span></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0"><label>Ritmo de simulación <select id="sim-rate" style="background:#10273b;color:white;padding:10px;border-radius:8px"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label><a href="./historial.html#replay">Reproducir vuelos históricos →</a></div><div class="orbital-playback"><button type="button" class="btn primary" id="orbital-play">▶ Reproducir</button><input id="orbit-seek" aria-label="Recorrer simulación" type="range" min="0" max="5" step=".01" value="0"><span id="orbital-play-status"></span></div>
     <div class="orbital-stage-controls" role="group" aria-label="Seleccionar fase de misión">
@@ -117,7 +118,7 @@
   </div>
   <p class="orbital-disclaimer">Simulación educativa con tiempo y trayectorias aproximados. Las muestras GPS recientes sustituyen el modelo automáticamente.</p>
 </section>
-<aside class="telemetry-panel dashboard-panel" id="telemetry-panel">
+<aside class="telemetry-panel dashboard-panel" id="telemetry-panel"><p id="signal-age" style="overflow-wrap:anywhere;font-size:.85rem;color:#a8c9dd"></p>
   <div class="dashboard-panel-head"><div><h2>Telemetría</h2></div><span class="panel-tag" id="telemetry-connection">CONECTANDO…</span></div>
   <nav class="flight-jumps" aria-label="Detalle de vuelo"><a href="#review">Gráficas</a><a href="#propellant-title">Propelentes</a><a href="#operations-tools">Herramientas</a></nav>
   <div class="telemetry-group"><h3>Parámetros de vuelo</h3>
@@ -161,9 +162,9 @@
   <section id="drill" hidden>
     <h3>Simulacro · datos ficticios</h3>
     <p>Secuencia acelerada con una pausa y una pérdida de señal. El seguimiento real continúa por separado.</p>
-    <label>Ir al hito <input type="range" min="0" max="13" value="0" id="drill-jump"></label>
+    <label>Ir al hito <input type="range" min="0" max="15" value="0" id="drill-jump"></label>
     <label>Ritmo <select id="drill-rate"><option value="2200">Normal</option><option value="550">Rápido ×4</option><option value="4400">Lento ×0,5</option></select></label>
-    <progress id="drill-progress" max="13" value="0"></progress>
+    <progress id="drill-progress" max="15" value="0"></progress>
     <h4 id="drill-title"></h4>
     <div class="drill-grid"><div>Super Heavy<strong id="drill-b"></strong></div><div>Starship<strong id="drill-s"></strong></div></div>
     <p id="drill-link"></p>
@@ -184,11 +185,17 @@
 <section class="dashboard-panel" id="review">
 <div class="dashboard-panel-head"><h2>Datos por etapa</h2><button id="tv">Pantalla completa</button></div>
 <div class="ops-bar"><button id="follow">Últimas muestras</button><button id="playback" disabled>Reproducir ×10</button>
-<label>Velocidad <select id="rate"><option value="1">×1</option><option value="10" selected>×10</option><option value="60">×60</option><option value="600">×600</option></select></label>
+<label>Velocidad <select id="rate"><option value="1">×1</option><option value="2">×2</option><option value="5">×5</option><option value="10" selected>×10</option><option value="60">×60</option><option value="600">×600</option></select></label>
 <label>Abrir grabación <input type="file" id="recording" accept=".ndjson"></label></div>
 <p id="review-state" role="status">En espera de telemetría. También puedes abrir el historial GPS.</p>
 <input aria-label="Tiempo de la grabación" type="range" min="0" max="0" value="0" disabled id="seek">
 <div id="plots"></div>
+<a href="./operaciones.html#prefs">Unidades de las gráficas</a> · <a href="./historial.html#dual-replay">Repetición doble</a>
+<details id="sync-video"><summary>Sincronizar un vídeo local con el archivo GPS</summary>
+<p>Abre una grabación GPS o selecciona una en Historial GPS. Elige el vídeo y el segundo que coincide con la primera muestra. Usa los controles del vídeo para recorrer ambos. El archivo queda en tu dispositivo.</p>
+<label>Vídeo <input type="file" id="local-film" accept="video/*"></label>
+<label>Primera muestra en el segundo <input type="number" id="film-offset" min="0" step="0.1" value="0"></label>
+<video id="film" controls playsinline hidden style="width:100%"></video><p id="film-note" role="status"></p></details>
 <details><summary>Retransmisión</summary><p><a href="https://www.spacex.com/launches/" target="_blank" rel="noopener">Consultar emisión oficial de SpaceX ↗</a></p>
 <form id="video-form"><label>URL de YouTube de la emisión <input type="url" required id="video-url"></label> <button>Ver aquí</button></form><div id="video-box"></div></details>
 </section>
@@ -227,4 +234,4 @@
 <p class="data-note">STARSHIP TRACKER es un proyecto independiente. La posición actual procede del feed público de SpaceX o de su espejo de distribución. Las rutas históricas solo se dibujan con muestras GPS recibidas; no se usan trayectorias previstas como posiciones reales.</p>
 </section>
 </div>
-</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script src="./review.js" defer></script><script src="./ship3d.js" defer></script><script src="./rehearsal.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=300" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=220" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script><script defer src="./flight31.js?v=rvac-1"></script></body></html>
+</main><footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer><link rel="stylesheet" href="./review.css"><script defer src="./broadcast.js"></script><script src="./review.js" defer></script><script src="./ship3d.js" defer></script><script src="./rehearsal.js" defer></script><script src="./mission-tools.js" defer></script><script src="./countdown.js" defer></script><script src="./mission-ops.js?v=20261221-ops-1" defer></script><script src="./earth-lite.js" defer></script><script src="./globe3d.js?v=300" defer></script><script src="./mission.js?v=20261222-cesium-2" defer></script><script src="./telemetry-config.js?v=20261222-cloudflare-2" defer></script><script src="./telemetry.js?v=220" defer></script><script src="./nav.js?v=20261216-earth-map" defer></script><script defer src="./flight31.js?v=rvac-1"></script></body></html>

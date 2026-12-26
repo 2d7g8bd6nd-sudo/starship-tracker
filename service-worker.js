@@ -1,5 +1,6 @@
-const CACHE="starship-tracker-v311";
-const ASSETS=["./inbox.js","./flight31.css","./flight31.js","./starbase.html","./base.css","./base.js","./stats.js","./lab.js","./account.js","./data/push-config.json","./raptor.html","./raptor.css","./raptor.js","./ship3d.js","./rehearsal.js","./operaciones.html","./operations.css","./operations.js","./review.js","./review.css","./earth-lite.js","./airspace.js","./data/airspace.json","./tracker.css","./push.js","./activity.js","./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
+importScripts("./notice-store.js");
+const CACHE="starship-tracker-v400";
+const ASSETS=["./notice-store.js","./broadcast.js","./replay4.js","./inbox.js","./flight31.css","./flight31.js","./starbase.html","./base.css","./base.js","./stats.js","./lab.js","./account.js","./data/push-config.json","./raptor.html","./raptor.css","./raptor.js","./ship3d.js","./rehearsal.js","./operaciones.html","./operations.css","./operations.js","./review.js","./review.css","./earth-lite.js","./airspace.js","./data/airspace.json","./tracker.css","./push.js","./activity.js","./","./index.html","./explorar.html","./home.css","./home.js","./photos/ship.jpg","./photos/booster.jpg","./photos/tower.jpg","./photos/earth.jpg","./vehiculo.html","./vehicle-detail.js","./data/vehicles.json","./data/flights.json","./styles.css","./app.js","./public-data.js","./data-quality.js","./data/platforms-index.json","./manifest.webmanifest","./icon.svg","./historial.html","./history.js","./mission.html","./mission.js","./mission-tools.js","./mission-tools.css","./mission-ops.js","./telemetry-config.js","./telemetry.js","./globe3d.js","./compare.html","./compare.js","./nav.js","./countdown.js","./platforms.html","./platforms.js","./alertas.html","./alertas.js","./intelligence.html","./intelligence.js","./data/sources.json","./data/updates.json","./data/countdown.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(async cache=>{
   // Los fallos de descarga de una foto no bloquean la instalación de la aplicación.
   const optional=asset=>asset.startsWith("./photos/")||asset.startsWith("./data/");
@@ -41,33 +42,43 @@ self.addEventListener("fetch",event=>{
   }
  })());
 });
-const inbox="tracker-inbox",scope=self.registration.scope;
+const scope=self.registration.scope;
 const destinations={mission:"mission.html?launch=1",starbase:"starbase.html#access",air:"alertas.html#airspace",alerts:"alertas.html#news-list"};
 async function saveMessage(key,item){
- const cache=await caches.open(inbox);
- const old=await cache.match(key);
- if(item&&old)return;
+ const old=await trackerNotices.get(key);
+ if(item&&old)return false;
  if(!item&&!old)return;
- await cache.put(key,Response.json(item||{...await old.json(),read:true}));
+ await trackerNotices.put(key,item||{...old,read:true});
  const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
  for(const page of pages)page.postMessage("tracker-inbox");
+ return true;
 }
+let deliveries=Promise.resolve();
 self.addEventListener("push",event=>{
  let data={};
  try{data=event.data?.json()||{};}catch{}
  const destination=Number.isSafeInteger(data.archived)&&data.archived>0?
    "historial.html?flight="+data.archived+"#records":
    Object.hasOwn(destinations,data.target)?destinations[data.target]:destinations.alerts;
- const title=String(data.title||"Hay novedades en el centro de alertas.").slice(0,180);
+ const title=String(data.title||"").trim().slice(0,180)||String(data.body||"").trim().slice(0,180)||
+   (data.target==="air"?"Actualización del espacio aéreo":data.target==="mission"?"Actualización de la misión":"Actualización recibida sin descripción");
+ const body=typeof data.body==="string"?data.body.trim().slice(0,1200):"";
  const id=String(data.id||crypto.randomUUID()).slice(0,128);
  const access=data.access;
  const detail=access&&Number.isFinite(access.at)&&Array.isArray(access.rows)&&access.rows.length&&
    access.rows.every(row=>Array.isArray(row)&&row.length===3&&row.every(x=>typeof x==="string"))&&/^[\w-]{1,128}$/.test(id);
- const path=detail?"alertas.html?notice="+id+"#inbox":destination;
- const key=new URL(".messages/m-"+encodeURIComponent(id==="tracker-test"?crypto.randomUUID():id),scope).href;
- event.waitUntil(Promise.all([self.registration.showNotification("Starship Tracker",{
-  body:title,data:{key,path},tag:id,icon:"./icon.svg"
- }),saveMessage(key,{title,path,at:Date.now(),read:false,...(detail?{access,destination}:{})}).catch(()=>{})]));
+ const uid=/^[\w-]{1,128}$/.test(id)&&id!=="tracker-test"?id:crypto.randomUUID();
+ const path="alertas.html?notice="+uid+"#inbox";
+ const key=new URL(".messages/m-"+uid,scope).href;
+ const deliver=async()=>{
+   const saved=await saveMessage(key,{title,body,path,destination,at:Date.now(),read:false,...(detail?{access}:{})}).catch(()=>null);
+   if(saved===false)return;
+   await self.registration.showNotification("Starship Tracker",{
+     body:title,data:{key,path:saved?path:destination},tag:uid,icon:"./icon.svg"
+   });
+ };
+ deliveries=deliveries.then(deliver,deliver);
+ event.waitUntil(deliveries);
 });
 self.addEventListener("notificationclick",event=>{
  event.notification.close();

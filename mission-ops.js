@@ -82,7 +82,7 @@
     });
     if(!gps?.live){
       put("#last-event",gps?.lost?"Última señal "+gps.last:"Sin evento confirmado");
-      put(".mission-alert",phase+" · Sin posiciones GPS recientes. La simulación es ilustrativa.");
+      put(".mission-alert",gps?.lost?"Señal GPS interrumpida · Último dato "+gps.last+" · Resultado sin confirmar. La simulación es ilustrativa.":phase+" · Sin posiciones GPS recientes. La simulación es ilustrativa.");
       put("#telemetry-connection",gps?.lost?"SEÑAL PERDIDA":"SIN GPS RECIENTE");
       for(const k of ["booster","ship"]){
         put("#"+k+"-telemetry-state","Sin señal reciente");

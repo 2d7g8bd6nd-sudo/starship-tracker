@@ -106,7 +106,7 @@
 <label><input type="checkbox" checked value="air"> Espacio aéreo</label>
 <label><input type="checkbox" checked value="access"> Carretera y playa</label>
 <label><input type="checkbox" checked value="news"> Documentos oficiales</label>
-<p>Elige al menos una categoría. Los avisos se envían a un único dispositivo.</p><label>Filtrar noticias por vehículo (opcional) <input id="push-units" placeholder="S44, B25" maxlength="160"></label><small>Los avisos de lanzamiento, accesos y espacio aéreo siguen siendo generales.</small></fieldset>
+<p>Elige al menos una categoría. Los avisos se envían a un único dispositivo.</p><label>Filtrar noticias por vehículo (opcional) <input id="push-units" placeholder="S44, B25" maxlength="160"></label><button type="button" id="use-stars">Usar vehículos favoritos</button><small id="star-note"></small><small>Los avisos de lanzamiento, accesos y espacio aéreo siguen siendo generales.</small></fieldset>
 <button hidden id="push-send" type="button" class="btn secondary">Probar aviso remoto</button>
 <button hidden id="push-remove" type="button" class="btn secondary">Desactivar avisos remotos</button>
 <button hidden id="push-close" class="btn secondary" type="button">Cerrar sesión</button> <button hidden id="push-test" class="btn secondary" type="button">Probar aviso local</button><p role="status" id="push-result"></p></section><script src="./push.js" defer></script>
@@ -142,4 +142,4 @@
 </main>
 <footer><b>STARSHIP TRACKER</b><span>Proyecto independiente · No afiliado a SpaceX</span></footer>
 <script src="./nav.js" defer></script><script src="./activity.js" defer></script><script src="./alertas.js" defer></script>
-<script defer src="./inbox.js"></script></body></html>
+<script defer src="./notice-store.js"></script><script defer src="./inbox.js"></script></body></html>
