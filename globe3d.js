@@ -72,7 +72,7 @@
       viewer=new Cesium.Viewer(host,{
         baseLayer:false,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,
         sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,
-        selectionIndicator:false,shouldAnimate:true,scene3DOnly:true,
+        requestRenderMode:true,maximumRenderTimeChange:60,selectionIndicator:false,shouldAnimate:true,scene3DOnly:true,
         terrainProvider:new Cesium.EllipsoidTerrainProvider()
       });
       viewer.imageryLayers.removeAll();
@@ -132,6 +132,7 @@
     if(!last||Number(v.gps)>last.gps){list.push({gps:Number(v.gps),lat:Number(v.lat),lon:Number(v.lon),alt:Number(v.alt)||0});if(list.length>700)list.shift();}
     syncEarth();
     if(!viewer)return;
+    viewer.scene.requestRender();
     const entity=ensureMarker(liveEntities,kind,v.name||kind.toUpperCase());
     entity.position=position(v);entity.show=mode==="live";
     followView();
@@ -148,6 +149,7 @@
     pendingSimulation=data;syncEarth();
     if(!viewer)return;
     if(mode==="live")return;
+    viewer.scene.requestRender();
     followView();
     for(const kind of ["booster","ship"]){
       const v=data[kind],joint=data.together;
@@ -204,6 +206,7 @@
     }
   }
   function hideVehicle(kind){
+    viewer?.scene.requestRender();
     pendingVehicles.delete(kind);
     trails[kind].length=0;syncEarth();
     if(liveEntities[kind])liveEntities[kind].show=false;
