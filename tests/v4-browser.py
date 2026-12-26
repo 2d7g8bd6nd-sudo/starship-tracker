@@ -1,8 +1,8 @@
-"""Run from repository root with Python Playwright and Chromium. No live requests."""
+"""Run from repository root with Python Playwright and Chromium. Mock feeds, with a separate imagery availability probe."""
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import shutil,time,os
+import shutil,time,os,base64
 from pathlib import Path
 Path("preview").mkdir(exist_ok=True)
 class Handler(SimpleHTTPRequestHandler):
@@ -35,7 +35,7 @@ with sync_playwright() as pw:
   def capture(name,selector=None):
    if webkit:return
    dest=f"preview/{width}-{name}.jpg"
-   if selector:p.locator(selector).screenshot(path=dest,type="jpeg",quality=89)
+   if selector:p.locator(selector).screenshot(path=dest,type="jpeg",quality=89,style=".tracker-header{visibility:hidden!important}")
    else:p.screenshot(path=dest,type="jpeg",quality=89)
   visit("index.html")
   capture("inicio")
@@ -59,6 +59,10 @@ with sync_playwright() as pw:
   assert p.locator("#base-brief .stages31>div").count()==6
   capture("starbase","#base-brief")
   visit("alertas.html")
+  p.evaluate("""async()=>{const cache=await caches.open("tracker-inbox");await cache.put("./.messages/m-qa",Response.json({title:"Prueba de aviso",body:"Nueva hora de despegue",destination:"mission.html?launch=1",at:Date.now(),read:false,path:"alertas.html?notice=qa#inbox"}))}""")
+  visit("alertas.html?notice=qa#inbox")
+  assert "Nueva hora de despegue" in p.inner_text("#inbox")
+  assert p.get_attribute("#inbox article a","href")=="mission.html?launch=1"
   p.evaluate("""localStorage.setItem('starship-tracker-favorites-v1',JSON.stringify([{id:'Ship 44'},{id:'Booster 25'},{id:'Flight 16'}]));document.querySelector('#use-stars').dispatchEvent(new Event('click'))""")
   assert p.input_value('#push-units')=='S44, B25'
   visit("mission.html?launch=1")
@@ -81,11 +85,34 @@ with sync_playwright() as pw:
   p.evaluate("""()=>{const t=Date.now();Date.now=()=>t+130000;window.dispatchEvent(new Event('pageshow'))}""")
   assert p.evaluate("gpsStatus.lost && !gpsStatus.live")
   assert "interrumpida" in p.inner_text('.mission-alert')
-  p.evaluate("""()=>{const data=[0,5,50].map(n=>({flight:16,stage:'ship',utc:new Date(100000+n*1000).toISOString(),alt_m:n*1000,speed_m_s:n,source:'prueba'}));flightReview.archive(data);document.querySelector('#review-log').click();const film=document.querySelector('#film');film.currentTime=5;film.dispatchEvent(new Event('timeupdate'));}""")
+  p.evaluate("""()=>{const data=[0,5,50].map(n=>({flight:16,stage:'ship',utc:new Date(100000+n*1000).toISOString(),alt_m:n*1000,speed_m_s:n,source:'prueba'}));flightReview.archive(data);document.querySelector('#review-log').click();document.querySelector("#sync-video").open=true;}""")
+  # Silent 54-second VP8 test clip, 64x64 at 1 fps.
+  p.set_input_files("#local-film",{"name":"test.webm","mimeType":"video/webm","buffer":base64.b64decode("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")})
+  p.wait_for_function("document.querySelector('#film').readyState>=1",timeout=12000)
+  p.evaluate("document.querySelector('#film').currentTime=5")
+  p.wait_for_function("document.querySelector('#seek').value==='105000'")
   assert "18" in p.inner_text("#plots") and p.input_value("#seek")=="105000"
-  p.evaluate("""()=>{const f=document.querySelector('#film');f.currentTime=45;f.dispatchEvent(new Event('timeupdate'))}""")
+  p.evaluate("""()=>{const f=document.querySelector('#film');f.currentTime=45}""")
+  p.wait_for_function("document.querySelector('#plots').textContent.includes('Sin muestra cercana')")
   assert "Sin muestra cercana" in p.inner_text("#plots")
   assert not errors,errors
+  p.close()
+ if not webkit:
+  p=browser.new_page(viewport={"width":1440,"height":920},service_workers="block")
+  def imagery(route):
+   if route.request.url.startswith(("https://cdn.jsdelivr.net/npm/cesium@","https://server.arcgisonline.com/ArcGIS/")):return route.continue_()
+   respond(route)
+  p.route("**/*",imagery)
+  p.goto(base+"mission.html",wait_until="domcontentloaded")
+  try:
+   p.wait_for_selector("#focus-stage",timeout=18000)
+   p.select_option("#focus-stage","ship")
+   p.select_option("#focus-stage","booster")
+   p.wait_for_timeout(2000)
+   print("CHECK globe",p.inner_text("#globe-status"),p.evaluate("!!window.StarshipGlobe.viewer()"))
+   p.locator(".orbital-map-wrap").screenshot(path="preview/1440-globo.jpg",type="jpeg",quality=89,style=".tracker-header{visibility:hidden!important}")
+  except Exception as e:
+   print("CHECK globe unavailable",p.inner_text("#globe-status"),str(e)[:110])
   p.close()
  browser.close()
 server.shutdown()

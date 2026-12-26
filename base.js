@@ -140,12 +140,12 @@
      if(Number.isFinite(Date.parse(stamp)))add(card,"small",date(stamp)+" · Madrid");
    }
    const access=air?.access, regional=fresh(air?.checked_at,1800000)&&!air.error&&Array.isArray(air.restrictions);
-   entry("Accesos","access",fresh(access?.checked_at,1800000)&&!access.error?[access.road,access.beach].filter(Boolean).join(" · ")||"Sin detalle":"Sin consulta reciente",access?.checked_at);
+   entry("Accesos","access",fresh(access?.checked_at,1800000)&&!access.error?[/^no road delays?\.?$/i.test(access.road?.trim())?"Carretera sin demoras comunicadas":access.road,({"Boca Chica Beach is open.":"Playa abierta","Boca Chica Beach is closed.":"Playa cerrada"})[access.beach]||access.beach].filter(Boolean).join(" · ")||"Sin detalle":"Sin consulta reciente",access?.checked_at);
    entry("Espacio aéreo","zones",regional?air.restrictions.length+" avisos en la región · comprobar vigencia":"Sin consulta reciente",air?.checked_at);
    const d=registryData,recent=fresh(d?.generated_at,11700000);
    for(const [name,re,anchor] of [["Mar","Coast Guard","zones"],["FAA y FCC","^(FAA|FCC)","regulatory"]]){
      const list=d?.sources.filter(s=>new RegExp(re).test(s.name))||[];
-     entry(name,anchor,!recent||!list.length?"Sin consulta reciente":list.filter(s=>s.status==="ok").length+" de "+list.length+" fuentes completas · "+(list.some(s=>s.status==="partial")?"cobertura parcial":"consultar alcance"),d?.generated_at);
+     entry(name,anchor,!recent||!list.length?"Sin consulta reciente":list.some(s=>s.status==="partial")?"Cobertura parcial · consultar avisos":list.filter(s=>s.status==="ok").length+" de "+list.length+" fuentes disponibles · consultar alcance",d?.generated_at);
    }
    entry("Meteorología","weather",forecast?"Ver previsión horaria del NWS":"Sin previsión disponible");
    entry("Vehículos","yard","Traslados, pruebas y vídeos del inventario");
