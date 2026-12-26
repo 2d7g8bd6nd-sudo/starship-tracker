@@ -22,3 +22,20 @@ test("Validación, privacidad, reintentos, media y correo simulado",async()=>{
  assert.equal(res.stats[0].mean,2.5);assert.equal(res.items.length,2);assert.equal(res.items[0].sent,1);
  await deliver(sql,env,()=>calls.push("duplicate"));assert.equal(calls.length,2);
 });
+test("Sin configuración no se contacta con el proveedor. Un error temporal conserva la valoración",async()=>{
+ const item={...base,id:randomUUID(),score:3};
+ await post(item);
+ let calls=0;
+ const send=async()=>{calls++;return new Response(null,{status:503})};
+ await deliver(sql,{},send);
+ assert.equal(calls,0);
+ await deliver(sql,env,send);
+ await deliver(sql,env,send);
+ assert.equal(calls,1);
+ const pending=sql.exec("SELECT sent,attempts FROM reviews WHERE id=?",item.id).one();
+ assert.equal(pending.sent,0);
+ assert.equal(pending.attempts,1);
+ sql.exec("UPDATE reviews SET retry=0 WHERE id=?",item.id);
+ await deliver(sql,env,async()=>Response.json({id:"retry"}));
+ assert.equal(sql.exec("SELECT sent FROM reviews WHERE id=?",item.id).one().sent,1);
+});
