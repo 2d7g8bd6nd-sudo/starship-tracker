@@ -19,5 +19,6 @@ jobs:
       - run: node tests/catalog-check.js && python3 tests/v4-links.py
       - run: python3 -m pip install playwright==1.52.0
       - run: python3 tests/reviews-browser.py
-      - run: npm ci --ignore-scripts --no-audit --no-fund && npx --yes wrangler@4 deploy --dry-run
+      - if: always()
+        run: npm ci --ignore-scripts --no-audit --no-fund && npx --yes wrangler@4 deploy --dry-run
         working-directory: worker
