@@ -39,7 +39,7 @@
  $("connect").hidden=!enabled;
  function local(){
    const p=JSON.parse(localStorage.getItem(key)||"{}");
-   return {settings:{theme:p.theme||"dark",news:p.news!==false,facts:p.facts!==false,favorites:!!p.favorites,action:p.action||"mission"},
+   return {settings:{units:p.units||"si",theme:p.theme||"dark",news:p.news!==false,facts:p.facts!==false,favorites:!!p.favorites,action:p.action||"mission"},
     stars:JSON.parse(localStorage.getItem(stars)||"[]").map(({id,label,type})=>({id,label,type}))};
  }
  function apply(profile){

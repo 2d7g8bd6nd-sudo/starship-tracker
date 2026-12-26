@@ -1,0 +1,17 @@
+name: Pruebas aisladas de Starship Tracker 4
+on:
+  push:
+    branches: ['prep/v4.0']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright==1.52.0
+      - run: node --test tests/v4-data.cjs
+      - run: python3 tests/v4-browser.py

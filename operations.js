@@ -108,12 +108,12 @@
  const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k))??fallback;}catch{return fallback;}};
  function apply(p){
    $("facts").checked=p.facts!==false;$("home-action").value=p.action||"mission";
-   $("theme").value=p.theme||"dark";$("news").checked=p.news!==false;$("favorites").checked=!!p.favorites;
+   $("units").value=p.units||"si";$("theme").value=p.theme||"dark";$("news").checked=p.news!==false;$("favorites").checked=!!p.favorites;
    window.trackerTheme?.();
  }
- function settings(){return {facts:$("facts").checked,action:$("home-action").value,theme:$("theme").value,news:$("news").checked,favorites:$("favorites").checked};}
+ function settings(){return {units:$("units").value,facts:$("facts").checked,action:$("home-action").value,theme:$("theme").value,news:$("news").checked,favorites:$("favorites").checked};}
  apply(read(key,{}));
- for(const id of ["theme","news","favorites","facts","home-action"])$(id).onchange=()=>{
+ for(const id of ["units","theme","news","favorites","facts","home-action"])$(id).onchange=()=>{
    try{localStorage.setItem(key,JSON.stringify(settings()));apply(settings());$("feedback").textContent="Guardado en este dispositivo.";}
    catch{$("feedback").textContent="Almacenamiento no disponible.";}
  };
@@ -127,7 +127,7 @@
    try{
      const file=e.target.files[0];if(!file||file.size>300000)throw Error();
      const {settings:p,stars:incoming}=JSON.parse(await file.text());
-     if(p.action!=null&&!["mission","starbase","raptor","operaciones"].includes(p.action)||p.facts!=null&&typeof p.facts!=="boolean"||!["light","dark","auto"].includes(p.theme)||typeof p.news!=="boolean"||typeof p.favorites!=="boolean"||
+     if(p.action!=null&&!["mission","starbase","raptor","operaciones"].includes(p.action)||p.facts!=null&&typeof p.facts!=="boolean"||p.units!=null&&!["si","road","us"].includes(p.units)||!["light","dark","auto","amoled"].includes(p.theme)||typeof p.news!=="boolean"||typeof p.favorites!=="boolean"||
        !Array.isArray(incoming)||incoming.some(v=>!["label","type","id"].every(k=>typeof v[k]==="string"&&v[k].length<=300)))throw Error();
      const merged=new Map([...incoming,...read(stars,[])].map(v=>[v.id,{label:v.label,type:v.type,id:v.id}]));
      localStorage.setItem(stars,JSON.stringify([...merged.values()]));

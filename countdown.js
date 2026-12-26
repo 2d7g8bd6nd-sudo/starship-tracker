@@ -43,7 +43,10 @@
         "propellant loading stopped":"Carga detenida"
       })[status.trim().replace(/[_-]+/g," ")];
       const verified=typeof loading==="string" && phase==="scheduled" && numberOf(m)===flight;
-      choices.push({flight,id,phase,...(verified?{loading}:{}),target:phase==="scheduled" ? target : null,
+      const url=m.WebcastUrl??m.WebcastURL??m.webcastUrl??m.LiveStreamUrl??m.Webcast?.Url;
+      const webcast=numberOf(m)===flight&&typeof url==="string"&&url.length<1024?
+        {url,live:m.WebcastLive===true||m.Webcast?.IsLive===true||m.WebcastStatus==="LIVE"}:null;
+      choices.push({flight,id,phase,...(webcast?{webcast}:{}),...(verified?{loading}:{}),target:phase==="scheduled" ? target : null,
         frozen:phase==="hold" && Number.isFinite(m.TZeroValue) ? Math.abs(m.TZeroValue) : null});
       records.push({item:choices.at(-1),raw:m});
     }

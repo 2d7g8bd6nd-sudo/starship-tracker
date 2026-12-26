@@ -304,7 +304,9 @@
       tag.title = source + " · " + url + (window.__telemetryDiagnostics ? " · " + window.__telemetryDiagnostics : "");
     }
     if (alert) {
-      alert.innerHTML = any
+      if(!any&&window.gpsStatus?.lost){
+        alert.textContent="Señal GPS interrumpida · Último dato "+window.gpsStatus.last+" · El mapa ya no muestra posiciones en directo.";
+      }else alert.innerHTML = any
         ? '<b><span>●</span> TELEMETRÍA GPS RECIENTE</b><p>Posiciones publicadas por el feed de seguimiento. La cadencia depende de SpaceX; la interfaz consulta cada 2,5 s en vuelo y cada 10 s en espera. Las velocidades derivadas se calculan entre muestras GPS.</p>'
         : '<b><span>!</span> TELEMETRÍA DE VUELO AÚN NO DISPONIBLE</b><p>El feed público todavía no ha proporcionado posiciones GPS recientes. Durante la preparación y la carga no se inventan altitud, velocidad ni coordenadas; el seguimiento aparecerá cuando SpaceX publique muestras válidas.</p>';
     }
@@ -445,6 +447,7 @@
     function receive(rows){
       if(request!==generation)return;
       for(const v of rows){
+        if(ageSeconds(v.gps)>120)continue;
         const prior=lastGood.get(v.kind);
         if(prior && (prior.gps>v.gps || (prior.gps===v.gps && prior.rank<=v.rank)))continue;
         if(prior && (prior.key!==v.key || prior.gps>=v.gps)){
@@ -486,15 +489,30 @@
       $("telemetry-diagnostics-output").textContent="Sin misión activa. Las consultas GPS se reanudarán al identificar otra misión.";
       document.querySelector(".telemetry-footnote").textContent="Esperando muestras recientes correspondientes a la próxima misión.";
     }
-    setInterval(()=>{
-      for(const [kind,v] of lastGood)if(ageSeconds(v.gps)>120){lastGood.delete(kind);publish();}
-    },1000);
+    const checkSignal=()=>{
+      let changed=false;
+      for(const [kind,v] of lastGood){
+        if(ageSeconds(v.gps)<=120)continue;
+        lastGood.delete(kind);lastSamples.delete(v.key);trails.delete(v.key);
+        changed=true;
+      }
+      if(changed)publish();
+      const out=$("signal-age");
+      if(!out)return;
+      const label=["ship","booster"].map(kind=>{
+        const row=lastGood.get(kind);
+        return (kind==="ship"?"Ship":"Booster")+" · "+(row?Math.floor(ageSeconds(row.gps))+" s · "+row.source:"sin señal reciente");
+      }).join("   /   ");
+      if(out.textContent!==label)out.textContent=label;
+    };
+    setInterval(checkSignal,1000);
+    window.addEventListener("pageshow",checkSignal);
     const inFlight=()=>["elapsed","launched"].includes(window.missionClock?.phase);
     window.setInterval(()=>{if(!inFlight())poll();}, 10000);
     window.setInterval(()=>{
       if(current && inFlight())poll();
     },2500);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") poll(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){checkSignal();poll();} });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();

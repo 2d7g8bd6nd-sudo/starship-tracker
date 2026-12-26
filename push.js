@@ -112,3 +112,16 @@
  close.onclick=locked;
  window.addEventListener?.("pagehide",locked);
 })();
+document.getElementById("use-stars")?.addEventListener("click",()=>{
+ const note=document.getElementById("star-note");
+ try{
+   const saved=JSON.parse(localStorage.getItem("starship-tracker-favorites-v1")||"[]");
+   const ids=new Set();
+   for(const v of saved){
+     const m=/^(Booster|Ship) (\d{1,4})$/.exec(v.id);
+     if(m)ids.add(m[1][0]+m[2]);
+   }
+   if(ids.size)document.getElementById("push-units").value=[...ids].join(", ");
+   note.textContent=ids.size?"Filtro preparado. Guarda los avisos para aplicarlo.":"Guarda vehículos en el buscador para usar este filtro.";
+ }catch{note.textContent="No se pudieron leer los favoritos.";}
+});

@@ -1,6 +1,27 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const state=$("review-state"),seek=$("seek"),play=$("playback");
+ let units="si";
+ try{units=JSON.parse(localStorage.getItem("tracker.preferences"))?.units||"si";}catch{}
+ const film=$("film"),note=$("film-note"),offset=$("film-offset");
+ let objectUrl;
+ function align(){
+   if(!archive||!rows.length){note.textContent="Abre primero un archivo GPS.";return;}
+   const t=+seek.min+(film.currentTime-Number(offset.value))*1000;
+   if(!offset.checkValidity()||t<+seek.min||t>+seek.max){
+     note.textContent="Fuera del intervalo GPS";$("plots").replaceChildren();state.textContent="Sin datos para este instante.";return;
+   }
+   note.textContent="Sincronización manual · F"+rows[0].flight;
+   seek.value=t;display();
+ }
+ $("local-film").onchange=e=>{
+   const file=e.target.files[0];if(!file)return;
+   stop();film.pause();if(objectUrl)URL.revokeObjectURL(objectUrl);
+   film.src=objectUrl=URL.createObjectURL(file);film.hidden=false;
+ };
+ film.onplay=()=>{stop();align();};
+ film.ontimeupdate=film.onseeked=offset.onchange=align;
+ film.onerror=()=>{note.textContent="El navegador no puede abrir este vídeo.";};
  let live=[],saved=[],rows=[],timer,archive=false;
  const time=x=>x.ms;
  const format=n=>Number.isFinite(n)?n.toLocaleString("es-ES",{maximumFractionDigits:2}):"—";
@@ -24,7 +45,8 @@
      add("h3",stage==="ship"?"Ship":"Super Heavy");
      if(!last){add("p","Sin muestras");continue;}
      add("p",last.source+" · "+last.utc+(archive?"":Date.now()-time(last)>120000?" · Señal caducada":""));
-     const expired=!archive&&Date.now()-time(last)>120000;
+     const expired=archive?end-time(last)>30000:Date.now()-time(last)>120000;
+     if(archive&&expired)add("p","Sin muestra cercana · intervalo superior a 30 s");
      if(!expired&&(last.lox_pct!=null||last.ch4_pct!=null)){
        const pct=n=>Number.isFinite(n)?format(n)+" %":"—";
        add("p","Oxígeno "+pct(last.lox_pct)+" · Metano "+pct(last.ch4_pct));
@@ -37,7 +59,11 @@
        const dt=(time(series[i])-time(series[i-1]))/1000;
        return dt>0&&dt<=30?(v-speed[i-1])/dt:null;
      });
-     for(const [label,values] of [["Altitud · km",alt],["Velocidad · m/s",speed],["Variación de velocidad · m/s²",acceleration]]){
+     const convert=(list,k)=>list.map(n=>Number.isFinite(n)?n*k:null);
+     const us=units==="us",road=units==="road";
+     for(const [label,values] of [["Altitud · "+(us?"mi":"km"),us?convert(alt,1/1.609344):alt],
+       ["Velocidad · "+(us?"mph":road?"km/h":"m/s"),convert(speed,us?3600/1609.344:road?3.6:1)],
+       ["Variación de velocidad · "+(us?"ft/s²":"m/s²"),us?convert(acceleration,1/.3048):acceleration]]){
        let low=Infinity,high=-Infinity;
        for(const n of values)if(Number.isFinite(n)){low=Math.min(low,n);high=Math.max(high,n);}
        add("div",label+"  "+format(expired?null:values.at(-1))+(Number.isFinite(high)?"   ·   Máx. "+format(high):""));
@@ -58,7 +84,7 @@
    }
  }
  function load(list,isArchive){
-   stop();archive=isArchive;rows=list.map(x=>({...x,ms:Date.parse(x.utc)})).sort((a,b)=>time(a)-time(b));
+   if(isArchive||archive){film.pause();note.textContent="";}stop();archive=isArchive;rows=list.map(x=>({...x,ms:Date.parse(x.utc)})).sort((a,b)=>time(a)-time(b));
    play.disabled=seek.disabled=!archive||rows.length<2||time(rows[0])===time(rows.at(-1));
    if(!rows.length){seek.removeAttribute("aria-valuetext");seek.min=seek.max=seek.value=0;$("plots").replaceChildren();state.textContent="Sin muestras disponibles.";return;}
    seek.min=time(rows[0]);seek.max=time(rows.at(-1));seek.value=seek.max;display();
@@ -75,10 +101,10 @@
  };
  $("review-log").onclick=()=>{load(saved,true);$("review").scrollIntoView();};
  $("follow").onclick=()=>load(live,false);
- seek.oninput=()=>{stop();display();};
+ seek.oninput=()=>{film.pause();stop();display();};
  $("rate").onchange=stop;
  play.onclick=()=>{
-   if(timer)return stop();
+   film.pause();if(timer)return stop();
    if(seek.value===seek.max)seek.value=seek.min;
    let start=performance.now(),offset=Number(seek.value);
    play.textContent="Pausar";display();
