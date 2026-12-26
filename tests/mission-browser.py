@@ -52,9 +52,9 @@ with sync_playwright() as pw:
     load("index")
     check("#status","Próxima misión")
     check("#app-version","Al día")
-    version={"version":"3.1.2","build":312}
+    version={"version":"4.0.1","build":401}
     page.get_by_role("button",name="Comprobar versión").click()
-    check("#app-version","Disponible 3.1.2")
+    check("#app-version","Disponible 4.0.1")
     version=None
     for width in [390,1440,320]:
         page.set_viewport_size({"width":width,"height":844})
@@ -153,17 +153,17 @@ with sync_playwright() as pw:
     page.select_option("#history-stage","ship")
     check("#history-note","captura")
     expect(page.locator("#recovery")).to_be_visible()
-    page.locator("#drill-jump").fill("7")
+    page.locator("#drill-jump").fill("9")
     check("#drill-link","interrumpido")
     page.click("#reset-drill")
     page.locator("#play-drill").click()
-    step(2300)
+    for _ in range(3):step(2300)
     page.locator("#play-drill").click()
     check("#drill-title","Carga")
     page.locator("#reset-drill").click()
-    for i in range(1,14):
+    for i in range(1,16):
         page.locator("#step-drill").click()
-        if i==7:check("#drill-link","interrumpido")
+        if i==9:check("#drill-link","interrumpido")
     check("#drill-link","ambas etapas recuperadas")
     check("#mission-state","Flight 17")
     panel("archive")
@@ -335,7 +335,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             panel("archive")
             check("#log-count","Sin muestras")
             panel("drill")
-            page.locator("#step-drill").click()
+            for _ in range(3):page.locator("#step-drill").click()
             check("#drill-title","Carga")
             check("#mission-state","Flight 17")
             assert not errors,errors

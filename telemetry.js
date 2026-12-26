@@ -441,7 +441,7 @@
     if(request===generation)reportSources(result);
   };
   async function poll(){
-    if(!current || pollBusy || document.hidden||navigator.onLine===false)return;
+    if(!current || pollBusy || document.hidden||globalThis.navigator?.onLine===false)return;
     const flight=current, request=generation;
     pollBusy=true;
     function receive(rows){
@@ -509,7 +509,7 @@
     window.addEventListener("pageshow",checkSignal);
     const nearLaunch=()=>{
       const s=window.missionClock;
-      return !!s?.target&&s.target-Date.now()<=3600000||s?.phase==="hold";
+      return !!lastSeen||s?.phase==="unverified"||!!s?.target&&s.target-Date.now()<=3600000||s?.phase==="hold";
     };
     setInterval(()=>{if(!inFlight()&&!nearLaunch())poll();},60000);
     const inFlight=()=>["elapsed","launched"].includes(window.missionClock?.phase);
