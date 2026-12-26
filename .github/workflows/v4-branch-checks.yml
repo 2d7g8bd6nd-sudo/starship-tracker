@@ -15,4 +15,5 @@ jobs:
       - run: python3 -m pip install playwright==1.52.0
       - run: node --test tests/v4-data.cjs
       - run: python3 tests/v4-browser.py
-      - run: node tests/v4-sources.cjs
+      - if: always()
+        run: node tests/v4-sources.cjs

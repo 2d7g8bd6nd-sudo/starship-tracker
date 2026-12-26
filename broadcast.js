@@ -18,6 +18,8 @@
      if(id&&/^[\w-]{11}$/.test(id))return {url:"https://www.youtube.com/watch?v="+id,id};
    }catch{}
  }
+ window.trackerMedia=parse;
+ if(!link)return;
  function sync(){
    const s=window.missionClock||{};
    const current=s.flight&&!s.cached&&!s.disconnected&&Date.now()-s.checked<20000&&
@@ -54,7 +56,9 @@
  alert.onclick=async()=>{
    if(!enabled){
      try{
-       if(!navigator.serviceWorker||!window.Notification||await Notification.requestPermission()!=="granted"||!await navigator.serviceWorker.getRegistration())throw Error();
+       if(!navigator.serviceWorker||!window.Notification||await Notification.requestPermission()!=="granted")throw Error();
+       if(!await navigator.serviceWorker.getRegistration())await navigator.serviceWorker.register("./service-worker.js");
+       await navigator.serviceWorker.ready;
      }catch{alert.textContent="Avisos no disponibles · Reintentar";return;}
    }
    enabled=!enabled;alert.setAttribute("aria-pressed",String(enabled));
