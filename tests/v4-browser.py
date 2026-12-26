@@ -18,10 +18,10 @@ def respond(route):
  if "future_missions.json" in url:return route.fulfill(json=[dict(Name="Starship Flight 17",Status="launched",WebcastUrl="https://youtube.com/watch?v=abcdefghijk",WebcastLive=True)])
  if 'starship_tracker_public' in url:
   return route.fulfill(json=dict(flight_number=17,ship=dict(lat=26,lon=-96,alt=12345,timestamp=time.time(),speed_m_s=100),booster=dict(lat=26,lon=-97,alt=12200,timestamp=time.time(),speed_m_s=101)))
- route.abort()
+ route.fulfill(status=503,headers={"Access-Control-Allow-Origin":"*"},body="Unavailable")
 with sync_playwright() as pw:
  webkit=os.getenv("ENGINE")=="webkit"
- browser=pw.webkit.launch_persistent_context("",is_mobile=True,has_touch=True,viewport={"width":390,"height":850}) if webkit else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+ browser=pw.webkit.launch_persistent_context("",service_workers="block",is_mobile=True,has_touch=True,viewport={"width":390,"height":850}) if webkit else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
  for width in ([390] if webkit else [390,1440]):
   p=browser.new_page() if webkit else browser.new_page(is_mobile=webkit,has_touch=webkit,viewport={"width":width,"height":850},service_workers="block")
   p.route("**/*",respond)
@@ -57,6 +57,7 @@ with sync_playwright() as pw:
   visit("compare.html?a=16&b=15")
   assert p.input_value("#flight-a")=="16" and p.input_value("#flight-b")=="15"
   visit("starbase.html#base-brief")
+  p.wait_for_selector("#base-brief .stages31",timeout=12000)
   assert p.locator("#base-brief .stages31>div").count()==6
   capture("starbase","#base-brief")
   visit("alertas.html")
