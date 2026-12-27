@@ -19,7 +19,7 @@ with sync_playwright() as pw:
         roi=im.convert('RGB').crop((35,370,200,442))
         data=io.BytesIO()
         roi.save(data,format="PNG")
-        if n==0:
+        if False:
             mono=roi.convert('L')
             for j in range(72):
                 xs=[i+35 for i in range(165) if mono.getpixel((i,j))>=160]
@@ -33,7 +33,7 @@ with sync_playwright() as pw:
           const im=new Image();im.src=src;await im.decode();
           const c=document.createElement('canvas');c.width=165;c.height=72;
           c.getContext('2d').drawImage(im,0,0);
-          return [120,140,160,180,200,220].map(t=>[t,...[[44,378,61,29],[141,410,49,29]].map(([x,y,w,h])=>ocr(c,[(x-35)/165,(y-370)/72,w/165,h/72],t)?.value)]);
+          return [100,120,140,160,165,180,200,220].map(t=>[t,...[[44,380,68,26],[59,413,54,20],[141,413,49,20]].map(([x,y,w,h])=>ocr(c,[(x-35)/165,(y-370)/72,w/165,h/72],t)?.value)]);
         }""",'data:image/png;base64,'+base64.b64encode(data.getvalue()).decode())
         print('Reading', n,result)
     browser.close()
