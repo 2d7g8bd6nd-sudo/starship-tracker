@@ -33,6 +33,9 @@ jobs:
           pip install -q playwright==1.52.0
           if [ "$ENGINE" = webkit ]; then python -m playwright install --with-deps webkit; fi
           python tests/pack-falcon.py /tmp/Falcon9-Laboratorio.html
+          python tests/pack-falcon-web.py /tmp/Falcon9-Laboratorio.html /tmp/preview-falcon.html
+          sha256sum /tmp/preview-falcon.html
+          python tests/falcon-mobile.py
           python tests/falcon-browser.py
         env:
           ENGINE: ${{ matrix.engine }}
