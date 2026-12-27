@@ -54,7 +54,7 @@ function makeReader() {
     costs[n]=1;
     return {n,best,margin:Math.min(...costs)-best};
   }
-  return (src,rect,threshold=165)=>{
+  const pass=(src,rect,threshold)=>{
     if(!rect)return null;
     const [x,y,w,h]=rect.map((a,i)=>Math.round(a*(i%2?src.height:src.width)));
     if(w<4||h<8||w>src.width*.5||h>src.height*.4)return null;
@@ -72,5 +72,17 @@ function makeReader() {
     }
     if(!/^(0|[1-9]\d{0,4})(\.\d{1,2})?$/.test(str))return null;
     return {value:Number(str),match:Math.round(100*score)};
+  };
+  // Vary brightness to recover fine strokes, reject contradictory candidates.
+  return (src,rect,threshold=165)=>{
+    if(!rect)return null;
+    let best=null;
+    for(const delta of [0,-25,15,-45,35,-65]){
+      const hit=pass(src,rect,Math.max(75,Math.min(245,threshold+delta)));
+      if(!hit)continue;
+      if(best&&hit.value!==best.value)return null;
+      if(!best||best.match<hit.match)best=hit;
+    }
+    return best;
   };
 }
