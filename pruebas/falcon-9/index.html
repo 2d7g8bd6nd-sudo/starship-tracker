@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Falcon 9 · Laboratorio de telemetría</title>
+<style>:root{color-scheme:dark;--a:#79f1d4;--b:#ffc27b;--border:#28394c;--mute:#aabbcc}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:0 4vw 45px;max-width:1230px;background:radial-gradient(ellipse at 86% 0%,#13283c,transparent 58%),#070d16;color:#f1f6fc;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.tools,.numbers,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--border);margin-bottom:36px;font-size:13px;letter-spacing:1.6px}
+header svg{vertical-align:middle;margin-right:6px}
+small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.3px;color:var(--a)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.1vw,52px);line-height:1.15;letter-spacing:-.045em;margin:8px 0 16px}
+h2{font-size:19px;letter-spacing:-.02em}
+em,.numbers,p,label,li,output{font-size:14px;font-style:normal;color:var(--mute)}
+p{margin:8px 0}
+section,dialog,#gate{background:#0e1928;border:1px solid var(--border);border-radius:18px;padding:clamp(15px,2.1vw,24px);min-width:0;margin-bottom:15px}
+.target{background:linear-gradient(112deg,#123137,#122136);margin:12px 0 22px}
+.target p{margin-bottom:0}
+.target h2{margin-top:5px}
+button,input,select,.button{font:inherit;font-weight:550;font-size:14px;color:inherit;background:#182638;border:1px solid #354760;border-radius:10px;padding:11px 15px;max-width:100%;min-height:44px}
+button,.button,summary,select{cursor:pointer;text-decoration:none}
+button:disabled{opacity:.48;cursor:default}
+.primary{color:#041e1a;background:var(--a);border-color:transparent}
+button:enabled:hover,.button:hover{border-color:var(--a)}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+summary{font-size:14px;color:var(--a)}
+details{margin:12px 0 24px}
+li{padding:4px 0}
+.tools{gap:8px}
+.status{margin:16px 0 10px}
+#clock{font:600 18px monospace}
+.stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.numbers{margin-top:10px;justify-content:space-between}
+.numbers div{flex:1}
+b{font:550 clamp(26px,3vw,42px)/1.3 system-ui;letter-spacing:-.045em;color:white;font-variant-numeric:tabular-nums}
+.second small{color:var(--b)}
+canvas{display:block;width:100%;margin-top:10px}
+#view{border-radius:8px;touch-action:none}
+#events{padding:0;list-style:none}
+#events li{border-top:1px solid var(--border);padding:9px 0}
+#notice{color:#d5e0ec;margin-top:14px}
+label{margin:10px 0}
+input[type=range]{accent-color:var(--a);padding:0;min-height:24px}
+#seek{flex:1}
+dialog{max-width:min(94vw,560px);margin:auto}
+dialog::backdrop{background:#030910ce}
+dialog canvas{height:48px;width:auto;max-width:145px;object-fit:contain}
+dialog input{width:115px}
+@media(max-width:750px){
+.stages{grid-template-columns:minmax(0,1fr);gap:0}
+header{font-size:11px;letter-spacing:1px;margin-bottom:24px}
+header small{font-size:10px}
+.tools>*{flex-grow:1;text-align:center}
+button,.button{padding-inline:10px}
+.numbers{gap:4px}
+.numbers div{font-size:12px}
+b{font-size:clamp(22px,6.1vw,31px)}
+}
+html{min-height:100%;background:#070d16}
+body{min-height:100vh;background-repeat:no-repeat}
+#readout{scroll-margin:20px}
+a{color:var(--a)}
+.target .tools{margin-top:16px}
+#more[open]>.tools{margin-top:12px}
+#more,#guide{margin:12px 0}
+#notice{min-height:3em}
+#mode{letter-spacing:.5px}
+@media(max-width:750px){
+  header{height:56px;margin-bottom:16px}
+  .target{margin:0 0 16px}
+  .target button{width:100%}
+  h1{margin-top:4px}
+  input,select{font-size:16px}
+  #stop{min-height:44px}
+  .numbers{margin-top:4px}
+  #readout section{margin-bottom:10px}
+  #view{touch-action:auto}
+  #setup:not([hidden])~#view{touch-action:none}
+}
+</style>
+</head>
+<body>
+<header><strong><svg width="35" height="23" viewBox="0 0 56 36" aria-hidden="true"><path fill="currentColor" d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></svg> STARSHIP TRACKER</strong><small>LAB &nbsp; / &nbsp; F9</small></header>
+
+<section id="loading" role="status"><h1>Prueba de Falcon 9</h1>
+<p>Si no aparecen los controles, abre este enlace en Safari o Chrome con JavaScript activado. El visor de archivos puede mostrar solo la cabecera.</p>
+<a href="https://2d7g8bd6nd-sudo.github.io/starship-tracker/pruebas/falcon-9/">Volver a abrir la prueba</a></section>
+<main hidden id="lab">
+<div class="row"><div><small>FALCON 9 &nbsp; / &nbsp; PRUEBA PROVISIONAL</small>
+<h1>Laboratorio de telemetría</h1></div></div>
+<section class="target">
+<small>ENSAYO &nbsp; / &nbsp; 15 SEGUNDOS</small>
+<h2>Dos etapas en pantalla</h2>
+<p>Prueba el lector con cifras simuladas. La primera etapa perderá la señal durante tres muestras y después volverá. La segunda seguirá enviando datos.</p>
+<div class="tools"><button id="dual" class="primary">▶ Probar ahora</button>
+<button id="demo">Ensayar con Es’hail-2</button></div>
+<p>Es’hail-2 utiliza datos históricos de la segunda etapa en un panel recreado.</p>
+</section>
+<details id="more"><summary>Probar con un vídeo o una emisión</summary>
+<div class="tools">
+
+
+<button id="file">Abrir vídeo</button><input id="upload" type="file" accept="video/*" hidden>
+<button id="live">Compartir pestaña</button>
+
+</div>
+<p id="compat">En ordenador, comparte solo la pestaña de la emisión. En el móvil también puedes abrir una grabación guardada.</p>
+<details id="guide"><summary>Cómo preparar el directo</summary>
+<ol>
+<li>En un ordenador con Chrome, abre la emisión oficial en otra pestaña. Comprueba la misión y usa pantalla completa dentro de la pestaña, sin controles sobre las cifras.</li>
+<li>Deja el laboratorio visible en otra ventana. Pulsa «Compartir pestaña» y selecciona solo la emisión. Si aparece una imagen negra, detén la prueba y usa un vídeo local autorizado.</li>
+<li>Elige cada campo visible y arrastra un marco alrededor de sus cifras blancas, con algo de margen y sin unidades. Incluye espacio para más dígitos. El lector espera km/h y km, sin separadores de miles.</li>
+<li>Compara las cuatro lecturas con la imagen. Si falta alguna, ajusta el umbral o el marco. Desactiva los campos ocultos. Marca T+0 al ver el despegue, y los demás hitos cuando los confirme la emisión.</li>
+<li>Pulsa «Comparar» para comprobar un fotograma. Al terminar, detén y exporta el JSON. Esta sesión se pierde al cerrar o recargar.</li>
+</ol>
+<p>El OCR puede equivocarse. El tiempo de proceso se mide en este dispositivo. Para estimar el desfase del vídeo introduce el instante UTC real del despegue y pulsa T+0 al verlo. La ventana prevista no sirve como referencia de despegue. El JSON incluye las incidencias y las comparaciones. El CSV contiene las muestras.</p></details>
+<a href="https://www.spacex.com/launches/" target="_blank" rel="noopener noreferrer">Ver los lanzamientos de SpaceX ↗</a>
+</details>
+<div id="readout"><p id="notice" role="status">Todo se procesa en tu dispositivo. Puedes hacer el ensayo sin cámara, sin compartir pantalla y sin iniciar sesión.</p>
+<div class="row status"><small id="mode">EN ESPERA</small><span id="clock">T —</span><button hidden id="stop" disabled>Detener</button></div>
+<div class="stages">
+<section><small>01 &nbsp; / &nbsp; PRIMERA ETAPA</small><div class="numbers"><div><b id="v0">—</b> km/h</div><div><b id="v1">—</b> km</div></div></section>
+<section class="second"><small>02 &nbsp; / &nbsp; SEGUNDA ETAPA</small><div class="numbers"><div><b id="v2">—</b> km/h</div><div><b id="v3">—</b> km</div></div></section>
+</div>
+</div><section id="capture" hidden>
+<div class="row"><h2>Fuente de lectura</h2><button id="pause" hidden>Pausar</button></div>
+<div id="setup" hidden>
+<p>Selecciona un campo y arrastra sobre la imagen para encuadrar solo sus cifras. Deja un pequeño margen.</p>
+<div class="tools"><select id="channel" aria-label="Campo"><option>1 · Velocidad</option><option>1 · Altitud</option><option>2 · Velocidad</option><option>2 · Altitud</option></select>
+<button id="remove">Desactivar campo</button><label>Umbral <input type="range" min="90" max="245" value="165" id="threshold"></label><output id="level">165</output></div>
+</div>
+<video muted playsinline hidden id="video"></video>
+<canvas id="view" width="1280" height="400" aria-label="Vista de la fuente y regiones de lectura"></canvas>
+<div id="seekbox" hidden><label>Posición del vídeo <input id="seek" min="0" max="1" value="0" step=".1" type="range"></label></div>
+<p id="source"></p>
+<div id="actions" hidden><div class="tools">
+<button id="zero">Marcar T+0</button><button id="meco">MECO</button><button id="split">Separación</button><button id="land">Aterrizaje</button><button id="compare">Comparar</button></div>
+<details><summary>Sincronizar con el reloj de la emisión</summary>
+<p>Introduce los segundos que marque el vídeo, con signo negativo antes de despegar. El reloj avanza localmente. Si hay una pausa o un cambio, vuelve a sincronizar.</p>
+<div class="tools"><label>Segundos <input id="offset" type="number" step="1" min="-86399" max="86399" placeholder="−60"></label><button id="sync">Sincronizar</button><button id="reset">Quitar referencia</button></div></details>
+<label id="reference">Despegue confirmado en UTC, opcional <input id="utc" type="datetime-local" step="1"></label><p id="lag"></p></div>
+</section>
+<div class="stages">
+<section><h2>Velocidad <em>km/h</em></h2><canvas id="speed" width="680" height="240" aria-label="Gráfico de velocidad por etapa"></canvas></section>
+<section><h2>Altitud <em>km</em></h2><canvas id="alt" width="680" height="240" aria-label="Gráfico de altitud por etapa"></canvas></section>
+</div>
+<section><div class="row"><h2>Registro de la prueba</h2><div class="tools"><button id="json" disabled>Guardar JSON</button><button id="csv" disabled>Guardar CSV</button></div></div>
+<p id="stats">Sin muestras todavía.</p>
+<ul id="events"></ul></section>
+<p>Prueba disponible hasta el 10 de enero de 2027, hora de Madrid. Lecturas ópticas experimentales · Sin GPS ni envío de imágenes. Los huecos indican ausencia de lectura válida. Los datos no se incorporan a las misiones de Starship.</p>
+<dialog id="check"><form method="dialog"><h2>Contrastar lectura</h2>
+<p>Escribe el valor que ves en el recorte. Deja en blanco los campos que no quieras comprobar.</p>
+<div id="samples"></div><div class="tools"><button value="save" class="primary">Registrar</button><button value="cancel" formnovalidate>Cancelar</button></div></form></dialog>
+</main>
+<noscript>Activa JavaScript para realizar la prueba en tu navegador.</noscript>
+<script>// Fixed-field OCR. Bright numeric text on a dark background, no external model.
+function makeReader() {
+  const box=document.createElement("canvas"), ctx=box.getContext("2d",{willReadFrequently:true});
+  const templates=[];
+  function split(src,x,y,w,h,threshold) {
+    box.width=w; box.height=h;
+    ctx.drawImage(src,x,y,w,h,0,0,w,h);
+    const p=ctx.getImageData(0,0,w,h).data, mask=new Uint8Array(w*h), cols=new Uint16Array(w);
+    for(let i=0;i<w*h;i++){
+      if(Math.min(p[4*i],p[4*i+1],p[4*i+2])>=threshold){mask[i]=1;cols[i%w]++}
+    }
+    const parts=[];
+    for(let i=0;i<w;i++){
+      if(!cols[i])continue;
+      let a=i,top=h,bottom=-1,size=0;
+      while(i<w&&cols[i]){
+        for(let j=0;j<h;j++)if(mask[j*w+i]){
+          top=Math.min(top,j);bottom=Math.max(bottom,j);size++;
+        }
+        i++;
+      }
+      if(size<3)continue;
+      const W=i-a,H=bottom-top+1,bits=[];
+      for(let v=0;v<24;v++)for(let u=0;u<16;u++){
+        bits.push(mask[(top+Math.floor((v+.5)*H/24))*w+a+Math.floor((u+.5)*W/16)]);
+      }
+      parts.push({bits,aspect:W/H,H,W,top,a,end:i});
+      if(parts.length>7)return [];
+    }
+    return parts;
+  }
+  const glyph=document.createElement("canvas");glyph.width=90;glyph.height=80;
+  const g=glyph.getContext("2d");
+  for(const font of ["Arial","system-ui","monospace","Verdana","Trebuchet MS"]){
+    for(const weight of [400,600])for(const size of [25,41]){
+      g.font=weight+" "+size+"px "+font;
+      for(let n=0;n<10;n++){
+        g.fillStyle="#000";g.fillRect(0,0,90,80);
+        g.fillStyle="#fff";g.fillText(String(n),8,60);
+        const [part]=split(glyph,0,0,90,80,150);
+        if(part)templates.push({...part,n});
+      }
+    }
+  }
+  function classify(part){
+    const costs=Array(10).fill(1);
+    for(const t of templates){
+      let diff=0;
+      for(let k=0;k<384;k++)diff+=part.bits[k]^t.bits[k];
+      const cost=diff/384+.14*Math.abs(part.aspect-t.aspect);
+      costs[t.n]=Math.min(costs[t.n],cost);
+    }
+    const best=Math.min(...costs),n=costs.indexOf(best);
+    costs[n]=1;
+    return {n,best,margin:Math.min(...costs)-best};
+  }
+  const pass=(src,rect,threshold)=>{
+    if(!rect)return null;
+    const [x,y,w,h]=rect.map((a,i)=>Math.round(a*(i%2?src.height:src.width)));
+    if(w<4||h<8||w>src.width*.5||h>src.height*.4)return null;
+    const parts=split(src,x,y,w,h,threshold);
+    const height=Math.max(...parts.map(p=>p.H));
+    if(height<8||height<h*.3)return null;
+    let str="",score=1;
+    for(const p of parts){
+      if(p.a===0||p.end===w||!p.top||p.top+p.H===h)return null;
+      if(p.H<height*.36&&p.W<height*.36&&p.top>h*.5){str+=".";continue}
+      if(p.H<height*.7||p.aspect<.17||p.aspect>1.08)return null;
+      const c=classify(p);
+      if(c.best>.235||c.margin<.012)return null;
+      str+=c.n;score=Math.min(score,1-c.best);
+    }
+    if(!/^(0|[1-9]\d{0,4})(\.\d{1,2})?$/.test(str))return null;
+    return {value:Number(str),match:Math.round(100*score)};
+  };
+  // Vary brightness to recover fine strokes, reject contradictory candidates.
+  return (src,rect,threshold=165)=>{
+    if(!rect)return null;
+    let best=null;
+    for(const delta of [0,-25,15,-45,35,-65]){
+      const hit=pass(src,rect,Math.max(75,Math.min(245,threshold+delta)));
+      if(!hit)continue;
+      if(best&&hit.value!==best.value)return null;
+      if(!best||best.match<hit.match)best=hit;
+    }
+    return best;
+  };
+}
+</script>
+<script>(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const show=(id,yes)=>$(id).hidden=!yes;
+const say=msg=>$("notice").textContent=msg;
+
+if(Date.now()>=Date.parse("2027-01-10T23:00:00Z")){
+  $("loading").textContent="La prueba provisional de Falcon 9 ha terminado.";
+  return;
+}
+const ocr=makeReader(), video=$("video"),view=$("view"),frame=document.createElement("canvas");
+const ctx=frame.getContext("2d",{willReadFrequently:true}),out=view.getContext("2d");
+const labels=["V1","A1","V2","A2"],colors=["#79f1d4","#ffc27b"];
+const names={demo:"Es’hail-2 · rótulos recreados",dual:"Dos etapas · simulación",file:"Vídeo local",live:"Pestaña compartida"};
+// El archivo comunitario contiene velocidad en m/s. Redondeada a km/h.
+// https://github.com/shahar603/Telemetry-Data/tree/master/Eshail%202/JSON%20STREAMING
+const history=[[450.332,22269,165],[451.366,22385,165],[452.4,22487,165],[453.4,22593,165],[454.433,22712,165],[455.433,22826,165],[456.433,22943,165],[457.433,23052,165],[458.467,23174,165],[459.5,23294,165],[460.5,23410,165],[461.5,23529,165],[462.5,23648,165],[463.5,23764,165],[464.5,23883,164],[465.567,24014,164],[466.599,24145,164],[467.599,24265,164],[468.633,24397,164],[469.667,24535,164],[470.667,24667,164],[471.667,24797,164],[472.667,24917,164],[473.667,25043,164],[474.7,25183,164],[475.7,25313,164],[476.866,25465,164],[477.866,25607,164],[478.9,25759,164],[479.9,25907,164],[480.9,26053,164]];
+let mode="",active=false,stream=null,url="",timer,session=0,lastTime=-1,lastChange=0,stale=false;
+let rects=[],rows=[],events=[],index=0,base=null,epoch=null,start=0,last=[],gaps=[],drag=null;
+let valid=0,attempts=0,good=0,total=0,cost=0,prev=-1,dirty=false;
+const simulated=()=>mode==="demo"||mode==="dual";
+const now=()=>mode==="file"?video.currentTime:(performance.now()-start)/1000;
+const fmt=t=>t==null?"T —":"T"+(t<0?"−":"+")+new Date(Math.abs(t)*1000).toISOString().slice(11,19);
+const round=x=>Math.round(x*1000)/1000;
+const iso=()=>new Date().toISOString();
+function event(message,extra={}){
+  const t=rows.at(-1)?.t??null;
+  events.push({utc:iso(),row:rows.length,t,message,...extra});
+  const li=document.createElement("li");li.textContent=fmt(extra.t??t)+"  ·  "+message;
+  $("events").prepend(li);if($("events").children.length>12)$("events").lastChild.remove();
+  dirty=true;$("json").disabled=false;
+}
+function numbers(values=[]){
+  labels.forEach((_,i)=>$("v"+i).textContent=values[i]==null?"—":String(values[i]).replace(".",","));
+}
+function graph(id,field){
+  const c=$(id),g=c.getContext("2d"),data=rows.slice(-360);
+  for(let i=data.length-1;i>0;i--)if(data[i].s<data[i-1].s){data.splice(0,i);break}
+  const max=Math.max(1,...data.flatMap(r=>[r.values[field],r.values[field+2]]));
+  g.clearRect(0,0,680,240);g.font="18px monospace";g.fillStyle="#aabbcc";
+  for(let i=0;i<4;i++){
+    const y=20+59*i;
+    g.fillText(String(Math.round(max*(3-i)/3*10)/10),2,y+5);
+    g.strokeStyle="#26394b";g.beginPath();g.moveTo(86,y);g.lineTo(672,y);g.stroke();
+  }
+  if(!data.length)return;
+  const from=data[0].s,span=Math.max(1,data.at(-1).s-from);
+  g.fillText("Últimos "+Math.round(data.at(-1).s-from)+" s",86,229);
+  for(let k=0;k<2;k++){
+    g.beginPath();g.lineWidth=3;g.strokeStyle=colors[k];let before=null;
+    for(const r of data){
+      const v=r.values[field+2*k];
+      if(v==null){before=null;continue}
+      const x=86+584*(r.s-from)/span,y=197-177*v/max;
+      if(before==null||r.s-before>1.8)g.moveTo(x,y);else g.lineTo(x,y);
+      before=r.s;
+    }
+    g.stroke();g.lineWidth=1;
+  }
+}
+function graphs(){graph("speed",0);graph("alt",1)}
+graphs();
+function stop(msg="Captura detenida. Puedes guardar el registro."){
+  active=false;session++;clearInterval(timer);drag=null;
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;video.pause();video.srcObject=null;video.removeAttribute("src");video.load();
+  if(url)URL.revokeObjectURL(url);url="";
+  $("stop").disabled=true;show("stop",false);$("live").disabled=!navigator.mediaDevices?.getDisplayMedia;
+  show("capture",false);view.width=frame.width=1;
+  if(!simulated())numbers();$("mode").textContent=(names[mode]||"")+" · FIN";
+  if(!simulated())$("clock").textContent="T —";say(msg);
+  if(mode)event(msg);
+}
+function allowReset(){
+  return !dirty||simulated()||confirm("La nueva prueba sustituirá el registro actual. Pulsa Cancelar para guardarlo primero.");
+}
+function begin(type){
+  if(active)stop();
+  mode=type;session++;active=true;start=performance.now();
+  rows=[];events=[];last=[];gaps=[];rects=Array(4).fill(null);base=epoch=null;stale=false;
+  index=valid=attempts=good=total=cost=0;lastTime=prev=-1;lastChange=start;
+  $("events").replaceChildren();$("stats").textContent="Esperando lecturas…";$("lag").textContent="";
+  $("mode").textContent=names[type];$("clock").textContent="T —";$("stop").disabled=false;show("stop",true);
+  $("channel").selectedIndex=0;$("level").value=$("threshold").value=165;
+  $("csv").disabled=true;$("utc").value="";$("pause").textContent="Pausar";
+  $("offset").value="";
+  show("capture",true);show("setup",!simulated());show("actions",!simulated());
+  show("reference",type==="live");show("seekbox",type==="file");show("pause",type==="file");
+  numbers();graphs();event("Inicio · "+names[type]);
+}
+function paint(){
+  if(view.width!==frame.width||view.height!==frame.height){view.width=frame.width;view.height=frame.height}
+  out.drawImage(frame,0,0);
+  if(simulated())return;
+  rects.forEach((r,i)=>{
+    if(!r)return;
+    const [x,y,w,h]=r.map((v,k)=>v*(k%2?view.height:view.width));
+    out.strokeStyle=out.fillStyle=colors[i>>1];out.lineWidth=i===$("channel").selectedIndex?3:1;
+    out.strokeRect(x,y,w,h);out.font="bold "+Math.max(14,view.width/75)+"px monospace";out.fillText(labels[i],x,y-6);
+  });
+}
+function sample(s,t,expected=null,reason=""){
+  const then=performance.now(),threshold=Number($("threshold").value);
+  const hits=rects.map(r=>reason?null:ocr(frame,r,threshold));
+  const values=hits.map((v,i)=>{
+    if(!rects[i])return null;
+    attempts++;
+    let n=v?.value??null;
+    const old=last[i],dt=old?s-old.s:Infinity;
+    if(n!=null&&(n>(i%2?2500:45000)||(dt>0&&dt<5&&Math.abs(n-old.n)>(i%2?2+12*dt:100+420*dt))))n=null;
+    if(n!=null){
+      const trend=old?Math.sign(n-old.n):0;
+      if(old?.trend&&trend&&trend!==old.trend&&dt<2)
+        event(labels[i]+" · revisar cambio de tendencia",{at:round(s),from:old.n,to:n,t});
+      last[i]={s,n,trend:trend||old?.trend};valid++;
+    }
+    if(expected&&expected[i]!=null){total++;if(n===expected[i])good++}
+    if(n==null&&!gaps[i])event(labels[i]+" · sin lectura"+(reason?" · "+reason:""),{at:round(s),t});
+    if(n!=null&&gaps[i])event(labels[i]+" · recuperada",{at:round(s),t});
+    gaps[i]=n==null;
+    return n;
+  });
+  const ms=round(performance.now()-then);cost+=ms;
+  rows.push({utc:iso(),s:round(s),t:t==null?null:round(t),video:simulated()?null:round(video.currentTime),
+    values,match:hits.map((h,i)=>values[i]==null?null:h.match),ms,reason,expected});
+  dirty=true;$("csv").disabled=false;numbers(values);graphs();$("clock").textContent=fmt(t);
+  $("stats").textContent=rows.length+" muestras · "+valid+"/"+attempts+" campos leídos · "+(cost/rows.length).toFixed(1)+" ms de proceso medio"+(total?" · "+good+"/"+total+" cifras de referencia correctas":"");
+}
+function fixture(){
+  if(index>=(mode==="demo"?history.length:32)){
+    stop("Ensayo terminado · "+good+" de "+total+" valores de referencia correctos. Últimos valores del ensayo. Puedes guardar el registro abajo.");return;
+  }
+  const i=index++,dual=mode==="dual",t=dual?155+i:history[i][0];
+  const vals=dual?[7680-63*i,68+i,7710+87*i,68+2*i]:[null,null,...history[i].slice(1)];
+  if(dual&&i>=12&&i<=14)vals[0]=vals[1]=null;
+  frame.width=1280;frame.height=245;
+  ctx.fillStyle="#050b13";ctx.fillRect(0,0,1280,245);
+  ctx.fillStyle="#9fb4ca";ctx.font="24px monospace";ctx.fillText(dual?"ENSAYO DE INTERRUPCIÓN":"ES’HAIL-2   /   ARCHIVO RECREADO",46,54);
+  ctx.fillText(fmt(t),1050,54);
+  vals.forEach((n,j)=>{
+    const x=46+j*306;
+    rects[j]=!dual&&j<2?null:[x/1280,105/245,251/1280,75/245];
+    ctx.fillStyle=colors[j>>1];ctx.font="21px monospace";ctx.fillText(labels[j]+"  /  "+(j%2?"KM":"KM/H"),x,98);
+    if(n==null)return;
+    ctx.fillStyle="#fff";ctx.font="600 50px Arial";ctx.fillText(String(n),x+10,163);
+  });
+  paint();sample(t-(dual?155:history[0][0]),t,vals);
+}
+function rehearsal(type){
+  if(!simulated()&&!allowReset())return;
+  $("more").open=false;
+  begin(type);
+  $("source").textContent=type==="demo"?"Segunda etapa · 31 puntos del archivo comunitario Telemetry-Data de shahar603. Rótulos recreados y reproducción acelerada.":"Datos ficticios. La primera etapa desaparece tres muestras y después vuelve.";
+  say("Leyendo las cifras de la imagen y comparándolas con los valores de referencia…");
+  fixture();timer=setInterval(fixture,450);
+  $("readout").scrollIntoView({block:"start"});
+}
+$("demo").onclick=()=>rehearsal("demo");$("dual").onclick=()=>rehearsal("dual");
+function grab(){
+  if(!video.videoWidth||video.readyState<2)return false;
+  const scale=Math.min(1,2560/video.videoWidth,1440/video.videoHeight);
+  const w=Math.round(video.videoWidth*scale),h=Math.round(video.videoHeight*scale);
+  if(w!==frame.width||h!==frame.height){
+    if(rects.some(Boolean)){rects.fill(null);last=[];event("Resolución modificada");say("Ha cambiado la resolución. Vuelve a encuadrar las cifras.")}
+    frame.width=w;frame.height=h;
+  }
+  ctx.drawImage(video,0,0,w,h);paint();return true;
+}
+function tick(){
+  if(!active||simulated())return;
+  const s=now(),t=base==null?null:s-base;
+  if(mode==="file"){
+    $("seek").value=s;
+    if(video.paused||video.seeking){if(!drag)grab();return}
+  }
+  if(Math.abs(video.currentTime-lastTime)>.001){lastChange=performance.now();lastTime=video.currentTime}
+  const missing=performance.now()-lastChange>1900||video.readyState<2||stream?.getVideoTracks()[0]?.muted;
+  if(!!missing!==stale){
+    stale=!!missing;event(stale?"Interrupción del vídeo":"Vídeo recuperado");
+    if(stale){numbers();out.clearRect(0,0,view.width,view.height)}
+  }
+  if(drag||(!missing&&!grab()))return;
+  if(!rects.some(Boolean)){$("clock").textContent=fmt(t);return}
+  if(prev>=0&&s-prev>1.8)event("Intervalo sin muestras",{seconds:round(s-prev)});
+  prev=s;
+  sample(s,t,null,missing?"Fuente interrumpida":"");
+}
+function safeTick(){try{tick()}catch{stop("El navegador no permite leer este vídeo. Prueba con un archivo local.")}}
+async function feed(type,input){
+  begin(type);const id=session;
+  $("source").textContent="Selecciona las zonas de lectura sobre el vídeo. Cada marco se identifica por etapa y magnitud.";
+  say("Abriendo la fuente…");
+  if(type==="live"){stream=input;video.srcObject=input;input.getVideoTracks()[0].onended=()=>{if(session===id)stop("La pestaña dejó de compartirse.")}}
+  else{url=URL.createObjectURL(input);video.src=url}
+  video.onended=()=>{if(session===id)stop("Fin del vídeo. Puedes exportar el registro.")};
+  video.onerror=()=>{if(session===id)stop("Vídeo incompatible. Prueba con otro archivo.")};
+  try{
+    await video.play();if(id!==session)return;
+    if(type==="file"){$("seek").max=video.duration;video.pause();$("pause").textContent="Reanudar"}
+    grab();say("Encuadra las cifras de cada campo visible. Comprueba los valores antes de usarlos.");
+    start=lastChange=performance.now();timer=setInterval(safeTick,500);
+  }catch{if(id===session)stop("No se pudo iniciar el vídeo. Comprueba el formato o el permiso de captura.")}
+}
+$("stop").onclick=()=>stop();
+$("file").onclick=()=>$("upload").click();
+$("upload").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";
+  if(f&&allowReset())feed("file",f);
+};
+$("live").disabled=!navigator.mediaDevices?.getDisplayMedia;
+if($("live").disabled){show("live",false);$("compat").textContent="Este navegador permite abrir un vídeo guardado. Para compartir una pestaña usa Chrome en un ordenador."}
+$("live").onclick=async()=>{
+  if(!allowReset())return;
+  const id=session;
+  $("live").disabled=true;
+  try{
+    const input=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"},audio:false,selfBrowserSurface:"exclude"});
+    const surface=input.getVideoTracks()[0]?.getSettings().displaySurface;
+    if(session!==id||surface&&surface!=="browser"){
+      input.getTracks().forEach(t=>t.stop());say("Selecciona únicamente la pestaña de la emisión.");return;
+    }
+    await feed("live",input);
+  }catch{say("Captura cancelada o sin permiso. Puedes volver a intentarlo o abrir un vídeo.")}
+  finally{$("live").disabled=false}
+};
+$("pause").onclick=async()=>{
+  if(video.paused){
+    try{await video.play();$("pause").textContent="Pausar";event("Reproducción")}
+    catch{say("No se puede reanudar el vídeo.")}
+  }else{video.pause();$("pause").textContent="Reanudar";event("Pausa")}
+};
+$("seek").oninput=()=>{
+  video.currentTime=Number($("seek").value);
+  last=[];numbers();prev=-1;
+};
+$("seek").onchange=()=>event("Salto en el vídeo",{position:now()});
+video.onseeked=()=>{if(active&&mode==="file"&&grab()){preview();$("clock").textContent=fmt(base==null?null:now()-base)}};
+function preview(){
+  if(!active||simulated()||stale)return;
+  paint();numbers(rects.map(r=>ocr(frame,r,+$("threshold").value)?.value));
+  if(video.paused)say("Vista previa en pausa. Reanuda el vídeo para registrar las lecturas.");
+}
+function point(e){
+  const b=view.getBoundingClientRect();
+  return [(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height].map(n=>Math.max(0,Math.min(1,n)));
+}
+function box(e){
+  const [x,y]=point(e),[a,b]=drag;
+  return [Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];
+}
+view.onpointerdown=e=>{
+  if(simulated()||!active||stale||!e.isPrimary||e.button!==0)return;
+  view.setPointerCapture(e.pointerId);drag=point(e);
+};
+view.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return;
+  paint();out.strokeStyle="white";out.lineWidth=2;
+  out.strokeRect(...box(e).map((v,i)=>v*(i%2?view.height:view.width)));
+};
+view.onpointercancel=()=>{drag=null;paint()};
+view.onpointerup=e=>{
+  if(!drag||!e.isPrimary)return;
+  const r=box(e);drag=null;
+  if(r[2]*view.width<5||r[3]*view.height<8||r[2]>.5||r[3]>.4){
+    paint();say("Ajusta el recorte alrededor de los números. Usa un vídeo de mayor resolución si hace falta.");return;
+  }
+  const i=$("channel").selectedIndex;
+  rects[i]=r;last[i]=null;event(labels[i]+" · marco ajustado",{rect:r});
+  if(video.paused)preview();else safeTick();
+};
+$("channel").onchange=paint;
+$("remove").onclick=()=>{
+  const i=$("channel").selectedIndex;rects[i]=null;last[i]=null;gaps[i]=false;event(labels[i]+" · campo desactivado");preview();
+};
+$("threshold").oninput=()=>{$("level").value=$("threshold").value;last=[];preview()};
+$("threshold").onchange=()=>event("Umbral ajustado",{threshold:+$("threshold").value});
+$("sync").onclick=()=>{
+  const seconds=$("offset").valueAsNumber;
+  if(!Number.isInteger(seconds)||Math.abs(seconds)>86399){say("Escribe los segundos que muestra la emisión.");return}
+  const s=now();base=s-seconds;epoch=null;$("lag").textContent="";
+  $("clock").textContent=fmt(seconds);event("Sincronización manual",{sourceTime:s,t:seconds});
+};
+$("reset").onclick=()=>{
+  base=epoch=null;$("clock").textContent=fmt(null);$("lag").textContent="";event("Reloj sin referencia",{t:null});
+};
+$("zero").onclick=()=>{
+  base=now();epoch=Date.now();
+  $("clock").textContent=fmt(0);
+  event("Despegue marcado a mano",{sourceTime:base,t:0});delay();
+};
+function delay(){
+  $("lag").textContent="";
+  if(mode!=="live"||!epoch||!$("utc").value)return;
+  const seconds=round((epoch-Date.parse($("utc").value+"Z"))/1000);
+  if(!Number.isFinite(seconds))return;
+  $("lag").textContent="Desfase estimado al marcar el despegue, incluida la reacción humana · "+seconds+" s";
+  event("Desfase manual",{seconds,referenceUTC:$("utc").value+"Z"});
+}
+$("utc").onchange=delay;
+for(const id of ["meco","split","land"])$(id).onclick=()=>{const s=now();event($(id).textContent+" · manual",{sourceTime:s,t:base==null?null:round(s-base)})};
+$("compare").onclick=()=>{
+  if(stale||!rects.some(Boolean)){say("Necesitas una imagen y al menos un campo encuadrado.");return}
+  const sample=$("samples"),dialog=$("check"),id=session,at=now(),fields=[];
+  sample.replaceChildren();
+  rects.forEach((r,i)=>{
+    if(!r)return;
+    const c=document.createElement("canvas"),label=document.createElement("label"),input=document.createElement("input");
+    const [x,y,w,h]=r.map((v,k)=>Math.round(v*(k%2?frame.height:frame.width)));
+    c.width=w;c.height=h;c.getContext("2d").drawImage(frame,x,y,w,h,0,0,w,h);
+    const read=ocr(frame,r,+$("threshold").value)?.value??null;
+    input.type="number";input.step="any";input.min=0;input.max=i%2?2500:45000;
+    label.append(labels[i]+" · OCR "+(read??"—"),c,input);sample.append(label);
+    fields.push({i,read,input});
+  });
+  dialog.returnValue="cancel";dialog.showModal();
+  dialog.onclose=()=>{
+    if(id===session&&dialog.returnValue==="save")for(const {i,read,input} of fields){
+      if(!input.value)continue;
+      const reference=input.valueAsNumber,delta=read==null?null:round(read-reference);
+      event(labels[i]+" · diferencia "+(delta??"sin lectura"),{sourceTime:at,reference,read,delta,t:base==null?null:round(at-base)});
+    }
+    sample.replaceChildren();
+  };
+};
+function save(csv){
+  const data=csv?["utc,segundos_sesion,t_mision_s,video_s,v1_kmh,a1_km,v2_kmh,a2_km,proceso_ms,motivo",
+    ...rows.map(r=>[r.utc,r.s,r.t,r.video,...r.values,r.ms,r.reason].join(","))].join("\r\n"):
+    JSON.stringify({schema:1,mode,units:["km/h","km","km/h","km"],events,rows});
+  const a=document.createElement("a"),uri=URL.createObjectURL(new Blob([data],{type:csv?"text/csv":"application/json"}));
+  a.href=uri;a.download="Falcon9-"+mode+"-"+Date.now()+(csv?".csv":".json");a.click();
+  setTimeout(()=>URL.revokeObjectURL(uri),30000);if(!csv)dirty=false;
+}
+$("json").onclick=()=>save(false);$("csv").onclick=()=>save(true);
+document.addEventListener("visibilitychange",()=>{
+  if(active)event(document.hidden?"Pestaña en segundo plano · posible retraso":"Pestaña visible");
+});
+window.addEventListener("beforeunload",e=>{
+  if(dirty&&mode&&!simulated()){e.preventDefault();e.returnValue=true}
+});
+window.addEventListener("pagehide",()=>{
+  if(active)stop();
+});
+window.addEventListener("pageshow",e=>{
+  if(e.persisted&&Date.now()>=Date.parse("2027-01-10T23:00:00Z"))location.reload();
+});
+show("loading",false);
+show("lab",true);
+})();
+</script>
+</body></html>
