@@ -1,0 +1,19 @@
+name: Laboratorio Falcon 9 · sin publicación
+on:
+  push:
+    branches: [prep/falcon9-lab]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install tesseract-ocr
+          pip install -q pillow
+          python tests/falcon-archive.py
