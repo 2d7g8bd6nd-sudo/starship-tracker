@@ -28,7 +28,7 @@ export async function route(req,env){
     "Access-Control-Allow-Headers":"Authorization, Content-Type","Vary":"Origin",...headers};
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
   const fail=status=>Response.json({},{status,headers:cors});
-  const methods={"/reviews":["GET","POST"],"/flights":["GET"],"/push/check":["POST"],"/status":["GET"],"/archive":["GET"],"/profile":["GET","PUT"],"/push":["GET","PUT","DELETE"],"/push/test":["POST"]};
+  const methods={"/reviews":["GET","POST","PUT"],"/flights":["GET"],"/push/check":["POST"],"/status":["GET"],"/archive":["GET"],"/profile":["GET","PUT"],"/push":["GET","PUT","DELETE"],"/push/test":["POST"]};
   if(!methods[path]?.includes(req.method))return fail(405);
   if(owner){
     if(!configured(env))return fail(503);
@@ -77,7 +77,7 @@ export class Archive {
   }
   async fetch(req){
     const url=new URL(req.url);
-    if(url.pathname==="/reviews")return reviews(req,this.sql,this.env);
+    if(url.pathname==="/reviews")return reviews(req,this.sql,this.env,task=>this.ctx.waitUntil(task));
     if(url.pathname==="/tick"){
       if(ready(this.env))
         this.ctx.waitUntil(deliver(this.sql,this.env).catch(()=>{}));

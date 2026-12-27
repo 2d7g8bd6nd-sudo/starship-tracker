@@ -28,7 +28,7 @@
     const active=[...sources.values()].filter(s=>!s.inactive);
     const failures=active.filter(s=>s.since).length;
     const label=$("health-summary");
-    const text=diskFailed?"Registro GPS no disponible":failures?failures+" fuentes con incidencias":active.length?"Sin errores en "+active.length+" consultas":"Comprobando fuentes…";
+    const text=diskFailed?"Registro GPS no disponible":failures?failures+(failures===1?" comprobación pendiente":" comprobaciones pendientes"):active.length?"Sin errores en "+active.length+" consultas":"Comprobando fuentes…";
     if(label.textContent!==text)label.textContent=text;
     label.dataset.issue=String(diskFailed||failures>0);
     const warnings=[];
@@ -44,30 +44,61 @@
     for(const s of sources.values()){
       const card=el("div",""),line=el("span",(s.inactive?"Último estado · ":"")+s.status);
       line.dataset.issue=String(!!s.since);
-      card.append(el("b",s.name),line,el("div",s.detail),el("small",clock(s.at)+(s.since?" · incidencia desde hace "+age(Date.now()-s.since):"")));
+      card.append(el("b",s.name),line,el("div",s.detail),el("small","Consulta local · "+clock(s.at)+(s.since?" · incidencia desde hace "+age(Date.now()-s.since):"")));
       cards.push(card);
     }
     $("source-list").replaceChildren(...cards);
     $("incident-list").replaceChildren(...(history.length?history.map(h=>el("li",clock(h.at)+" · "+h.text)):[el("li","Sin incidencias registradas.")]));
   }
-  async function documents(){
-    if(document.hidden)return;
-    try{
-      const data=await window.trackerData("updates");
-      const stale=data.status==="actualización atrasada";
-      report("Registro documental",stale?"Datos atrasados":"Registro leído",clock(data.generated_at),stale);
-      for(const src of data.sources){
-        const issue=["error","blocked"].includes(src.status);
-        report(src.name+" · documentos",({ok:"Disponible",error:"Error",blocked:"Bloqueada",reference:"Referencia",not_configured:"Sin configurar",access_required:"Acceso pendiente"})[src.status]||"Sin determinar",clock(data.generated_at),issue);
-      }
-    }catch{report("Registro documental","Sin respuesta","",true);}
+  function freshness(name,date,limit,failed=false){
+    const t=Date.parse(date);
+    const valid=Number.isFinite(t)&&t<=Date.now()+5000;
+    const stale=!valid||Date.now()-t>limit;
+    report(name,failed?"Consulta fallida":stale?"Datos atrasados":"Consulta reciente",
+      valid?"Último registro · "+clock(t):"Fecha sin verificar",failed||stale);
   }
-  documents();setInterval(documents,180000);
+  async function documents(){
+    const data=await window.trackerData("updates");
+    const late=data.status==="actualización atrasada";
+    freshness("Registro documental",data.generated_at,11700000,data.status==="error");
+    for(const src of data.sources){
+      const label=({ok:"Disponible",error:"Error",blocked:"Bloqueada",partial:"Cobertura parcial",reference:"Referencia",not_configured:"Sin configurar",access_required:"Acceso pendiente"})[src.status]||"Sin determinar";
+      const dated=["ok","partial"].includes(src.status);
+      report(src.name+" · documentos",late&&dated?"Datos atrasados":label,
+        "Registro · "+clock(data.generated_at),!["ok","reference"].includes(src.status)||late&&dated);
+    }
+  }
+  let checking=false,lastCheck=0;
+  async function inspect(){
+    if(checking||document.hidden)return;
+    checking=true;$("probe").disabled=true;
+    const air=window.trackerData("airspace").then(data=>{
+      freshness("FAA · espacio aéreo",data.checked_at,1800000,data.error);
+      freshness("Starbase · carretera y playa",data.access?.checked_at,1800000,data.access?.error);
+    }).catch(()=>{
+      for(const name of ["FAA · espacio aéreo","Starbase · carretera y playa"])report(name,"Sin respuesta","",true);
+    });
+    try{
+      await Promise.allSettled([
+        documents().catch(()=>{
+          for(const row of sources.values())if(row.name.endsWith(" · documentos"))row.inactive=true;
+          report("Registro documental","Sin respuesta","",true);
+        }),
+        air,
+        window.trackerData("countdown").then(data=>freshness("Respaldo de la cuenta atrás",data.checked_at,360000))
+          .catch(()=>report("Respaldo de la cuenta atrás","Sin respuesta","",true)),
+        window.probeTrackerSources?.()
+      ]);
+    }finally{
+      checking=false;lastCheck=Date.now();$("probe").disabled=false;
+    }
+  }
+  window.addEventListener("load",inspect);
+  window.addEventListener("online",inspect);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastCheck>60000)inspect();});
+  setInterval(inspect,180000);
   setInterval(paintHealth,1000);
-  $("probe").onclick=async()=>{
-    $("probe").disabled=true;
-    try{await window.probeTrackerSources?.();}finally{$("probe").disabled=false;}
-  };
+  $("probe").onclick=inspect;
   // Only accepted, current samples from the live receiver enter this database.
   let dbPromise;
   function database(){

@@ -3,7 +3,6 @@
  const dialog=document.getElementById("site-menu");
  const header=document.querySelector(".tracker-header");
  if(!dialog||!header)return;
- const rating=document.createElement("a");rating.href="./valorar.html";rating.textContent="Valora la web";dialog.append(rating);
  const toggle=header.querySelector(".menu-toggle");
  const search=header.querySelector("#site-search");
  search.onclick=()=>{
@@ -52,7 +51,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=410, version="4.1";
+  const build=420, version="4.2";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -71,7 +70,7 @@
       const info=await response.json();
       if(!Number.isInteger(info.build)||typeof info.version!=="string")throw Error();
       upgrade=info.build>build;
-      label.textContent=prefix+(upgrade?" · Disponible "+info.version:info.build===build?" · Al día":" · Publicación en curso");
+      label.textContent=prefix+(upgrade?" · Disponible "+info.version:info.build===build?" · App al día":" · Publicación en curso");
     }catch{label.textContent=prefix+" · Sin verificar";}
     button.disabled=false;
     button.textContent=upgrade?"Actualizar app":"Comprobar versión";
@@ -165,4 +164,25 @@ if(typeof window!=="undefined"&&typeof matchMedia==="function"){
    if(a.hash&&a.href===location.href)follow();
  });
  if(performance.getEntriesByType("navigation")[0]?.type!=="back_forward")follow();
+})();
+
+// These are the catalogues' own revision dates, independent from the installed app build.
+(()=>{
+ const footer=document.querySelector("footer");
+ const page=location.pathname.split("/").pop();
+ const labels={vehicles:"Vehículos",flights:"Vuelos","platforms-index":"Plataformas"};
+ const files=({"compare.html":["flights"],"historial.html":["flights"],"vehiculo.html":["vehicles"],"explorar.html":["vehicles","flights"],"operaciones.html":["vehicles","flights"],"platforms.html":["platforms-index"],"raptor.html":["vehicles"]})[page];
+ if(!files||!footer)return;
+ const note=document.createElement("small");
+ note.style.cssText="flex-basis:100%;text-align:center;line-height:1.55";
+ footer.append(note);
+ Promise.all(files.map(async file=>{
+   try{
+     const r=await fetch("./data/"+file+".json",{cache:"no-store",signal:AbortSignal.timeout(6000)});
+     if(!r.ok)throw Error();
+     const t=Date.parse((await r.json()).updated_at);
+     if(!Number.isFinite(t)||t>Date.now()+5000)throw Error();
+     return labels[file]+" · "+new Date(t).toLocaleDateString("es-ES",{dateStyle:"medium",timeZone:"UTC"});
+   }catch{return labels[file]+" · sin fecha verificada";}
+ })).then(dates=>note.textContent="Revisión del catálogo · "+dates.join("   /   "));
 })();

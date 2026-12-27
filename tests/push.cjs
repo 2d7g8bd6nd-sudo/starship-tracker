@@ -20,20 +20,25 @@ delayed.countdown.target+=600000;
 delayed.countdown.checked_at=new Date(Date.now()-1000).toISOString();
 assert.match(changes(next,delayed)[0],/T-0/);
 const vm=require("node:vm"),fs=require("node:fs");
+function boot(globals) {
+ const context=vm.createContext(globals);
+ context.importScripts=path=>{assert.equal(path,"./notice-store.js");vm.runInContext(fs.readFileSync(path,"utf8"),context)};
+ vm.runInContext(fs.readFileSync("service-worker.js","utf8"),context);
+}
 const handlers={};
 let notification,opened;
 const self={addEventListener:(k,cb)=>handlers[k]=cb,registration:{scope:"https://example.org/starship-tracker/",showNotification:(name,opts)=>notification=opts},clients:{matchAll:async()=>[],openWindow:url=>opened=url}};
-vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self,URL,crypto});
-handlers.push({data:{json:()=>({title:"Prueba",url:"https://example.net"})},waitUntil(){}});
+boot({self,URL,crypto});
+(async()=>{let task; handlers.push({data:{json:()=>({title:"Prueba",url:"https://example.net"})},waitUntil(x){task=x}});await task;
 assert.equal(notification.body,"Prueba");
-handlers.notificationclick({notification:{close(){}},waitUntil(task){task.then(()=>assert.equal(opened,self.registration.scope+"alertas.html"));}});
+handlers.notificationclick({notification:{close(){}},waitUntil(x){task=x}});await task;assert.equal(opened,self.registration.scope+"alertas.html");})().catch(err=>{console.error(err);process.exitCode=1;});
 
 (async()=>{
  const nodes={},notices=[];
  const Notification={permission:"denied"};
  const serviceWorker={register:async()=>{},ready:Promise.resolve({showNotification:(...args)=>notices.push(args)})};
  await vm.runInNewContext(fs.readFileSync("push.js","utf8"),{
-   document:{getElementById:id=>nodes[id]??={hidden:true}},
+   document:{getElementById:id=>id==="use-stars"?null:nodes[id]??={hidden:true}},
    window:{Notification,PushManager:{}},navigator:{serviceWorker},Notification,AbortSignal,
    fetch:async()=>({ok:true,json:async()=>({applicationServerKey:""})})
  });
@@ -83,7 +88,7 @@ assert.equal(changes.accessDetail({...accessOld,checked_at:stamp},{...accessNew,
  const worker={addEventListener:(k,cb)=>hooks[k]=cb,registration:{scope,showNotification:(_,opts)=>notice=opts},
    clients:{matchAll:async()=>[],openWindow:u=>url=u}};
  const caches={open:async()=>({match:k=>cache.get(k)?.clone(),put:(k,v)=>cache.set(k,v)})};
- vm.runInNewContext(fs.readFileSync("service-worker.js","utf8"),{self:worker,caches,Response,URL,crypto});
+ boot({self:worker,caches,Response,URL,crypto});
  const run=(type,event)=>new Promise(resolve=>hooks[type]({...event,waitUntil:resolve}));
  await run("push",{data:{json:()=>({title:"Starbase · Carretera cerrada",target:"starbase",id:"notice-1",access:closure})}});
  await run("notificationclick",{notification:{...notice,close(){}}});

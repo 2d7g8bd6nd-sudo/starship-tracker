@@ -10,7 +10,7 @@
 <div class="headtools"><button id="site-search" aria-label="Buscar"><svg><use href="#lens"/></svg></button><button class="menu-toggle" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" aria-label="Abrir menú"><svg><use href="#hamb"/></svg></button></div></header>
 <dialog id="site-menu" aria-labelledby="menu-title">
 <div><h2 id="menu-title">Menú</h2><button type="button" aria-label="Cerrar menú" autofocus>×</button></div>
-<a href="./index.html">Inicio</a>
+<a href="./operaciones.html#prefs">Mi Tracker · Ajustes</a><a href="./historial.html#dual-replay">Repetición doble</a><a href="./index.html">Inicio</a>
 <a href="./explorar.html#buscador">Buscar y favoritos</a>
 <details class="nav-group" name="destinos"><summary>Misión</summary>
 <a href="./mission.html">Vuelo en directo</a>
@@ -49,6 +49,7 @@
 <a href="./explorar.html#evidencia">Fiabilidad de datos</a>
 <a href="./explorar.html#calidad-datos">Control de calidad</a>
 </details>
+<a href="./valorar.html">Valora la web</a>
 <details><summary>Fotos de archivo y licencias</summary>
 <p>Fotografías de archivo con encuadre adaptado. No corresponden al vuelo 16.</p>
 <a href="https://commons.wikimedia.org/wiki/File:Starship_full_stack.jpg">Starship en la torre · Hotel Pika</a>
@@ -141,8 +142,9 @@
   <section id="health" hidden>
     <h3>Estado de las fuentes</h3>
     <p>La conexión y la disponibilidad de posiciones se comprueban por separado. Horas de Madrid.</p>
+    <p id="gps-check" role="status">Comprobando canales GPS…</p>
     <div id="source-list"></div>
-    <button id="probe">Comprobar fuentes GPS</button>
+    <button id="probe">Comprobar todas las fuentes</button>
     <h4>Incidencias recientes en este dispositivo</h4>
     <ol id="incident-list"></ol>
   </section>
@@ -161,7 +163,7 @@
   </section>
   <section id="drill" hidden>
     <h3>Simulacro · datos ficticios</h3>
-    <p>Secuencia acelerada con una pausa y una pérdida de señal. El seguimiento real continúa por separado.</p>
+    <p>16 hitos desde el primer retraso hasta la recuperación. Incluye cancelación, segundo intento, separación y pérdida de señal. El ensayo no guarda datos en el historial GPS.</p>
     <label>Ir al hito <input type="range" min="0" max="15" value="0" id="drill-jump"></label>
     <label>Ritmo <select id="drill-rate"><option value="2200">Normal</option><option value="550">Rápido ×4</option><option value="4400">Lento ×0,5</option></select></label>
     <progress id="drill-progress" max="15" value="0"></progress>

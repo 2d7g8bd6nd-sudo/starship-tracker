@@ -1,5 +1,7 @@
 const reply=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
 const email=/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
+const topics=["General","Diseño","Errores","Telemetría","Sugerencias"];
+const states=["Pendiente","Leída","Resuelta"];
 export function validate(x){
  if(!x||!Number.isInteger(x.score)||x.score<0||x.score>5||typeof x.anonymous!=="boolean"||
    typeof x.comment!=="string"||x.comment.length>1000||x.website||
@@ -7,30 +9,48 @@ export function validate(x){
  const name=x.anonymous?"":String(x.name??"").trim();
  const address=x.anonymous?"":String(x.email??"").trim();
  if(name.length>80||/[\r\n]/.test(name)||address.length>254||address&&!email.test(address)||!x.anonymous&&!name&&!address)return null;
- return {id:x.id,score:x.score,comment:x.comment.trim(),name,email:address,
+ if(x.topic!==undefined&&!topics.includes(x.topic))return null;
+ return {topic:x.topic??"General",id:x.id,score:x.score,comment:x.comment.trim(),name,email:address,
    version:typeof x.version==="string"&&/^\d{1,3}\.\d{1,3}(\.\d{1,3})?$/.test(x.version)?x.version:"—",
    device:x.device==="mobile"?"Móvil":x.device==="desktop"?"Ordenador":"Sin indicar"};
 }
 export function ready(env){return !!(env.RESEND_API_KEY&&env.REVIEWS_FROM&&email.test(env.REVIEWS_TO||""))}
 function init(sql){
+ sql.exec("CREATE TABLE IF NOT EXISTS review_state(seq INTEGER PRIMARY KEY,state TEXT NOT NULL)");
  sql.exec("CREATE TABLE IF NOT EXISTS reviews(seq INTEGER PRIMARY KEY AUTOINCREMENT,id TEXT UNIQUE,at INTEGER,score INTEGER,version TEXT,payload TEXT,sent INTEGER DEFAULT 0,attempts INTEGER DEFAULT 0,retry INTEGER DEFAULT 0)");
 }
-export async function reviews(req,sql,env){
+export async function reviews(req,sql,env,background,send=fetch){
  init(sql);
  const url=new URL(req.url);
  if(req.method==="GET"){
    const cursor=Number(url.searchParams.get("before"))||Number.MAX_SAFE_INTEGER;
-   const items=sql.exec("SELECT seq,at,payload,sent,attempts FROM reviews WHERE seq<? ORDER BY seq DESC LIMIT 25",cursor)
-     .toArray().map(({payload,...rest})=>({...JSON.parse(payload),...rest}));
+   const state=url.searchParams.get("state")||"";
+   if(state&&!states.includes(state))return reply({},400);
+   const items=sql.exec(`SELECT r.seq,r.at,r.payload,r.sent,r.attempts,COALESCE(s.state,'Pendiente') AS state
+     FROM reviews r LEFT JOIN review_state s ON s.seq=r.seq WHERE r.seq<?
+     AND (?='' OR COALESCE(s.state,'Pendiente')=?) ORDER BY r.seq DESC LIMIT 25`,cursor,state,state)
+     .toArray().map(({payload,...rest})=>({topic:"General",...JSON.parse(payload),...rest}));
    const stats=sql.exec("SELECT version,COUNT(*) AS total,AVG(score) AS mean FROM reviews GROUP BY version").toArray();
-   return reply({items,stats,configured:ready(env)});
+   const distribution=sql.exec("SELECT score,COUNT(*) AS total FROM reviews GROUP BY score").toArray();
+   const counts=sql.exec("SELECT COALESCE(s.state,'Pendiente') AS label,COUNT(*) AS total FROM reviews r LEFT JOIN review_state s ON s.seq=r.seq GROUP BY label").toArray();
+   return reply({items,stats,distribution,counts,configured:ready(env)});
  }
+ if(req.method==="PUT"){
+   const x=await req.json().catch(()=>null);
+   if(!Number.isSafeInteger(x?.seq)||x.seq<=0||!states.includes(x.state))return reply({},400);
+   if(!sql.exec("SELECT seq FROM reviews WHERE seq=?",x.seq).toArray().length)return reply({},404);
+   sql.exec("INSERT INTO review_state(seq,state) VALUES(?,?) ON CONFLICT(seq) DO UPDATE SET state=excluded.state",x.seq,x.state);
+   return reply({state:x.state});
+ }
+ if(req.method!=="POST")return reply({},405);
  const row=validate(await req.json().catch(()=>null));
  if(!row)return reply({},400);
  const now=Date.now();
  if(sql.exec("SELECT id FROM reviews WHERE id=?",row.id).toArray().length)return reply({saved:true});
  if(sql.exec("SELECT COUNT(*) AS n FROM reviews WHERE at>?",now-3600000).one().n>=60)return reply({},429);
  sql.exec("INSERT INTO reviews(id,at,score,version,payload) VALUES(?,?,?,?,?)",row.id,now,row.score,row.version,JSON.stringify(row));
+ // The scheduled job remains responsible for retries, even if this task is interrupted.
+ if(background&&ready(env))background(deliver(sql,env,send,row.id).catch(()=>{}));
  return reply({saved:true},201);
 }
 // PNG 112 × 72 del símbolo de la portada, integrado para evitar imágenes externas.
@@ -44,7 +64,7 @@ export function reviewMessage(row,item){
  const date=madrid.format(row.at)+" · Hora peninsular";
  const author=[item.name,item.email].filter(Boolean).join(" · ")||"Anónimo";
  const comment=item.comment||"Sin comentario";
- const details="Versión "+item.version+" · "+item.device;
+ const details=(item.topic?item.topic+" · ":"")+"Versión "+item.version+" · "+item.device;
  const text=[subject,stars,date,author,"",comment,"",details].join("\n");
  const html=`<!doctype html><html lang="es"><body style="margin:0;background:#060d15;padding:20px 10px">
  <div style="max-width:520px;margin:auto;background:#101d2b;color:#eff6fc;border:1px solid #284152;border-radius:18px;font:16px/1.5 Arial,sans-serif">
@@ -59,14 +79,15 @@ export function reviewMessage(row,item){
  </div></div></body></html>`;
  return {subject,text,html,attachments:[{filename:"starship-tracker.png",content:logo,content_id:"tracker-logo",content_type:"image/png"}]};
 }
-export async function deliver(sql,env,send=fetch){
+export async function deliver(sql,env,send=fetch,onlyId=null){
  if(!ready(env))return;
  init(sql);
  const now=Date.now();
- const list=sql.exec("SELECT seq,payload,at,attempts FROM reviews WHERE sent=0 AND attempts<6 AND retry<=? ORDER BY seq LIMIT 3",now).toArray();
+ const list=sql.exec("SELECT seq,payload,at,attempts FROM reviews WHERE sent=0 AND attempts<6 AND retry<=? AND (? IS NULL OR id=?) ORDER BY seq LIMIT 3",now,onlyId,onlyId).toArray();
  for(const row of list){
    const item=JSON.parse(row.payload);
-   sql.exec("UPDATE reviews SET attempts=attempts+1,retry=? WHERE seq=?",now+60000*2**row.attempts,row.seq);
+   // Another task can claim a later row while this batch awaits the provider.
+   if(!sql.exec("UPDATE reviews SET attempts=attempts+1,retry=? WHERE seq=? AND sent=0 AND attempts=? AND retry<=? RETURNING seq",Date.now()+60000*2**row.attempts,row.seq,row.attempts,now).toArray().length)continue;
    try{
      const response=await send("https://api.resend.com/emails",{method:"POST",signal:AbortSignal.timeout(8000),
        headers:{"Content-Type":"application/json",Authorization:"Bearer "+env.RESEND_API_KEY,"Idempotency-Key":"review-"+item.id},

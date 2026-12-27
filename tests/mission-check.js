@@ -4,7 +4,7 @@ const vm = require("node:vm");
 const timers=[],nodes=new Map(),events=new EventTarget();
 let now=Date.UTC(2026,11,23), feed={}, sources={}, local={};
 function element(key){
-  if(!nodes.has(key))nodes.set(key,{textContent:"",style:{},classList:{toggle(){}},setAttribute(){},appendChild(){}});
+  if(!nodes.has(key))nodes.set(key,{textContent:"",dataset:{},style:{},classList:{toggle(){}},setAttribute(){},appendChild(){}});
   return nodes.get(key);
 }
 class Clock extends Date {static now(){return now;}}
@@ -83,7 +83,7 @@ const sample=(veh,flight=17,offset=0)=>({veh,name:"Starship Flight "+flight,gps:
   await step(10000);check("#telemetry-connection",/PARCIAL/);
   check("#booster-telemetry-state",/BOOSTER 25/);check("#ship-altitude",/—/);
   sources["stardash.live"]={data:{name:"Starship Flight 17",result:{samples:[{...sample("ship46"),name:undefined}]}}};
-  await step(10000);check("#telemetry-connection",/AMBAS/);
+  await step(10000);check("#telemetry-connection",/AMBAS/);check("#gps-check",/Señal reciente de ambas etapas/);
   check("#ship-telemetry-state",/SHIP 46/);
   check(".mission-status-panel .no-events span",/Muestras GPS recientes/);
   sources["content.spacex.com"]={samples:[sample("ship48",17,-5)]};
