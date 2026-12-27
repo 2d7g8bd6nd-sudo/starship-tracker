@@ -13,7 +13,5 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          sudo apt-get -qq update
-          sudo apt-get -qq install tesseract-ocr
-          pip install -q pillow
+          pip install -q pillow playwright==1.52.0
           python tests/falcon-archive.py
