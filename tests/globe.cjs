@@ -5,14 +5,14 @@ const entities=[],canvas=new EventTarget(),classes=new Set(),status={},center={}
 let destroyed=false;
 const host=Object.assign(new EventTarget(),{closest:()=>({classList:{add:k=>classes.add(k),remove:k=>classes.delete(k)}})});
 const scale={};
-const nodes={"scale-view":scale,"cesium-globe":host,"globe-status":status,recenter:center};
+const nodes={"focus-stage":{value:"both",parentElement:{hidden:true}},"focus-note":{},"scale-view":scale,"cesium-globe":host,"globe-status":status,recenter:center};
 const document={getElementById:key=>nodes[key],createElement:()=>({dataset:{}}),head:{appendChild(){}}};
 class Viewer{
  constructor(){
    this.entities={add:e=>{entities.push(e);return e;}};
    this.camera={setView:opts=>this.camera.last=opts};
    this.imageryLayers={removeAll(){},addImageryProvider(){}};
-   this.scene={canvas,globe:{},skyAtmosphere:{},fog:{},screenSpaceCameraController:{},renderError:{addEventListener(){}}};
+   this.scene={requestRender(){},canvas,globe:{},skyAtmosphere:{},fog:{},screenSpaceCameraController:{},renderError:{addEventListener(){}}};
  }
  isDestroyed(){return destroyed;}
  destroy(){destroyed=true;}

@@ -1,0 +1,58 @@
+name: Comprobar 4.2 sin publicar
+on:
+  push:
+    branches: [prep/v4.2-fiabilidad]
+permissions:
+  contents: read
+concurrency:
+  group: verify42-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          python3 -m unittest discover -s tests
+          for f in *.js worker/*.mjs worker/telemetry-gateway.js; do node --check "$f"; done
+          for t in catalog-check.js mission-check.js archive.js activity.js push.cjs interiors.cjs trajectory.cjs globe.cjs earth-lite.cjs; do node tests/$t; done
+          node --test tests/*.test.mjs
+          python3 tests/v4-links.py
+      - name: Validar el Worker sin credenciales ni despliegue
+        working-directory: worker
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --yes wrangler@4 deploy --dry-run
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q playwright==1.52.0
+          if [ "${{ matrix.engine }}" = webkit ]; then python -m playwright install --with-deps webkit; fi
+      - name: Consultar fuentes GPS sin guardar posiciones
+        if: matrix.engine == 'chromium'
+        run: python tests/feed-health.py
+      - name: Valoraciones con datos ficticios
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: python tests/reviews-browser.py
+      - name: Ensayo de misión y uso sin conexión
+        if: matrix.engine == 'chromium' && !cancelled()
+        run: python tests/mission-browser.py

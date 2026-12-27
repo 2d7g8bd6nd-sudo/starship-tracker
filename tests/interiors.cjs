@@ -38,7 +38,7 @@ for(const f of flights){
  assert.equal((html.match(/class="caught"/g)||[]).length,f.stages.filter(s=>/^Capturad[oa]/.test(s.recovery)).length);
 }
 const rows=["booster","ship","ship"].map(kind=>({dataset:{kind}}));
-const filters=["all","booster","ship"].map(kind=>({dataset:{kind},setAttribute(k,v){this[k]=v}}));
+const filters=["all","booster","ship"].map(kind=>({dataset:{kind},getAttribute(k){return this[k]},setAttribute(k,v){this[k]=v}}));
 const count={};
 const app=read("app.js");
 vm.runInNewContext(app.slice(app.indexOf("const filters=document.querySelectorAll(\".gallery-controls"),app.indexOf("if(events.some(e=>e.xUrl)")),{

@@ -3,7 +3,6 @@
  const dialog=document.getElementById("site-menu");
  const header=document.querySelector(".tracker-header");
  if(!dialog||!header)return;
- const rating=document.createElement("a");rating.href="./valorar.html";rating.textContent="Valora la web";dialog.append(rating);
  const toggle=header.querySelector(".menu-toggle");
  const search=header.querySelector("#site-search");
  search.onclick=()=>{
@@ -52,7 +51,7 @@
 (()=>{
   const footer=document.querySelector("footer");
   if(!footer)return;
-  const build=410, version="4.1";
+  const build=420, version="4.2";
   const label=document.createElement("span"), button=document.createElement("button");
   label.id="app-version";
   button.type="button";
@@ -71,7 +70,7 @@
       const info=await response.json();
       if(!Number.isInteger(info.build)||typeof info.version!=="string")throw Error();
       upgrade=info.build>build;
-      label.textContent=prefix+(upgrade?" · Disponible "+info.version:info.build===build?" · Al día":" · Publicación en curso");
+      label.textContent=prefix+(upgrade?" · Disponible "+info.version:info.build===build?" · App al día":" · Publicación en curso");
     }catch{label.textContent=prefix+" · Sin verificar";}
     button.disabled=false;
     button.textContent=upgrade?"Actualizar app":"Comprobar versión";
