@@ -59,3 +59,6 @@
 #drill #history-time,#recovery{display:block;width:100%;max-width:720px;border-radius:12px}
 #history-note,#history-source{color:#83ead4}
 #drill h3{margin-top:22px}
+#operations-tools #gps-check{background:#102336;padding:12px;border-radius:10px;font-size:14px;color:#90efdb}
+#operations-tools #gps-check[data-issue=true]{color:#ffcf90}
+@media(max-width:680px){#operations-tools select{font-size:16px}}

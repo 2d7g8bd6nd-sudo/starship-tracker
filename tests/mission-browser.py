@@ -69,6 +69,17 @@ with sync_playwright() as pw:
         check("dialog","SpaceX")
         page.locator("#close").click()
     page.set_viewport_size({"width":390,"height":844})
+    # A new official entry displaces an archived card, with its own link. Reject future dates, duplicates and unrelated websites.
+    official={"title":"Prueba de actualización oficial","url":"https://www.nasa.gov/test/","date":"2026-12-24","source":"NASA","evidence_level":"official"}
+    pfeed={"generated_at":page.evaluate("new Date().toISOString()"),"items":[dict(official,url="https://invalid.example",title="Sin verificar"),dict(official,date="2099-01-01",title="Futuro"),official,official],"sources":[]}
+    page.route("**/data/updates.json",lambda route:route.fulfill(json=pfeed))
+    load("index")
+    check(".card:first-child","Prueba de actualización oficial")
+    expect(page.locator(".card").filter(has_text="Prueba de actualización oficial")).to_have_count(1)
+    page.locator(".card").first.click()
+    expect(page.locator("#content a")).to_have_attribute("href",official["url"])
+    page.locator("#close").click()
+    page.unroute("**/data/updates.json")
     mission={"abc":{"Name":"Starship Flight 17","TZeroLaunchDate":{"Seconds":int(page.evaluate("Date.now()")/1000)+300}}}
     load("index")
     check("#title","Flight 17")
@@ -169,6 +180,8 @@ with sync_playwright() as pw:
     panel("archive")
     check("#log-count","Sin muestras")
     panel("health")
+    check("#source-list","Starbase · carretera y playa")
+    check("#gps-check","canales")
     mission={"unexpected":{"new_format":[]}}
     step()
     check("#source-list","Formato no reconocido")

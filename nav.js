@@ -165,3 +165,24 @@ if(typeof window!=="undefined"&&typeof matchMedia==="function"){
  });
  if(performance.getEntriesByType("navigation")[0]?.type!=="back_forward")follow();
 })();
+
+// These are the catalogues' own revision dates, independent from the installed app build.
+(()=>{
+ const footer=document.querySelector("footer");
+ const page=location.pathname.split("/").pop();
+ const labels={vehicles:"Vehículos",flights:"Vuelos","platforms-index":"Plataformas"};
+ const files=({"compare.html":["flights"],"historial.html":["flights"],"vehiculo.html":["vehicles"],"explorar.html":["vehicles","flights"],"operaciones.html":["vehicles","flights"],"platforms.html":["platforms-index"],"raptor.html":["vehicles"]})[page];
+ if(!files||!footer)return;
+ const note=document.createElement("small");
+ note.style.cssText="flex-basis:100%;text-align:center;line-height:1.55";
+ footer.append(note);
+ Promise.all(files.map(async file=>{
+   try{
+     const r=await fetch("./data/"+file+".json",{cache:"no-store",signal:AbortSignal.timeout(6000)});
+     if(!r.ok)throw Error();
+     const t=Date.parse((await r.json()).updated_at);
+     if(!Number.isFinite(t)||t>Date.now()+5000)throw Error();
+     return labels[file]+" · "+new Date(t).toLocaleDateString("es-ES",{dateStyle:"medium",timeZone:"UTC"});
+   }catch{return labels[file]+" · sin fecha verificada";}
+ })).then(dates=>note.textContent="Revisión del catálogo · "+dates.join("   /   "));
+})();

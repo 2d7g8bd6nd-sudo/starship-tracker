@@ -90,3 +90,18 @@ dialog .nav-group a:last-child{margin-bottom:12px}
 
 html.amoled,html.amoled body,html.amoled :is(main,header,footer,dialog,.dashboard-panel,.f31,.mission-console,.mission-workspace,.mission-sidebar,.operations section,.notice,.tracker-header){background:#000!important;color:#eef6ff;color-scheme:dark}
 html.amoled :is(button,select,input){border-color:#496171}
+#preview #news-age,#preview #clock-age{font-size:clamp(12px,1.08cqw,15px);line-height:1.45;color:#a8bed0;letter-spacing:0}
+#preview #news-age{margin:-.45em 0 1em}
+#preview #clock-age{margin:4px 0 0;color:#a8d7ce}
+#preview #news-age[data-issue=true],#preview #clock-age[data-issue=true]{color:#ffcb87}
+.day #preview .news #news-age[data-issue=true]{color:#884300}
+.news .card{min-width:0;align-content:start}
+.news .card b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.news .card time{display:block;overflow-wrap:anywhere;text-transform:uppercase}
+#dialog p{overflow-wrap:anywhere}
+@media(max-width:680px){
+ #preview #news-age{margin:0 0 .45em}
+ .headtools button,footer a,footer button{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+ .hero .copy{padding-block:16px}
+ footer{gap:4px 12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+}

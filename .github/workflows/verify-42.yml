@@ -56,3 +56,24 @@ jobs:
       - name: Ensayo de misión y uso sin conexión
         if: matrix.engine == 'chromium' && !cancelled()
         run: python tests/mission-browser.py
+      - name: Diseño y navegación
+        if: "!cancelled()"
+        run: |
+          if [ "${{ matrix.engine }}" = chromium ]; then export TRACKER_BROWSER="$(which google-chrome)"; fi
+          python tests/layout.py ${{ matrix.engine }}
+  refresh-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          pip install -q playwright==1.52.0
+          python scripts/update_countdown.py
+      - if: "!cancelled()"
+        run: python scripts/update_airspace.py
+      - if: "!cancelled()"
+        run: |
+          python scripts/update_data.py
+          python -c "import json; d=json.load(open('data/updates.json'));print('Estado documental',d['status'],len(d['items']));assert d['status']!='error'"

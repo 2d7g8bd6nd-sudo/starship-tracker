@@ -211,7 +211,7 @@
         return {name,url,rows,status,detail,issue:unknown||stale,message:name+": "+status+" · "+detail};
       }catch(e){
         const status=e.message==="La pasarela señala que la copia ha caducado"?"Datos atrasados":e instanceof SyntaxError?"JSON inválido":e.message==="Formato JSON no reconocido"?"Formato no reconocido":"Sin conexión";
-        return {name,url,rows:[],issue:true,status,detail:e.message,message:name+": "+e.message};
+        return {name,url,rows:[],issue:true,status,detail:/failed to fetch|load failed|networkerror/i.test(e.message)?"No se pudo contactar con la fuente.":e.message,message:name+": "+status};
       }
     }));
     const best=new Map();
@@ -427,15 +427,28 @@
     publish();
     if(current)poll();
     else {
-      $("telemetry-diagnostics-output").textContent="Consultas GPS detenidas. Sin misión activa.";
+      $("telemetry-diagnostics-output").textContent="Sin misión activa. Solo se comprueba la conexión.";
+      if($("gps-check"))$("gps-check").textContent="Sin misión activa. Esperando la próxima comprobación.";
       document.querySelector(".telemetry-footnote").textContent="No se muestran posiciones en directo.";
     }
   }
   function reportSources(result){
+    const info=$("gps-check");
+    if(info){
+      const ok=result.reports.filter(r=>!r.issue).length;
+      const stages=new Set(result.rows.map(row=>row.kind));
+      const state=!current?"Sin misión activa · solo se comprueba la conexión":
+        !stages.size?"Sin posiciones recientes de este vuelo":
+        stages.size===2?"Señal reciente de ambas etapas":"Señal reciente de "+(stages.has("ship")?"Starship":"Super Heavy");
+      info.textContent=state+" · "+ok+" de "+result.reports.length+" canales sin incidencias · "+
+        new Date().toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid"})+" Madrid";
+      info.dataset.issue=String(!ok||!!current&&!stages.size);
+    }
     for(const entry of result.reports)
       window.trackerOps?.report("GPS · "+entry.name,entry.status,entry.detail,entry.issue);
   }
   window.probeTrackerSources=async()=>{
+    if(current)return poll();
     const request=generation;
     const result=await readFeed(current);
     if(request===generation)reportSources(result);
@@ -486,7 +499,7 @@
     window.addEventListener("missionclock",sync);
     sync();
     if(!current){
-      $("telemetry-diagnostics-output").textContent="Sin misión activa. Las consultas GPS se reanudarán al identificar otra misión.";
+      $("telemetry-diagnostics-output").textContent="Sin misión activa. El seguimiento GPS se iniciará al identificar otra misión.";
       document.querySelector(".telemetry-footnote").textContent="Esperando muestras recientes correspondientes a la próxima misión.";
     }
     const checkSignal=()=>{
