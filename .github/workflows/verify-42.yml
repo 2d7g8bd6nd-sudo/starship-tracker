@@ -46,6 +46,10 @@ jobs:
       - run: |
           pip install -q playwright==1.52.0
           if [ "${{ matrix.engine }}" = webkit ]; then python -m playwright install --with-deps webkit; fi
+      - name: Vista previa aislada
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: python tests/check-preview42.py
       - name: Consultar fuentes GPS sin guardar posiciones
         if: matrix.engine == 'chromium'
         run: python tests/feed-health.py
