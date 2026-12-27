@@ -6,12 +6,17 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
  subprocess.run([sys.executable,"tests/preview42.py",str(path)],check=True)
  engine=os.environ.get("ENGINE","chromium")
  browser=pw.webkit.launch() if engine=="webkit" else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
- page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True,offline=True)
+ page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True,offline=engine=="chromium")
  errors=[];external=[]
  page.on("pageerror",lambda e: errors.append(str(e)))
  page.on("request",lambda r:external.append(r.url[:100]) if r.url.startswith("http") else None)
  page.set_default_timeout(5000)
- page.goto(path.as_uri())
+ # WebKit also blocks file: navigations in network-offline mode. Block
+ # HTTP(S) from the outset and take the context offline for all interactions.
+ page.route("http://**/*",lambda route:route.abort())
+ page.route("https://**/*",lambda route:route.abort())
+ page.goto(path.as_uri(),timeout=20000)
+ page.context.set_offline(True)
  def check():
   assert not errors,errors
   assert not external,external
