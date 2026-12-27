@@ -56,3 +56,29 @@ test("Asuntos únicos, hora de Madrid, estrellas, logo y texto seguro",()=>{
  assert.match(b.text,/02\/07\/2026.*00:30/);
  assert.match(b.html,/☆☆☆☆☆/);assert.match(b.subject,/#1000$/);
 });
+test("Envío inmediato, estados privados, distribución, filtro y compatibilidad",async()=>{
+ const tasks=[],calls=[];
+ const submit=x=>reviews(new Request("https://local/reviews",{method:"POST",body:JSON.stringify(x)}),sql,env,t=>tasks.push(t),async(_,r)=>{
+   calls.push(JSON.parse(r.body));return Response.json({id:"accepted"});
+ });
+ const input={...base,id:randomUUID(),score:4,topic:"Errores",version:"4.2"};
+ assert.equal((await submit({...input,topic:"otro"})).status,400);
+ assert.equal((await submit(input)).status,201);
+ assert.equal((await submit(input)).status,200);
+ await Promise.all(tasks);
+ assert.equal(calls.length,1);assert.match(calls[0].text,/Errores/);
+ const read=async q=>(await reviews(new Request("https://local/reviews"+q),sql,env)).json();
+ const data=await read("");
+ assert.equal(data.distribution.find(x=>x.score===4).total,1);
+ const item=data.items[0];
+ assert.equal(item.state,"Pendiente");assert.equal(item.sent,1);
+ const put=(state,seq=item.seq)=>reviews(new Request("https://local/reviews",{method:"PUT",body:JSON.stringify({seq,state})}),sql,env);
+ assert.equal((await put("Otro")).status,400);assert.equal((await put("Leída",9999)).status,404);
+ for(const state of ["Leída","Resuelta","Pendiente"]){
+   assert.equal((await put(state)).status,200);
+   assert.equal((await read("?state="+encodeURIComponent(state))).items[0].seq,item.seq);
+ }
+ assert.equal((await read("?state=Resuelta")).items.length,0);
+ assert.ok((await read("?before="+item.seq)).items.every(x=>x.seq<item.seq));
+ assert.equal((await read("")).stats.find(x=>x.version==="4.2").mean,4);
+});
