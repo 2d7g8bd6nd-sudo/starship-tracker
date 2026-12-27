@@ -37,5 +37,6 @@ with sync_playwright() as pw:
     for k in range(2):
         seq=[r[k] for r in rows if r[k] is not None]
         print('Archive decreases', k, sum(b<a for a,b in zip(seq,seq[1:])),min(seq),max(seq))
+        print('Archive dips',[(a,b) for a,b in zip(seq,seq[1:]) if b<a])
     assert all(rows[n]==p for n,p in points.items())
     assert min(counts)>=.7*len(rows)
