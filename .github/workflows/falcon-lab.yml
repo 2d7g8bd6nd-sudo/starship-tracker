@@ -15,3 +15,24 @@ jobs:
       - run: |
           pip install -q pillow playwright==1.52.0
           python tests/falcon-archive.py
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -q playwright==1.52.0
+          if [ "$ENGINE" = webkit ]; then python -m playwright install --with-deps webkit; fi
+          python tests/pack-falcon.py /tmp/Falcon9-Laboratorio.html
+          python tests/falcon-browser.py
+        env:
+          ENGINE: ${{ matrix.engine }}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; media-src blob:; connect-src https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev; base-uri 'none'; form-action 'none'">
+<title>Falcon 9 · Laboratorio de telemetría</title>
+<link rel="stylesheet" href="falcon.css">
+</head>
+<body>
+<header><strong><svg width="35" height="23" viewBox="0 0 56 36" aria-hidden="true"><path fill="currentColor" d="M47 3Q19 5 7 15Q4 19 13 20L33 21Q19 29 1 34Q30 31 45 21Q49 16 39 15L19 14Q28 8 47 3Z"/><circle cx="51" cy="4" r="3.3" fill="#79f1d4"/></svg> STARSHIP TRACKER</strong><small>LAB &nbsp; / &nbsp; F9</small></header>
+<!-- gate -->
+<form id="gate" hidden>
+<h1>Laboratorio privado</h1>
+<p>Usa tu clave de Mi Tracker. Solo se comprueba el acceso, sin sincronizar la sesión de telemetría.</p>
+<label>Clave personal <input id="key" type="password" required autocomplete="off"></label> <button>Entrar</button>
+<p id="auth" role="status"></p></form>
+<!-- /gate -->
+<main hidden id="lab">
+<div class="row"><div><small>FALCON 9 &nbsp; / &nbsp; PRUEBA LOCAL</small>
+<h1>Laboratorio de telemetría</h1></div><button hidden id="lock">Cerrar sesión</button></div>
+<section class="target row"><div><small>OBJETIVO PROVISIONAL &nbsp; · &nbsp; STARLINK</small>
+<h2>2 ene 2027 &nbsp;·&nbsp; 18:38 – 22:38 <em>Madrid</em></h2>
+<p>Ventana consultada el 27 de diciembre. Vuelve a comprobar la hora y la misión antes de capturar.</p></div>
+<a class="button" rel="noopener noreferrer" target="_blank" href="https://www.spacex.com/launches/">Ver lanzamientos en SpaceX ↗</a></section>
+<div class="tools">
+<button id="demo" class="primary">▶ Probar ahora</button>
+<button id="dual">Ensayo de dos etapas</button>
+<button id="file">Abrir vídeo</button><input id="upload" type="file" accept="video/*" hidden>
+<button id="live">Compartir pestaña</button>
+<button id="stop" disabled>Detener</button>
+</div>
+<p id="notice" role="status">Prueba el OCR con cifras históricas de Es’hail-2 en un panel recreado. Todo se procesa en este dispositivo.</p>
+<details id="guide"><summary>Cómo preparar el directo</summary>
+<ol>
+<li>En un ordenador con Chrome, abre la emisión oficial en otra pestaña. Comprueba la misión y usa pantalla completa dentro de la pestaña, sin controles sobre las cifras.</li>
+<li>Deja el laboratorio visible en otra ventana. Pulsa «Compartir pestaña» y selecciona solo la emisión. Si aparece una imagen negra, detén la prueba y usa un vídeo local autorizado.</li>
+<li>Elige cada campo visible y arrastra un marco alrededor de sus cifras blancas, con algo de margen y sin unidades. Incluye espacio para más dígitos. El lector espera km/h y km, sin separadores de miles.</li>
+<li>Compara las cuatro lecturas con la imagen. Si falta alguna, ajusta el umbral o el marco. Desactiva los campos ocultos. Marca T+0 al ver el despegue, y los demás hitos cuando los confirme la emisión.</li>
+<li>Pulsa «Comparar» para comprobar un fotograma. Al terminar, detén y exporta el JSON. Esta sesión se pierde al cerrar o recargar.</li>
+</ol>
+<p>El OCR puede equivocarse. El tiempo de proceso se mide en este dispositivo. Para estimar el desfase del vídeo introduce el instante UTC real del despegue y pulsa T+0 al verlo. La ventana prevista no sirve como referencia de despegue.</p></details>
+<div class="row status"><small id="mode">EN ESPERA</small><span id="clock">T —</span></div>
+<div class="stages">
+<section><small>01 &nbsp; / &nbsp; PRIMERA ETAPA</small><div class="numbers"><div><b id="v0">—</b> km/h</div><div><b id="v1">—</b> km</div></div></section>
+<section class="second"><small>02 &nbsp; / &nbsp; SEGUNDA ETAPA</small><div class="numbers"><div><b id="v2">—</b> km/h</div><div><b id="v3">—</b> km</div></div></section>
+</div>
+<section id="capture" hidden>
+<div class="row"><h2>Fuente de lectura</h2><button id="pause" hidden>Pausar</button></div>
+<div id="setup" hidden>
+<p>Selecciona un campo y arrastra sobre la imagen para encuadrar solo sus cifras. Deja un pequeño margen.</p>
+<div class="tools"><select id="channel" aria-label="Campo"><option>1 · Velocidad</option><option>1 · Altitud</option><option>2 · Velocidad</option><option>2 · Altitud</option></select>
+<button id="remove">Desactivar campo</button><label>Umbral <input type="range" min="90" max="245" value="165" id="threshold"></label><output id="level">165</output></div>
+</div>
+<video muted playsinline hidden id="video"></video>
+<canvas id="view" width="1280" height="400" aria-label="Vista de la fuente y regiones de lectura"></canvas>
+<div id="seekbox" hidden><label>Posición del vídeo <input id="seek" min="0" max="1" value="0" step=".1" type="range"></label></div>
+<p id="source"></p>
+<div id="actions" hidden><div class="tools">
+<button id="zero">Marcar T+0</button><button id="meco">MECO</button><button id="split">Separación</button><button id="land">Aterrizaje</button><button id="compare">Comparar</button></div>
+<label id="reference">Despegue confirmado en UTC, opcional <input id="utc" type="datetime-local" step="1"></label><p id="lag"></p></div>
+</section>
+<div class="stages">
+<section><h2>Velocidad <em>km/h</em></h2><canvas id="speed" width="680" height="240" aria-label="Gráfico de velocidad por etapa"></canvas></section>
+<section><h2>Altitud <em>km</em></h2><canvas id="alt" width="680" height="240" aria-label="Gráfico de altitud por etapa"></canvas></section>
+</div>
+<section><div class="row"><h2>Registro de la prueba</h2><div class="tools"><button id="json" disabled>Guardar JSON</button><button id="csv" disabled>Guardar CSV</button></div></div>
+<p id="stats">Sin muestras todavía.</p>
+<ul id="events"></ul></section>
+<p>Lecturas ópticas experimentales · Sin GPS ni envío de imágenes. Los huecos indican ausencia de lectura válida. Los datos no se incorporan a las misiones de Starship.</p>
+<dialog id="check"><form method="dialog"><h2>Contrastar lectura</h2>
+<p>Escribe el valor que ves en el recorte. Deja en blanco los campos que no quieras comprobar.</p>
+<div id="samples"></div><div class="tools"><button value="save" class="primary">Registrar</button><button value="cancel" formnovalidate>Cancelar</button></div></form></dialog>
+</main>
+<noscript>Activa JavaScript para realizar la prueba en tu navegador.</noscript>
+<script src="falcon-ocr.js"></script>
+<script src="falcon.js"></script>
+</body></html>
