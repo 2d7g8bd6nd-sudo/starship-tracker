@@ -41,7 +41,7 @@
 <li>Compara las cuatro lecturas con la imagen. Si falta alguna, ajusta el umbral o el marco. Desactiva los campos ocultos. Marca T+0 al ver el despegue, y los demás hitos cuando los confirme la emisión.</li>
 <li>Pulsa «Comparar» para comprobar un fotograma. Al terminar, detén y exporta el JSON. Esta sesión se pierde al cerrar o recargar.</li>
 </ol>
-<p>El OCR puede equivocarse. El tiempo de proceso se mide en este dispositivo. Para estimar el desfase del vídeo introduce el instante UTC real del despegue y pulsa T+0 al verlo. La ventana prevista no sirve como referencia de despegue.</p></details>
+<p>El OCR puede equivocarse. El tiempo de proceso se mide en este dispositivo. Para estimar el desfase del vídeo introduce el instante UTC real del despegue y pulsa T+0 al verlo. La ventana prevista no sirve como referencia de despegue. El JSON incluye las incidencias y las comparaciones. El CSV contiene las muestras.</p></details>
 <div class="row status"><small id="mode">EN ESPERA</small><span id="clock">T —</span></div>
 <div class="stages">
 <section><small>01 &nbsp; / &nbsp; PRIMERA ETAPA</small><div class="numbers"><div><b id="v0">—</b> km/h</div><div><b id="v1">—</b> km</div></div></section>
@@ -60,6 +60,9 @@
 <p id="source"></p>
 <div id="actions" hidden><div class="tools">
 <button id="zero">Marcar T+0</button><button id="meco">MECO</button><button id="split">Separación</button><button id="land">Aterrizaje</button><button id="compare">Comparar</button></div>
+<details><summary>Sincronizar con el reloj de la emisión</summary>
+<p>Introduce los segundos que marque el vídeo, con signo negativo antes de despegar. El reloj avanza localmente. Si hay una pausa o un cambio, vuelve a sincronizar.</p>
+<div class="tools"><label>Segundos <input id="offset" type="number" step="1" min="-86399" max="86399" placeholder="−60"></label><button id="sync">Sincronizar</button><button id="reset">Quitar referencia</button></div></details>
 <label id="reference">Despegue confirmado en UTC, opcional <input id="utc" type="datetime-local" step="1"></label><p id="lag"></p></div>
 </section>
 <div class="stages">

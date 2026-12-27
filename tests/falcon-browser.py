@@ -45,6 +45,9 @@ with sync_playwright() as pw:
         def move(x,y):p.mouse.move(b['x']+b['width']*x/1000,b['y']+b['height']*y/500)
         move(106,314);p.mouse.down();move(219,361);p.mouse.up()
         expect(p.locator("#v0")).to_have_text("1271")
+        expect(p.locator('#csv')).to_be_enabled()
+        p.locator('#actions summary').click();p.fill('#offset','-60');p.click('#sync')
+        expect(p.locator('#clock')).to_contain_text('T−')
         p.click('#zero');p.click('#split')
         p.click('#compare');p.fill('#samples input','1270');p.click('#check .primary')
         expect(p.locator("#events")).to_contain_text("diferencia 1")
@@ -53,6 +56,55 @@ with sync_playwright() as pw:
         data=json.loads(save('json'))
         print('Lab stream',len(data['rows']),[e['message'] for e in data['events']])
         assert data['mode']=='live' and data['rows'][-1]['values']==[1271,None,None,None]
-    print('Lab OK',engine,network,errors)
+        # Rehearse a recorded clip end-to-end. Use a generated, silent WebM.
+        p.evaluate("""async ()=>{
+          const c=document.createElement('canvas');c.width=1000;c.height=500;
+          const g=c.getContext('2d'),src=c.captureStream(12),rec=new MediaRecorder(src,{mimeType:'video/webm'});
+          const blob=new Promise(resolve=>rec.ondataavailable=e=>resolve(e.data));
+          rec.start();
+          for(let i=0;i<32;i++){
+            g.fillStyle='black';g.fillRect(0,0,1000,500);g.fillStyle='white';g.font='34px Arial';g.fillText('1271',120,350);
+            await new Promise(resolve=>setTimeout(resolve,90));
+          }
+          rec.stop();const file=new File([await blob],'test.webm',{type:'video/webm'});
+          src.getTracks().forEach(t=>t.stop());
+          const dt=new DataTransfer();dt.items.add(file);const u=document.querySelector('#upload');
+          u.files=dt.files;u.dispatchEvent(new Event('change'));
+        }""")
+        expect(p.locator('#pause')).to_have_text('Reanudar')
+        p.locator('#view').scroll_into_view_if_needed()
+        b=p.locator('#view').bounding_box()
+        move(106,314);p.mouse.down();move(219,361);p.mouse.up()
+        p.click('#pause')
+        expect(p.locator('#csv')).to_be_enabled()
+        expect(p.locator('#v0')).to_have_text('1271')
+        expect(p.locator('#stop')).to_be_disabled(timeout=8000)
+        data=json.loads(save('json'))
+        assert data['mode']=='file' and any(r['values'][0]==1271 for r in data['rows'])
+        print('Lab video OK',len(data['rows']))
+        # Exercise only a mocked private gate on the exact website origin.
+        site="https://2d7g8bd6nd-sudo.github.io/starship-tracker/"
+        def local(route):
+            path=Path(route.request.url.split('/')[-1])
+            assert path.name in ['falcon.html','falcon.css','falcon.js','falcon-ocr.js']
+            route.fulfill(path=path)
+        p.route(site+"*",local)
+        endpoint="https://starship-tracker-telemetry.2d7g8bd6nd.workers.dev/profile"
+        def gate(route):
+            assert route.request.method=="GET"
+            ok=route.request.headers.get("authorization")=="Bearer fixture"
+            route.fulfill(status=200 if ok else 401,json={"revision":0} if ok else {},headers={'access-control-allow-origin':'*'})
+        p.route(endpoint,gate)
+        p.goto(site+"falcon.html")
+        expect(p.locator('#lab')).to_be_hidden()
+        p.fill('#key','bad');p.click('#gate button')
+        expect(p.locator('#auth')).to_contain_text('No se pudo')
+        expect(p.locator('#lab')).to_be_hidden()
+        p.fill('#key','fixture');p.click('#gate button')
+        expect(p.locator('#lab')).to_be_visible()
+        p.click('#lock')
+        expect(p.locator('#lab')).to_be_hidden()
+        print('Lab gate OK')
+    print('Lab OK' ,engine,network,errors)
     assert not errors and not network
     browser.close()

@@ -42,7 +42,7 @@ const iso=()=>new Date().toISOString();
 function event(message,extra={}){
   const t=rows.at(-1)?.t??null;
   events.push({utc:iso(),row:rows.length,t,message,...extra});
-  const li=document.createElement("li");li.textContent=fmt(t)+"  ·  "+message;
+  const li=document.createElement("li");li.textContent=fmt(extra.t??t)+"  ·  "+message;
   $("events").prepend(li);if($("events").children.length>12)$("events").lastChild.remove();
   dirty=true;$("json").disabled=false;
 }
@@ -51,6 +51,7 @@ function numbers(values=[]){
 }
 function graph(id,field){
   const c=$(id),g=c.getContext("2d"),data=rows.slice(-360);
+  for(let i=data.length-1;i>0;i--)if(data[i].s<data[i-1].s){data.splice(0,i);break}
   const max=Math.max(1,...data.flatMap(r=>[r.values[field],r.values[field+2]]));
   g.clearRect(0,0,680,240);g.font="18px monospace";g.fillStyle="#aabbcc";
   for(let i=0;i<4;i++){
@@ -98,6 +99,7 @@ function begin(type){
   $("mode").textContent=names[type];$("clock").textContent="T —";$("stop").disabled=false;
   $("channel").selectedIndex=0;$("level").value=$("threshold").value=165;
   $("csv").disabled=true;$("utc").value="";$("pause").textContent="Pausar";
+  $("offset").value="";
   show("capture",true);show("setup",!simulated());show("actions",!simulated());
   show("reference",type==="live");show("seekbox",type==="file");show("pause",type==="file");
   numbers();graphs();event("Inicio · "+names[type]);
@@ -122,10 +124,15 @@ function sample(s,t,expected=null,reason=""){
     let n=v?.value??null;
     const old=last[i],dt=old?s-old.s:Infinity;
     if(n!=null&&(n>(i%2?2500:45000)||(dt>0&&dt<5&&Math.abs(n-old.n)>(i%2?2+12*dt:100+420*dt))))n=null;
-    if(n!=null){last[i]={s,n};valid++}
+    if(n!=null){
+      const trend=old?Math.sign(n-old.n):0;
+      if(old?.trend&&trend&&trend!==old.trend&&dt<2)
+        event(labels[i]+" · revisar cambio de tendencia",{at:round(s),from:old.n,to:n,t});
+      last[i]={s,n,trend:trend||old?.trend};valid++;
+    }
     if(expected&&expected[i]!=null){total++;if(n===expected[i])good++}
-    if(n==null&&!gaps[i])event(labels[i]+" · sin lectura"+(reason?" · "+reason:""),{at:round(s)});
-    if(n!=null&&gaps[i])event(labels[i]+" · recuperada",{at:round(s)});
+    if(n==null&&!gaps[i])event(labels[i]+" · sin lectura"+(reason?" · "+reason:""),{at:round(s),t});
+    if(n!=null&&gaps[i])event(labels[i]+" · recuperada",{at:round(s),t});
     gaps[i]=n==null;
     return n;
   });
@@ -241,7 +248,7 @@ $("seek").oninput=()=>{
   last=[];numbers();prev=-1;
 };
 $("seek").onchange=()=>event("Salto en el vídeo",{position:now()});
-video.onseeked=()=>{if(active&&mode==="file"&&grab())preview()};
+video.onseeked=()=>{if(active&&mode==="file"&&grab()){preview();$("clock").textContent=fmt(base==null?null:now()-base)}};
 function preview(){
   if(!active||simulated()||stale)return;
   paint();numbers(rects.map(r=>ocr(frame,r,+$("threshold").value)?.value));
@@ -272,7 +279,8 @@ view.onpointerup=e=>{
     paint();say("Ajusta el recorte alrededor de los números. Usa un vídeo de mayor resolución si hace falta.");return;
   }
   const i=$("channel").selectedIndex;
-  rects[i]=r;last[i]=null;event(labels[i]+" · marco ajustado",{rect:r});preview();
+  rects[i]=r;last[i]=null;event(labels[i]+" · marco ajustado",{rect:r});
+  if(video.paused)preview();else safeTick();
 };
 $("channel").onchange=paint;
 $("remove").onclick=()=>{
@@ -280,6 +288,15 @@ $("remove").onclick=()=>{
 };
 $("threshold").oninput=()=>{$("level").value=$("threshold").value;last=[];preview()};
 $("threshold").onchange=()=>event("Umbral ajustado",{threshold:+$("threshold").value});
+$("sync").onclick=()=>{
+  const seconds=$("offset").valueAsNumber;
+  if(!Number.isInteger(seconds)||Math.abs(seconds)>86399){say("Escribe los segundos que muestra la emisión.");return}
+  const s=now();base=s-seconds;epoch=null;$("lag").textContent="";
+  $("clock").textContent=fmt(seconds);event("Sincronización manual",{sourceTime:s,t:seconds});
+};
+$("reset").onclick=()=>{
+  base=epoch=null;$("clock").textContent=fmt(null);$("lag").textContent="";event("Reloj sin referencia",{t:null});
+};
 $("zero").onclick=()=>{
   base=now();epoch=Date.now();
   $("clock").textContent=fmt(0);
@@ -330,6 +347,9 @@ function save(csv){
 $("json").onclick=()=>save(false);$("csv").onclick=()=>save(true);
 document.addEventListener("visibilitychange",()=>{
   if(active)event(document.hidden?"Pestaña en segundo plano · posible retraso":"Pestaña visible");
+});
+window.addEventListener("beforeunload",e=>{
+  if(dirty&&mode&&!simulated()){e.preventDefault();e.returnValue=true}
 });
 window.addEventListener("pagehide",()=>{
   if(active)stop();
