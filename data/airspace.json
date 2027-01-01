@@ -1,6 +1,6 @@
 {
   "source": "https://tfr.faa.gov/tfrapi/exportTfrList",
-  "checked_at": "2027-01-01T05:40:59.904352+00:00",
+  "checked_at": "2027-01-01T06:39:21.766964+00:00",
   "restrictions": [
     {
       "notam_id": "6/5589",
@@ -16,21 +16,11 @@
       "notam_id": "6/4917",
       "type": "HAZARDS",
       "description": "BROWNSVILLE, TX, Monday, December 28, 2026 through Thursday, January 7, 2027 UTC"
-    },
-    {
-      "notam_id": "5/3679",
-      "type": "SECURITY",
-      "description": "Brownsville, TX, Thursday, January 1, 2026 through Friday, January 1, 2027 Local"
-    },
-    {
-      "notam_id": "5/3678",
-      "type": "SECURITY",
-      "description": "Brownsville, TX, Thursday, January 1, 2026 through Friday, January 1, 2027 Local"
     }
   ],
   "access": {
     "source": "https://www.starbase.texas.gov/beach-road-access",
-    "checked_at": "2027-01-01T05:41:00.290224+00:00",
+    "checked_at": "2027-01-01T06:39:22.156245+00:00",
     "beach": "Boca Chica Beach is open.",
     "road": "No Road Delay.",
     "orders": [
