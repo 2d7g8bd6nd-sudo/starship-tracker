@@ -1,6 +1,6 @@
 {
   "source": "https://tfr.faa.gov/tfrapi/exportTfrList",
-  "checked_at": "2027-01-01T13:47:01.189486+00:00",
+  "checked_at": "2027-01-01T14:37:15.306840+00:00",
   "restrictions": [
     {
       "notam_id": "6/5589",
@@ -20,7 +20,7 @@
   ],
   "access": {
     "source": "https://www.starbase.texas.gov/beach-road-access",
-    "checked_at": "2027-01-01T13:47:01.806299+00:00",
+    "checked_at": "2027-01-01T14:37:16.217898+00:00",
     "beach": "Boca Chica Beach is open.",
     "road": "No Road Delay.",
     "orders": [
