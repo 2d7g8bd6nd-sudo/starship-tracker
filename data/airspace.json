@@ -1,6 +1,6 @@
 {
   "source": "https://tfr.faa.gov/tfrapi/exportTfrList",
-  "checked_at": "2027-01-02T18:18:48.098725+00:00",
+  "checked_at": "2027-01-02T19:09:32.691854+00:00",
   "restrictions": [
     {
       "notam_id": "6/5589",
@@ -20,7 +20,7 @@
   ],
   "access": {
     "source": "https://www.starbase.texas.gov/beach-road-access",
-    "checked_at": "2027-01-02T18:18:48.611363+00:00",
+    "checked_at": "2027-01-02T19:09:33.343591+00:00",
     "beach": "Boca Chica Beach is open.",
     "road": "Road Delay Description: Masseys to Production Date: January 2 11:59 PM to January 3 4:00 AM Description: Production to Masseys Date: January 3 11:59 PM to January 4 4:00 AM",
     "orders": [
